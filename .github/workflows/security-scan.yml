@@ -1,0 +1,57 @@
+name: Security Scan (Semgrep + Bandit)
+
+# Runs on every push to master and every pull request.
+#
+# Trigger rationale: this repo commits straight to master in normal
+# operation (no PR-gated merge flow), so a PR-only trigger would
+# silently never run.  `push` to `master` is the primary trigger.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep (custom auth rules)
+    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Run in a container: the runner is a workstation, so nothing
+      # here should install Python packages onto it.
+      - name: Run Semgrep
+        run: |
+          docker run --rm -v "$PWD":/src:ro -w /src \
+            semgrep/semgrep:latest \
+            semgrep --config .semgrep/ \
+              --error \
+              --metrics=off \
+              server/src/airunner_engine/api/routes/ \
+              extensions/ \
+              projects/uwuchat/server/
+
+  bandit:
+    name: Bandit (Python security lint)
+    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Containerised for the same reason as Semgrep above.
+      - name: Run Bandit
+        run: |
+          docker run --rm -v "$PWD":/src:ro -w /src \
+            python:3.13-slim \
+            sh -c 'pip install --quiet --no-cache-dir bandit \
+              && bandit -c bandit.yml \
+                --severity-level high \
+                -r server/src/airunner_engine extensions \
+                   projects/uwuchat/server'

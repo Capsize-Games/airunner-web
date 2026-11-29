@@ -1,0 +1,102 @@
+name: Container Image Vulnerability Scan
+
+# docker-build.yml only builds+publishes images on a GitHub release or
+# manual dispatch -- it never runs on a routine push to master, so
+# Trivy's OS-level CVE coverage there never actually executes for the
+# normal commit-straight-to-master workflow this repo uses. This
+# workflow closes that gap: it builds the server image locally (without
+# publishing to GHCR) on every push to master and scans it.
+
+# Runner note (2026-09-16): this moved from a GitHub-hosted runner to
+# the local workstation when CI credits ran out. A hosted runner was a
+# fresh VM that got discarded; the workstation has one shared disk,
+# which was at 94% when this moved. Building the server image on every
+# push and every pull request would add several GB per commit, so the
+# per-push triggers are replaced with a nightly run plus manual
+# dispatch. That keeps the coverage this workflow was written for
+# without filling the disk it now runs on.
+#
+# Restore the push/pull_request triggers once there is comfortable disk
+# headroom -- nothing else about the job needs to change.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# See dependency-scan.yml for why caches live off the root filesystem.
+env:
+  CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || '/media/joe/Megatron/airunner-ci' }}
+
+concurrency:
+  group: container-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-scan:
+    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build server image (local only, not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          build-args: |
+            BUILD_DEPS_LOCAL=1
+            EXTRAS=core
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: airunner-server:scan-${{ github.sha }}
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}/cache:uwuchat-server
+
+      - name: Scan server image
+        uses: aquasecurity/trivy-action@master
+        env:
+          # The vulnerability database is ~1G and is re-downloaded on
+          # every run without this.
+          TRIVY_CACHE_DIR: ${{ env.CI_CACHE }}/trivy-cache
+        with:
+          image-ref: "airunner-server:scan-${{ github.sha }}"
+          severity: HIGH,CRITICAL
+          # Only fail on vulnerabilities that can actually be acted on.
+          #
+          # The Debian base carries HIGH and CRITICAL CVEs that Debian
+          # has marked will_not_fix -- zlib1g CVE-2023-45853 and a set
+          # of util-linux issues among them. No dependency bump or
+          # rebuild clears those, so without this the gate can never
+          # pass, and a gate that can never pass is one people learn to
+          # ignore. Unfixed findings are still reported in the log.
+          ignore-unfixed: true
+          # pip vendors its own dependencies and ships their versions in
+          # pip/_vendor/vendor.txt. Trivy parses that manifest and
+          # reports them as installed packages, so msgpack 1.1.2 and
+          # setuptools 70.3.0 were flagged while the actually-installed
+          # copies were 1.2.2 and 84.0.0 -- verified inside the image,
+          # where the only dist-info present is the new version. They
+          # are pip's internal copies and are not importable by the
+          # application, so the finding is noise. Globbed rather than
+          # pinned to a Python version, which moves.
+          skip-dirs: "**/pip/_vendor"
+          exit-code: "1"
+
+      # The runner is a workstation with a shared disk, not a VM that
+      # gets thrown away. Without this the scan image -- several GB --
+      # would accumulate one copy per commit.
+      - name: Remove the scanned image
+        if: always()
+        run: |
+          docker image rm -f "airunner-server:scan-${{ github.sha }}" || true
+          docker buildx prune --force --filter until=168h || true
+          df -h / | tail -1
+

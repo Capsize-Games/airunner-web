@@ -1,0 +1,16 @@
+# Recorded layering violations — see plans/repo-separation.md.
+# This list may shrink. It must never grow.
+# Regenerate: python3 scripts/check_layering.py --baseline
+
+# engine-references-product: 0
+
+# engine-mentions-product: 3
+engine-mentions-product::server/src/airunner_engine/tests/unit/test_code_mode_token_ceiling.py
+engine-mentions-product::server/src/airunner_engine/tests/unit/test_llm_stream_routes.py
+engine-mentions-product::server/src/airunner_engine/tests/unit/test_rpc_dispatch.py
+
+# client-mentions-product: 4
+client-mentions-product::client/src/__tests__/DataRequest.test.tsx
+client-mentions-product::client/src/features/llm/wsMessageHandler.ts
+client-mentions-product::client/src/hooks/useChatNames.ts
+client-mentions-product::client/src/styles/primitives.module.css

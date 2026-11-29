@@ -1,0 +1,114 @@
+name: Dependency Vulnerability Scan
+
+# Weekly scheduled scan of pinned Python and JS dependencies for
+# newly-disclosed CVEs.  Runs independently of code changes — a PR-only
+# trigger misses vulnerabilities disclosed against unchanged packages.
+#
+# Also runs on push to master to catch dependency changes immediately.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: "0 8 * * 1"  # Every Monday at 08:00 UTC
+
+concurrency:
+  group: dependency-scan-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# Caches live off the root filesystem.
+#
+# The self-hosted runner is a workstation whose root disk was at 97%
+# while a 3.6T data drive sat at 5%. The pip cache alone is ~4G — it
+# holds torch and the rest of the "server" extra — and it previously
+# sat in a Docker volume under /var/lib/docker on the full disk.
+#
+# Download caches and disposable per-job environments live here.
+# AIRUNNER_CI_CACHE must point to a mounted data filesystem. The audit
+# wrapper refuses the system disk and removes only its own scratch
+# directory after its container exits, including failure/cancellation.
+env:
+  CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || '/media/joe/Megatron/airunner-ci' }}
+
+jobs:
+  pip-audit:
+    name: pip-audit (Python)
+    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    steps:
+      - uses: actions/checkout@v4
+
+      # airunner-common and its exact facehuggershield requirement are
+      # installed from reviewed source commits while their PyPI releases
+      # are paused/yanked.
+      - name: Checkout pinned facehuggershield source
+        uses: actions/checkout@v4
+        with:
+          repository: Capsize-Games/facehuggershield
+          ref: e17f61cd2a894c71f2e0a2480f1f7d29a8756833
+          path: .ci-sources/facehuggershield
+          persist-credentials: false
+
+      - name: Checkout pinned airunner-common source
+        uses: actions/checkout@v4
+        with:
+          repository: Capsize-Games/airunner-common
+          ref: 544a553dc565a91407d9654358e8b4bc3b480b94
+          path: .ci-sources/airunner-common
+          persist-credentials: false
+
+      # The Dockerfile production profile installs these private packages
+      # through the existing read-only deploy keys. Check out fixed source
+      # commits so the isolated audit container needs no credentials.
+      - name: Checkout pinned capsize-fastmail production source
+        uses: actions/checkout@v4
+        with:
+          repository: Capsize-Games/capsize-fastmail
+          ref: 44817f50166e87262d084951fd2ead9b319d5011
+          path: .ci-sources/capsize-fastmail
+          ssh-key: ${{ secrets.EXT_DEPS_DEPLOY_KEY_FASTMAIL }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          ssh-strict: true
+          persist-credentials: false
+
+      - name: Checkout pinned capsize-bluesky production source
+        uses: actions/checkout@v4
+        with:
+          repository: Capsize-Games/capsize-bluesky
+          ref: f3936ec002059d96c89130c07a9382670803be47
+          path: .ci-sources/capsize-bluesky
+          ssh-key: ${{ secrets.EXT_DEPS_DEPLOY_KEY_BLUESKY }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          ssh-strict: true
+          persist-credentials: false
+
+      # The whole resolve+audit happens inside a container so the heavy
+      # "server" extra (torch, llama-cpp-python) is never installed onto
+      # the runner. Dependencies are still resolved fresh from PyPI
+      # rather than read out of the app image, which is what makes this
+      # job meaningful -- the image pins older wheels on purpose.
+      #
+      # Source is read-only. The wrapper runs as the runner user and
+      # puts source copies, environments, caches, and temporary files
+      # on the data drive rather than Docker's system-disk layer.
+      - name: Run pip-audit
+        run: |
+          bash scripts/ci-audit-container.sh python:3.13 \
+            sh -ec 'sh /src/scripts/ci-python-production-audit.sh && sh /src/scripts/ci-python-dependency-audit.sh'
+
+  npm-audit:
+    name: npm audit (JavaScript)
+    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Keep node_modules and npm's temporary files on the data drive,
+      # with read-only source and runner-owned cache/scratch files.
+      - name: Run npm audit
+        run: |
+          bash scripts/ci-audit-container.sh node:22-alpine \
+            sh /src/scripts/ci-node-dependency-audit.sh
