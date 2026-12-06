@@ -24,14 +24,14 @@ jobs:
     name: Semgrep (custom auth rules)
     runs-on: [self-hosted, linux, x64, airunnerweb-ci]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Run in a container: the runner is a workstation, so nothing
       # here should install Python packages onto it.
       - name: Run Semgrep
         run: |
           docker run --rm -v "$PWD":/src:ro -w /src \
-            semgrep/semgrep:latest \
+            semgrep/semgrep:1.102.0 \
             semgrep --config .semgrep/ \
               --error \
               --metrics=off \
@@ -43,7 +43,7 @@ jobs:
     name: Bandit (Python security lint)
     runs-on: [self-hosted, linux, x64, airunnerweb-ci]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Containerised for the same reason as Semgrep above.
       - name: Run Bandit

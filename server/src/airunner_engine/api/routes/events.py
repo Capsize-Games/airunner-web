@@ -267,18 +267,19 @@ def _account_has_dek_envelope(account_id: int) -> bool:
 async def unified_events(websocket: WebSocket) -> None:
     """WebSocket endpoint for real-time events + RPC request/response."""
     from airunner_engine.api.ws_tenant import (
-        resolve_ws_tenant,
+        resolve_ws_tenant_or_first_frame,
         ws_dek_scope,
         ws_tenant_scope,
     )
 
-    # Resolve authentication *before* accepting the socket.  Account-scoped
-    # event types require an authenticated subscriber; accepting first and
-    # checking later would let unauthenticated sockets connect and register
-    # for public event types.
-    _tenant_key, _initial_account_id = resolve_ws_tenant(websocket)
+    # Resolve authentication from handshake headers/cookies or first-frame
+    # JSON auth before permitting event subscriptions or RPC calls.
+    _tenant_key, _initial_account_id, _accepted = (
+        await resolve_ws_tenant_or_first_frame(websocket)
+    )
     if _initial_account_id is None:
-        await websocket.accept()
+        if not _accepted:
+            await websocket.accept()
         if not getattr(websocket.state, "dek_unlocked", True):
             await _safe_send_json(
                 websocket,
@@ -288,7 +289,8 @@ async def unified_events(websocket: WebSocket) -> None:
         else:
             await websocket.close(code=4401, reason="Authentication required")
         return
-    await websocket.accept()
+    if not _accepted:
+        await websocket.accept()
     # WS upgrades bypass the HTTP auth middleware, so the JWT→tenant context
     # is established here for the life of the socket. Without it, RPC calls
     # made over this channel (conversation list/select, etc.) query the

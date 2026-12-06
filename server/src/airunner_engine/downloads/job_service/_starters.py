@@ -24,6 +24,23 @@ from airunner_engine.runtimes.file_policy import normalize_local_path
 from airunner_engine.settings import MODELS_DIR
 
 
+def _allowed_download_roots() -> tuple[str, ...]:
+    """Return the approved root directories for download outputs."""
+    roots: list[str] = []
+    if MODELS_DIR:
+        roots.append(str(MODELS_DIR))
+    env_models = (os.environ.get("AIRUNNER_MODELS_DIR") or "").strip()
+    if env_models:
+        roots.append(env_models)
+    extra_raw = (os.environ.get("AIRUNNER_ALLOWED_DOWNLOAD_ROOTS") or "").strip()
+    if extra_raw:
+        for entry in extra_raw.split(","):
+            entry = entry.strip()
+            if entry:
+                roots.append(entry)
+    return tuple(dict.fromkeys(roots))
+
+
 class DownloadJobStartersMixin:
     """Create and start download jobs from the public entry points."""
 
@@ -55,6 +72,7 @@ class DownloadJobStartersMixin:
             output_dir=normalize_local_path(
                 resolved_output_dir,
                 label="Download output directory",
+                allowed_roots=_allowed_download_roots(),
             ),
         )
         metadata = {
@@ -79,6 +97,7 @@ class DownloadJobStartersMixin:
         normalized_output_dir = normalize_local_path(
             output_dir,
             label="Download output directory",
+            allowed_roots=_allowed_download_roots(),
         )
         metadata = {
             "provider": "huggingface",
@@ -104,6 +123,7 @@ class DownloadJobStartersMixin:
         resolved_output_dir = normalize_local_path(
             output_dir or os.path.join(MODELS_DIR, "art/models/civitai"),
             label="Download output directory",
+            allowed_roots=_allowed_download_roots(),
         )
         metadata = {"provider": "civitai", "url": url}
         return await self._start_job(
@@ -126,6 +146,7 @@ class DownloadJobStartersMixin:
         normalized_output_path = normalize_local_path(
             output_path,
             label="Download file path",
+            allowed_roots=_allowed_download_roots(),
         )
         metadata = {"provider": "civitai", "url": url}
         return await self._start_job(
@@ -149,6 +170,7 @@ class DownloadJobStartersMixin:
         normalized_output_dir = normalize_local_path(
             output_dir,
             label="Download output directory",
+            allowed_roots=_allowed_download_roots(),
         )
         resolved_filename = filename or _download_filename(url)
         metadata = {"provider": "url", "url": url}

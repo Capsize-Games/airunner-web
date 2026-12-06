@@ -75,7 +75,9 @@ export function extensionLoaderPlugin(): Plugin {
     // resolve cache is warm). Watching through the chokidar watcher here
     // avoids polluting the import graph entirely.
     configureServer(server) {
-      server.watcher.add(EXTENSIONS_DIR);
+      if (fs.existsSync(EXTENSIONS_DIR)) {
+        server.watcher.add(EXTENSIONS_DIR);
+      }
       server.watcher.on("all", (_event, file) => {
         if (!file.startsWith(EXTENSIONS_DIR)) return;
         const mod = server.moduleGraph.getModuleById(

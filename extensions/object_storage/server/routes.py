@@ -14,6 +14,7 @@ Endpoints:
 from __future__ import annotations
 
 import mimetypes
+import posixpath
 import re
 import uuid
 from pathlib import Path
@@ -35,6 +36,31 @@ router = APIRouter()
 _MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MiB
 
 _SAFE_NAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+_SAFE_INLINE_MEDIA_TYPES: frozenset[str] = frozenset({
+    "image/png",
+    "image/jpeg",
+    "image/gif",
+    "image/webp",
+    "image/avif",
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/wav",
+    "audio/webm",
+    "audio/flac",
+    "audio/aac",
+})
+
+
+def _download_headers(key: str, media_type: str) -> dict[str, str]:
+    """Return safe response headers blocking inline HTML/SVG XSS."""
+    headers = {"X-Content-Type-Options": "nosniff"}
+    base_type = (media_type or "").split(";", 1)[0].strip().lower()
+    if base_type not in _SAFE_INLINE_MEDIA_TYPES:
+        filename = _safe_filename(Path(key).name or "download")
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return headers
 
 
 def _require_auth():
@@ -114,7 +140,11 @@ async def get_document_content(
     media_type = (
         mimetypes.guess_type(key)[0] or "application/octet-stream"
     )
-    return Response(content=data, media_type=media_type)
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers=_download_headers(key, media_type),
+    )
 
 
 @router.post("/images")
@@ -160,7 +190,11 @@ async def get_image_content(
         raise HTTPException(status_code=404, detail="Object not found")
     data = backend.open(key)
     media_type = mimetypes.guess_type(key)[0] or "application/octet-stream"
-    return Response(content=data, media_type=media_type)
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers=_download_headers(key, media_type),
+    )
 
 
 def _raise_forbidden_tenant_key(
@@ -170,16 +204,35 @@ def _raise_forbidden_tenant_key(
 ) -> None:
     """Validate that *key* is safely within the caller's tenant subtree.
 
-    Resolves both the candidate key and the expected tenant-subtree prefix
-    through the backend's own path resolution and then verifies the
-    resolved candidate is a descendant of the resolved prefix using
-    ``Path.relative_to()``.
-
-    For backends that do not support filesystem-style path resolution
-    (e.g. S3), the function delegates to a pure-string fallback that
-    normalises ``..`` segments via :class:`PurePosixPath`.
+    Rejects null bytes, backslashes, leading slashes, and ``..`` traversal
+    segments up front, normalizes keys with ``posixpath.normpath``, and
+    verifies filesystem containment when supported by *backend*.
     """
+    if (
+        not isinstance(key, str)
+        or not key
+        or "\x00" in key
+        or "\\" in key
+        or key.startswith("/")
+    ):
+        raise HTTPException(status_code=403, detail="Forbidden key")
+    if ".." in key.split("/"):
+        raise HTTPException(status_code=403, detail="Forbidden key")
+
     expected_prefix = tenant_storage_key(*subpath)
+    candidate_norm = posixpath.normpath(key)
+    prefix_norm = posixpath.normpath(expected_prefix)
+    if (
+        candidate_norm in ("", ".", "..")
+        or candidate_norm.startswith("../")
+        or candidate_norm.startswith("/")
+        or (
+            not candidate_norm.startswith(prefix_norm + "/")
+            and candidate_norm != prefix_norm
+        )
+    ):
+        raise HTTPException(status_code=403, detail="Forbidden key")
+
     try:
         candidate_resolved = backend.resolve_path(key)
         prefix_resolved = backend.resolve_path(expected_prefix)
@@ -187,15 +240,9 @@ def _raise_forbidden_tenant_key(
     except ValueError:
         raise HTTPException(status_code=403, detail="Forbidden key")
     except NotImplementedError:
-        # Backend has no filesystem resolution — use PurePosixPath
-        # normalisation which correctly collapses ``..`` segments
-        # even when the storage layer treats keys as opaque.
-        from pathlib import PurePosixPath
-
-        candidate_norm = str(PurePosixPath(key))
-        prefix_norm = str(PurePosixPath(expected_prefix))
-        if not candidate_norm.startswith(prefix_norm + "/") and candidate_norm != prefix_norm:
-            raise HTTPException(status_code=403, detail="Forbidden key")
+        # S3 / object-store backends without filesystem path resolution rely
+        # on the strict posixpath.normpath containment check above.
+        return
 
 
 __all__ = ["router"]

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 import requests
 
@@ -12,6 +13,118 @@ logger = logging.getLogger(__name__)
 
 ProgressCallback = Callable[[int, int], None]
 CancelCallback = Callable[[], bool]
+
+_CIVITAI_CDN_SUFFIXES: tuple[str, ...] = (
+    ".r2.cloudflarestorage.com",
+    ".amazonaws.com",
+    ".backblazeb2.com",
+    ".b-cdn.net",
+    ".digitaloceanspaces.com",
+    ".imagedelivery.net",
+)
+_MAX_REDIRECTS = 5
+
+
+def is_civitai_host(hostname: str | None) -> bool:
+    """Return True only for civitai.com and *.civitai.com hosts."""
+    host = (hostname or "").strip().lower().rstrip(".")
+    return host == "civitai.com" or host.endswith(".civitai.com")
+
+
+def is_allowed_civitai_or_cdn_host(hostname: str | None) -> bool:
+    """Return True for CivitAI hosts and explicitly allowlisted CDNs."""
+    host = (hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return False
+    if is_civitai_host(host):
+        return True
+    return any(
+        host.endswith(suffix) and len(host) > len(suffix)
+        for suffix in _CIVITAI_CDN_SUFFIXES
+    )
+
+
+def validate_civitai_url(url: str) -> str:
+    """Validate *url* with SSRF rules and the CivitAI/CDN host allowlist."""
+    from airunner_engine.url_safety import SSRFBlocked, validate_url_for_fetch
+
+    validate_url_for_fetch(url)
+    parsed = urlparse(url)
+    if not is_allowed_civitai_or_cdn_host(parsed.hostname):
+        raise SSRFBlocked(
+            f"Host not in CivitAI/CDN allowlist: {parsed.hostname!r}"
+        )
+    return url
+
+
+def _strip_auth_headers(headers: dict[str, str] | None) -> dict[str, str]:
+    """Return a copy of *headers* with Authorization removed."""
+    if not headers:
+        return {}
+    return {k: v for k, v in headers.items() if k.lower() != "authorization"}
+
+
+def _strip_token_from_url(url: str) -> str:
+    """Remove any ``token`` query parameter from *url*."""
+    parsed = urlparse(url)
+    if not parsed.query:
+        return url
+    filtered = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+        if k.lower() != "token"
+    ]
+    return urlunparse(parsed._replace(query=urlencode(filtered)))
+
+
+def safe_civitai_get(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    stream: bool = False,
+    timeout: int | float = 30,
+    params: dict[str, Any] | None = None,
+) -> requests.Response:
+    """Perform a CivitAI GET with per-hop SSRF/allowlist validation.
+
+    Disables automatic redirects and validates every redirect target before
+    connecting, stripping ``Authorization`` headers and ``?token=`` query
+    parameters whenever a hop targets a non-CivitAI CDN host.
+    """
+    from airunner_engine.url_safety import SSRFBlocked
+
+    current_url = url
+    current_headers = dict(headers or {})
+    current_params = params
+
+    for _hop in range(_MAX_REDIRECTS + 1):
+        validate_civitai_url(current_url)
+        host = urlparse(current_url).hostname
+        if not is_civitai_host(host):
+            current_headers = _strip_auth_headers(current_headers)
+            current_url = _strip_token_from_url(current_url)
+
+        resp = requests.get(
+            current_url,
+            headers=current_headers,
+            params=current_params,
+            stream=stream,
+            allow_redirects=False,
+            timeout=timeout,
+        )
+        current_params = None
+
+        if resp.status_code in (301, 302, 303, 307, 308):
+            location = resp.headers.get("location")
+            resp.close()
+            if not location:
+                raise ValueError("Redirect missing Location header")
+            current_url = urljoin(current_url, location)
+            continue
+
+        return resp
+
+    raise SSRFBlocked("Too many redirects")
 
 
 def _auth_headers(api_key: str) -> dict[str, str]:
@@ -51,22 +164,20 @@ def _remove_partial(path):
 
 
 def _stream_get(url, headers):
-    return requests.get(
-        url,
-        headers=headers,
-        stream=True,
-        allow_redirects=True,
-        timeout=30,
-    )
+    return safe_civitai_get(url, headers=headers, stream=True, timeout=30)
 
 
 def _open_download(url, api_key, custom_headers=None):
-    headers = custom_headers or _auth_headers(api_key)
+    validate_civitai_url(url)
+    headers = dict(custom_headers) if custom_headers is not None else _auth_headers(api_key)
     response = _stream_get(url, headers)
     if response.status_code != 401 or not api_key:
         response.raise_for_status()
         return response
     response.close()
+    if not is_civitai_host(urlparse(url).hostname):
+        response.raise_for_status()
+        return response
     retry = _stream_get(_url_with_token(url, api_key), headers)
     retry.raise_for_status()
     return retry

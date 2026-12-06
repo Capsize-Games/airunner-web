@@ -24,9 +24,7 @@ function currentToken(): string | null {
 
 function wsUrl(): string {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const base = `${proto}://${wsHost()}/api/v1/events`;
-  const token = currentToken();
-  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+  return `${proto}://${wsHost()}/api/v1/events`;
 }
 
 // ---------------------------------------------------------------------------
@@ -373,6 +371,11 @@ function _connect(): void {
     socket.onopen = () => {
       if (gen !== _connGen) return; // stale — a newer socket took over
       _connecting = false;
+      // Authenticate via first-frame JSON message instead of URL query params.
+      const authToken = _connectedToken ?? currentToken();
+      if (authToken) {
+        socket.send(JSON.stringify({ type: "auth", token: authToken }));
+      }
       _setConnected(true);
       // Re-subscribe all currently tracked event types
       const events = [..._subscribedEvents];

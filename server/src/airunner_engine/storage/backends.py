@@ -95,16 +95,16 @@ class LocalStorageBackend(StorageBackend):
         self._root = Path(root).resolve()
 
     def _resolve(self, key: str) -> Path:
+        if not isinstance(key, str) or not key or "\x00" in key:
+            raise ValueError(f"Invalid storage key: {key!r}")
+        if key.startswith("/") or key.startswith("\\"):
+            raise ValueError(f"Absolute storage keys are not allowed: {key!r}")
         candidate = Path(key)
         if candidate.is_absolute():
-            resolved = candidate.resolve()
-        else:
-            resolved = (self._root / key).resolve()
-        # Prevent traversal outside the root for relative keys.
-        if not candidate.is_absolute():
-            root_str = str(self._root)
-            if not str(resolved).startswith(root_str):
-                raise ValueError(f"Key escapes storage root: {key!r}")
+            raise ValueError(f"Absolute storage keys are not allowed: {key!r}")
+        resolved = (self._root / candidate).resolve()
+        if not resolved.is_relative_to(self._root):
+            raise ValueError(f"Key escapes storage root: {key!r}")
         return resolved
 
     def save(
