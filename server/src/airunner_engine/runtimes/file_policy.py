@@ -26,8 +26,13 @@ def _coerce_path_text(path: str, label: str) -> str:
     return value
 
 
-def normalize_local_path(path: str, *, label: str = "Path") -> str:
-    """Return one normalized local filesystem path."""
+def normalize_local_path(
+    path: str,
+    *,
+    label: str = "Path",
+    allowed_roots: Sequence[str] | None = None,
+) -> str:
+    """Return one normalized local filesystem path, optionally bounded to *allowed_roots*."""
     value = _coerce_path_text(path, label)
     if _URI_SCHEME_RE.match(value):
         raise PathPolicyError(f"{label} must be a local filesystem path")
@@ -40,6 +45,8 @@ def normalize_local_path(path: str, *, label: str = "Path") -> str:
             f"{label} must not contain path traversal elements"
         )
     resolved = path_obj.resolve()
+    if allowed_roots is not None:
+        _validate_roots(resolved, allowed_roots, label=label)
     return str(resolved)
 
 

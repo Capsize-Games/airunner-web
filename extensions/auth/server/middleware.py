@@ -256,6 +256,8 @@ def register(app: FastAPI) -> None:
                 reset_user_dek(dek_token)
             reset_tenant(token)
 
+    app.state.project_auth_registered = True
+
 
 _SUSPENDED_SAFE_PREFIXES = (
     "/api/v1/auth/me",

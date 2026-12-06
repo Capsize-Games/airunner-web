@@ -35,19 +35,7 @@ export default function OAuthCallbackPage() {
 
     const isNewAccount = params.get("new") === "1";
 
-    // Steam / direct-token flow — tokens are already in the URL.
-    const accessToken = params.get("access_token");
-    const refreshToken = params.get("refresh_token");
-    if (accessToken && refreshToken) {
-      localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-      // Full reload so the AuthProvider picks up the new tokens.
-      // New accounts go to ToS agreement; existing accounts go straight in.
-      window.location.href = isNewAccount ? "/tos-agreement" : "/";
-      return;
-    }
-
-    // Google OAuth code-exchange flow.
+    // OAuth one-time code-exchange flow (tokens are never accepted via URL query params).
     const code = params.get("code");
 
     if (!code) {

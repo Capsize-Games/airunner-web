@@ -184,9 +184,10 @@ class OpenVoiceModelManager(TTSModelManager, metaclass=ABCMeta):
                     self._openvoice_model_root,
                     "checkpoints_v2/base_speakers/ses/en-newest.pth",
                 )
-            self._source_se = torch.load(  # nosec B614 — app-chosen path under AIRUNNER_BASE_PATH
+            self._source_se = torch.load(
                 path,
                 map_location=self.device,
+                weights_only=True,
             )
         return self._source_se
 

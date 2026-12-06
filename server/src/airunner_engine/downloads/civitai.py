@@ -8,7 +8,10 @@ from typing import Any, Dict, Optional
 
 import requests
 
-from airunner_engine.downloads.civitai_download import _auth_headers
+from airunner_engine.downloads.civitai_download import (
+    _auth_headers,
+    safe_civitai_get,
+)
 from airunner_engine.downloads.civitai_filters import (
     normalize_base_models,
     normalize_base_model,
@@ -33,8 +36,11 @@ def parse_civitai_url(url: str) -> Dict[str, Any]:
 
 
 def fetch_model_info(model_id: str, api_key: str = "") -> Dict[str, Any]:
-    url = f"{_CIVITAI_API_URL}/models/{model_id}"
-    resp = requests.get(url, headers=_auth_headers(api_key), timeout=30)
+    model_id_str = str(model_id or "").strip()
+    if not re.fullmatch(r"[1-9]\d*", model_id_str):
+        raise ValueError(f"Invalid CivitAI model_id: {model_id!r}")
+    url = f"{_CIVITAI_API_URL}/models/{model_id_str}"
+    resp = safe_civitai_get(url, headers=_auth_headers(api_key), timeout=30)
     resp.raise_for_status()
     return resp.json()
 
@@ -121,7 +127,7 @@ def search_models(
         {k: v for k, v in params.items() if k != "cursor"},
         "set" if cursor else None,
     )
-    resp = requests.get(
+    resp = safe_civitai_get(
         url,
         params=params,
         headers=_auth_headers(api_key),

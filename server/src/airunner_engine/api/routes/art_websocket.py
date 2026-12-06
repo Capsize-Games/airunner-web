@@ -438,18 +438,21 @@ async def art_websocket(websocket: WebSocket):
       {"type":"error","job_id":"...","error":"..."}
     """
     from airunner_engine.api.ws_tenant import (
-        resolve_ws_tenant,
+        resolve_ws_tenant_or_first_frame,
         ws_dek_scope,
         ws_tenant_scope,
     )
 
-    _tenant_key, account_id = resolve_ws_tenant(websocket)
+    _tenant_key, account_id, _accepted = (
+        await resolve_ws_tenant_or_first_frame(websocket)
+    )
     if account_id is None:
         await websocket.close(code=4001, reason="Authentication required")
         logger.warning("Art WS rejected — missing or invalid token")
         return
 
-    await websocket.accept()
+    if not _accepted:
+        await websocket.accept()
     logger.info("Art WebSocket connected account_id=%s", account_id)
     # Establish JWT→tenant context (WS bypasses HTTP auth middleware). Art
     # generation persists/reads via background tasks and the SD worker, which
@@ -460,6 +463,7 @@ async def art_websocket(websocket: WebSocket):
     # server restart (mirrors the HTTP middleware's per-request pattern).
 
     with ws_tenant_scope(websocket) as (_tenant_key, account_id):
+        conn_job_ids: set[str] = set()
         try:
             while True:
                 raw = await websocket.receive_text()
@@ -471,6 +475,7 @@ async def art_websocket(websocket: WebSocket):
                             websocket, msg, account_id=account_id,
                         )
                         if job_id:
+                            conn_job_ids.add(job_id)
                             _active_job_ids[id(websocket)] = job_id
                     elif msg_type == "cancel":
                         await _handle_cancel(
@@ -490,7 +495,9 @@ async def art_websocket(websocket: WebSocket):
         except Exception as exc:
             logger.error("Art WebSocket error: %s", exc)
         finally:
-            # Cancel any in-flight generations for this connection
-            for jid, task in list(_active_generations.items()):
-                if not task.done():
+            # Cancel only in-flight generations belonging to this connection
+            for jid in list(conn_job_ids):
+                task = _active_generations.pop(jid, None)
+                if task is not None and not task.done():
                     task.cancel()
+            _active_job_ids.pop(id(websocket), None)

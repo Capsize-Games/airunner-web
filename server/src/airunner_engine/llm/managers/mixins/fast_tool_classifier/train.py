@@ -11,8 +11,10 @@ loader in ``dataset.py``::
 from __future__ import annotations
 
 import argparse
+import io
+import json
 import os
-import pickle
+import zipfile
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
@@ -88,19 +90,43 @@ def train_model(
         logreg_cls(max_iter=2000, C=10.0, class_weight="balanced")
     )
     classifier.fit(features, _label_matrix(examples, labels))
-    artifact = {
-        "format": "fast_tool_classifier/1",
-        "vectorizer": vectorizer,
-        "classifier": classifier,
-        "labels": labels,
+
+    import numpy as np
+
+    n_features = len(vectorizer.vocabulary_)
+    coef_rows: list[np.ndarray] = []
+    intercepts: list[float] = []
+    for est in classifier.estimators_:
+        if hasattr(est, "coef_"):
+            coef_rows.append(np.asarray(est.coef_[0], dtype=np.float64))
+            intercepts.append(float(est.intercept_[0]))
+        else:
+            coef_rows.append(np.zeros(n_features, dtype=np.float64))
+            y_val = float(est.y_[0]) if hasattr(est, "y_") and len(est.y_) else 0.0
+            intercepts.append(1.0 if y_val >= 0.5 else -1.0)
+
+    coef = np.vstack(coef_rows)
+    intercept = np.asarray(intercepts, dtype=np.float64)
+    idf = np.asarray(vectorizer.idf_, dtype=np.float64)
+    manifest = {
+        "format": "fast_tool_classifier/2",
+        "labels": list(labels),
+        "vocabulary": {str(k): int(v) for k, v in vectorizer.vocabulary_.items()},
+        "ngram_range": list(vectorizer.ngram_range),
+        "lowercase": bool(vectorizer.lowercase),
+        "sublinear_tf": bool(vectorizer.sublinear_tf),
         "num_examples": len(examples),
         "trained_at": datetime.now(timezone.utc).isoformat(),
     }
     parent = os.path.dirname(os.path.abspath(output_path))
     if parent:
         os.makedirs(parent, exist_ok=True)
-    with open(output_path, "wb") as handle:
-        pickle.dump(artifact, handle)
+    with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("manifest.json", json.dumps(manifest).encode("utf-8"))
+        for name, arr in (("idf.npy", idf), ("coef.npy", coef), ("intercept.npy", intercept)):
+            buf = io.BytesIO()
+            np.save(buf, arr, allow_pickle=False)
+            zf.writestr(name, buf.getvalue())
     return {
         "output_path": output_path,
         "num_examples": len(examples),

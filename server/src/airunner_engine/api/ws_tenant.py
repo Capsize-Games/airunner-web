@@ -23,7 +23,9 @@ proceed without a valid JWT.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
+import os
 from typing import Optional, Tuple
 
 from fastapi import WebSocket
@@ -60,13 +62,36 @@ def _decode_ws_token(token: str) -> Optional[dict]:
 
 
 def _extract_token(websocket: WebSocket) -> Optional[str]:
-    """Return the bearer token from the WS query string or header."""
-    token = websocket.query_params.get("token")
-    if token:
-        return token
+    """Return the bearer token from first-frame state, header, cookie, or (if enabled) query param."""
+    state = getattr(websocket, "state", None)
+    frame_token = getattr(state, "ws_auth_token", None) if state else None
+    if isinstance(frame_token, str) and frame_token.strip():
+        return frame_token.strip()
+
     auth = websocket.headers.get("authorization", "")
     if auth.lower().startswith("bearer "):
         return auth[7:].strip()
+
+    cookies = getattr(websocket, "cookies", None) or {}
+    cookie_token = (
+        cookies.get("access_token")
+        or cookies.get("airunner_access_token")
+    )
+    if isinstance(cookie_token, str) and cookie_token.strip():
+        return cookie_token.strip()
+
+    query_token = websocket.query_params.get("token")
+    if query_token:
+        if os.environ.get("AIRUNNER_WS_ALLOW_QUERY_TOKEN", "0") == "1":
+            logger.warning(
+                "Deprecated WebSocket ?token= query parameter used; migrate "
+                "to first-frame JSON auth or cookie auth."
+            )
+            return query_token
+        logger.warning(
+            "Rejected WebSocket ?token= query parameter "
+            "(AIRUNNER_WS_ALLOW_QUERY_TOKEN is not enabled)."
+        )
     return None
 
 
@@ -137,6 +162,45 @@ def resolve_ws_tenant(
     return tenant_key, account_id
 
 
+async def resolve_ws_tenant_or_first_frame(
+    websocket: WebSocket,
+    *,
+    timeout: float = 5.0,
+) -> Tuple[Optional[str], Optional[int], bool]:
+    """Resolve WS auth from headers/cookies or a first-frame JSON auth message.
+
+    Returns ``(tenant_key, account_id, already_accepted)``. If no token is
+    present during the handshake (and ``dek_unlocked`` was not already
+    rejected), accepts the socket and awaits a first frame of the form
+    ``{"type": "auth", "token": "<jwt>"}``.
+    """
+    tenant_key, account_id = resolve_ws_tenant(websocket)
+    if account_id is not None:
+        return tenant_key, account_id, False
+    if not getattr(websocket.state, "dek_unlocked", True):
+        return None, None, False
+
+    await websocket.accept()
+    try:
+        frame = await asyncio.wait_for(
+            websocket.receive_json(),
+            timeout=timeout,
+        )
+    except Exception:
+        return None, None, True
+
+    if (
+        isinstance(frame, dict)
+        and frame.get("type") == "auth"
+        and isinstance(frame.get("token"), str)
+        and frame["token"].strip()
+    ):
+        websocket.state.ws_auth_token = frame["token"].strip()
+        tenant_key, account_id = resolve_ws_tenant(websocket)
+        return tenant_key, account_id, True
+    return None, None, True
+
+
 @contextlib.contextmanager
 def ws_tenant_scope(websocket: WebSocket):
     """Activate the tenant context for an authenticated WS connection.
@@ -196,4 +260,9 @@ def ws_dek_scope(
         yield
 
 
-__all__ = ["resolve_ws_tenant", "ws_dek_scope", "ws_tenant_scope"]
+__all__ = [
+    "resolve_ws_tenant",
+    "resolve_ws_tenant_or_first_frame",
+    "ws_dek_scope",
+    "ws_tenant_scope",
+]

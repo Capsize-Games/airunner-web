@@ -17,6 +17,7 @@ from airunner_engine.api.routes.rpc_downloads_helpers import (
     _thumbnail_cancel_events,
     _thumbnail_cancel_lock,
 )
+from airunner_engine.downloads.civitai_download import validate_civitai_url
 from airunner_engine.downloads.civitai_filters import (
     _BASE_MODEL_ALIASES,
     _MODEL_TYPE_ALIASES,
@@ -29,6 +30,7 @@ from airunner_engine.downloads.service import (
     fetch_civitai_model_info as fetch_info_fn,
     search_civitai_models as search_fn,
 )
+from airunner_engine.url_safety import SSRFBlocked
 
 logger = logging.getLogger(__name__)
 
@@ -44,8 +46,7 @@ async def _rpc_downloads_hf(body: dict, **kw: Any) -> dict[str, Any]:
     """Start a HuggingFace download."""
     try:
         service = DownloadJobService()
-        job_id = await asyncio.to_thread(
-            service.start_huggingface_download,
+        job_id = await service.start_huggingface_download(
             repo_id=str(body.get("repo_id", "")),
             model_type=str(body.get("model_type", "llm")),
             output_dir=body.get("output_dir"),
@@ -69,7 +70,7 @@ async def _rpc_downloads_status(body: dict, **kw: Any) -> dict[str, Any]:
     job_id = pp.get("job_id", "")
     try:
         service = DownloadJobService()
-        state = await asyncio.to_thread(service.get_status, job_id)
+        state = await service.get_status(job_id)
         if state is None:
             return {"status": 404, "body": {"error": "Job not found"}}
         return {
@@ -98,7 +99,7 @@ async def _rpc_downloads_cancel(body: dict, **kw: Any) -> dict[str, Any]:
     job_id = pp.get("job_id", "")
     try:
         service = DownloadJobService()
-        cancelled = await asyncio.to_thread(service.cancel, job_id)
+        cancelled = await service.cancel(job_id)
         if not cancelled:
             return {"status": 404, "body": {"error": "Job not found"}}
         ok_body = {"job_id": job_id, "status": "cancelled"}
@@ -170,15 +171,18 @@ async def _rpc_downloads_civitai_model(
 async def _rpc_downloads_civitai_file(body: dict, **kw: Any) -> dict[str, Any]:
     """Start a CivitAI file download."""
     try:
+        url = str(body.get("url", ""))
+        validate_civitai_url(url)
         service = DownloadJobService()
-        job_id = await asyncio.to_thread(
-            service.start_civitai_file_download,
-            str(body.get("url", "")),
+        job_id = await service.start_civitai_file_download(
+            url,
             output_path=str(body.get("output_path", "")),
             file_size=int(body.get("file_size", 0)),
             api_key=str(body.get("api_key", "")),
         )
         return {"status": 200, "body": {"job_id": job_id}}
+    except (SSRFBlocked, ValueError) as exc:
+        return {"status": 400, "body": {"error": str(exc)}}
     except Exception as exc:
         return _rpc_error_response(
             exc,
@@ -273,6 +277,7 @@ async def _rpc_downloads_civitai_image(
     if not url:
         return {"status": 400, "body": {"error": "Missing url"}}
     try:
+        validate_civitai_url(url)
         img_data, content_type = _fetch_cached_image(url, width)
         return {
             "status": 200,
@@ -280,6 +285,8 @@ async def _rpc_downloads_civitai_image(
             "headers": {"content-type": content_type},
             "binary": True,
         }
+    except (SSRFBlocked, ValueError) as exc:
+        return {"status": 400, "body": {"error": str(exc)}}
     except Exception as exc:
         return _rpc_error_response(
             exc,
