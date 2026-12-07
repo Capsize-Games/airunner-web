@@ -2,10 +2,10 @@ import type { ComponentPropsWithoutRef } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
 import styles from "./LocalChatWorkspace.module.css";
+import { GFM_PLUGINS } from "../../utils/markdownPlugins";
 
 interface Props {
   message: LocalMessage;
@@ -69,7 +69,7 @@ export default function LocalMessageBubble({ message, character }: Props) {
           message.content
         ) : (
           <ReactMarkdown
-            remarkPlugins={[remarkGfm, remarkMath]}
+            remarkPlugins={[...GFM_PLUGINS, remarkMath]}
             rehypePlugins={[[rehypeSanitize, MATH_SANITIZE_SCHEMA], rehypeKatex]}
             components={{ a: SafeExternalLink }}
           >

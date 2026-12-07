@@ -31,6 +31,14 @@ export default defineConfig({
     jsx: "automatic",
     jsxImportSource: "react",
   },
+  // Older tablets (iPads capped at iOS 15) cannot parse newer syntax
+  // such as regex lookbehind literals from dependencies; one parse
+  // error blanks the whole SPA. Targeting them makes the compiler lower
+  // syntax and emit unsupported regex literals as `new RegExp()` so the
+  // bundle parses everywhere and only that feature degrades at runtime.
+  build: {
+    target: ["es2020", "safari15", "chrome100", "firefox100", "edge100"],
+  },
   plugins: [
     crossPackageResolvePlugin(),
     projectRootPlugin(),

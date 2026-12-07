@@ -21,6 +21,7 @@ export function normalizeStreamedSpacing(text: string): string {
   // "1 2 3" / "2 0 2 6" → contiguous digits (single-digit-token
   // sub-words of one number).  A real "1 2 3" list is uncommon and
   // usually written with commas; the tokenizer artifact is the far
-  // more likely case.
-  return text.replace(/(?<=\d) (?=\d)/g, "");
+  // more likely case.  Written without regex lookbehind so the bundle
+  // still parses on Safari < 16.4 (older iPads).
+  return text.replace(/(\d) (?=\d)/g, "$1");
 }

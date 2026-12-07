@@ -5,9 +5,9 @@
 
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { PublicShell } from "../layout/PublicShell";
 import styles from "./LegalPage.module.css";
+import { GFM_PLUGINS } from "../../utils/markdownPlugins";
 
 const EFFECTIVE_DATE = "December 7, 2026";
 
@@ -145,7 +145,7 @@ export default function TermsOfService() {
       <div className={styles.page}>
         <article className={`${styles.card} ${styles.prose}`}>
           {showNotice && <div className={styles.infoBox}>{notice}</div>}
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <ReactMarkdown remarkPlugins={GFM_PLUGINS}>
             {TOS_CONTENT}
           </ReactMarkdown>
         </article>
