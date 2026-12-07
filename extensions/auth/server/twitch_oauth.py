@@ -55,7 +55,13 @@ LINK_SCOPES = [
 class TwitchUserInfo:
     """Normalised user info returned from Twitch."""
 
-    __slots__ = ("twitch_id", "email", "display_name", "avatar_url")
+    __slots__ = (
+        "twitch_id",
+        "email",
+        "display_name",
+        "avatar_url",
+        "email_verified",
+    )
 
     def __init__(
         self,
@@ -63,11 +69,13 @@ class TwitchUserInfo:
         email: str,
         display_name: str,
         avatar_url: str,
+        email_verified: bool = False,
     ) -> None:
         self.twitch_id = twitch_id
         self.email = email
         self.display_name = display_name
         self.avatar_url = avatar_url
+        self.email_verified = bool(email_verified)
 
 
 # ── State management (reuses the same stateless JWT pattern) ─────────
@@ -234,6 +242,7 @@ async def exchange_code(code: str) -> Optional[TwitchUserInfo]:
                 email=email,
                 display_name=display_name or email.split("@")[0],
                 avatar_url=avatar_url,
+                email_verified=bool(user.get("email_verified", False)),
             )
 
     except httpx.HTTPError as exc:

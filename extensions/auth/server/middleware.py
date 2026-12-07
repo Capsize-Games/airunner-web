@@ -185,6 +185,8 @@ def register(app: FastAPI) -> None:
                 reset_user_dek(dek_token)
             reset_tenant(token)
 
+    app.state.project_auth_registered = True
+
 
 def _enforce_account_and_lock_state(
     account_id: int,

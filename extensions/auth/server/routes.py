@@ -1679,6 +1679,40 @@ async def google_oauth_login() -> RedirectResponse:
     return RedirectResponse(url=auth_url, status_code=302)
 
 
+def _assert_account_eligible(account: Account | None) -> None:
+    """Enforce account exists and is active, not deleted, banned/suspended."""
+    if account is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Account not found or disabled",
+        )
+    if account.deleted:
+        raise HTTPException(
+            status_code=403,
+            detail="This account has been deleted",
+        )
+    if account.is_banned:
+        raise HTTPException(
+            status_code=403,
+            detail="This account has been banned",
+        )
+    if getattr(account, "is_suspended", False):
+        raise HTTPException(
+            status_code=403,
+            detail="Account is suspended",
+        )
+    if not account.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="Account is disabled",
+        )
+
+
+def _consume_oauth_handoff_jti(jti: str, ttl_seconds: int = 60) -> bool:
+    """Atomically consume one OAuth handoff ``jti`` via shared JTI store."""
+    return consume_jti("oauth_handoff", jti, ttl_seconds)
+
+
 # nosemgrep: missing-auth-dependency (public Google OAuth callback endpoint)
 @router.get(
     "/oauth/google/callback",
@@ -1725,13 +1759,17 @@ async def google_oauth_callback(
             Account.google_id == user_info.google_id
         ).first()
 
-        if account is None:
+        if account is not None:
+            _assert_account_eligible(account)
+        else:
             # Look up by email
             account = session.query(Account).filter(
                 Account.email == user_info.email
             ).first()
 
             if account is not None:
+                _assert_account_eligible(account)
+
                 # Existing account with this email but different provider
                 if (
                     account.auth_provider == ModelService.LOCAL.value
@@ -1752,11 +1790,16 @@ async def google_oauth_callback(
                         status_code=302,
                     )
 
-                # Account exists with same email from Google (edge case)
-                # — link the google_id
+                if user_info.verified_email is not True:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Email must be verified by Google to link account",
+                    )
+
+                # Account exists with same verified email — link the google_id
                 account.google_id = user_info.google_id
                 account.auth_provider = ModelService.GOOGLE.value
-                if user_info.verified_email and not account.is_verified:
+                if not account.is_verified:
                     account.is_verified = True
                 session.add(account)
                 session.flush()
@@ -1786,7 +1829,7 @@ async def google_oauth_callback(
                     email=user_info.email,
                     username=username,
                     password_hash=None,   # OAuth-only — no password
-                    is_verified=user_info.verified_email,
+                    is_verified=bool(user_info.verified_email),
                     google_id=user_info.google_id,
                     auth_provider="google",
                     tenant_schema=tenant_schema,
@@ -1794,6 +1837,8 @@ async def google_oauth_callback(
                 )
                 session.add(account)
                 session.flush()
+
+        _assert_account_eligible(account)
 
         # Update last login
         account.last_login = datetime.datetime.now(datetime.timezone.utc)
@@ -1876,12 +1921,12 @@ async def oauth_exchange(
             detail="Invalid or expired OAuth code",
         )
     jti = payload.get("jti")
-    if not jti or not consume_jti(
-        "oauth_handoff", str(jti), _OAUTH_HANDOFF_TTL
+    if not isinstance(jti, str) or not _consume_oauth_handoff_jti(
+        jti, _OAUTH_HANDOFF_TTL
     ):
         raise HTTPException(
-            status_code=400,
-            detail="OAuth code already used or invalid",
+            status_code=401,
+            detail="OAuth code has already been used or is missing jti",
         )
 
     account_id = int(payload["sub"])
@@ -1889,17 +1934,7 @@ async def oauth_exchange(
         account = session.query(Account).filter(
             Account.id == account_id
         ).first()
-        if account is None or not account.is_active or account.deleted:
-            raise HTTPException(
-                status_code=401,
-                detail="Account not found or disabled",
-            )
-        if account.is_banned:
-            raise HTTPException(status_code=403, detail="Account is banned")
-        if account.is_suspended:
-            raise HTTPException(
-                status_code=403, detail="Account is suspended",
-            )
+        _assert_account_eligible(account)
 
         token_version = account.token_version or 0
         dek_unlocked = not _uses_client_keys(session, int(account.id))
@@ -1993,13 +2028,17 @@ async def twitch_oauth_callback(
             Account.twitch_id == user_info.twitch_id
         ).first()
 
-        if account is None:
+        if account is not None:
+            _assert_account_eligible(account)
+        else:
             # Look up by email
             account = session.query(Account).filter(
                 Account.email == user_info.email
             ).first()
 
             if account is not None:
+                _assert_account_eligible(account)
+
                 # Existing account with this email but different provider
                 if (
                     account.auth_provider == ModelService.LOCAL.value
@@ -2020,7 +2059,16 @@ async def twitch_oauth_callback(
                         status_code=302,
                     )
 
-                # Account exists with same email — link twitch_id
+                if not getattr(user_info, "email_verified", False):
+                    raise HTTPException(
+                        status_code=403,
+                        detail=(
+                            "Cannot auto-link Twitch account without a "
+                            "verified email"
+                        ),
+                    )
+
+                # Account exists with same verified email — link twitch_id
                 account.twitch_id = user_info.twitch_id
                 account.auth_provider = "twitch"
                 session.add(account)
@@ -2053,7 +2101,9 @@ async def twitch_oauth_callback(
                     email=user_info.email,
                     username=username,
                     password_hash=None,
-                    is_verified=True,
+                    is_verified=bool(
+                        getattr(user_info, "email_verified", False)
+                    ),
                     twitch_id=user_info.twitch_id,
                     auth_provider="twitch",
                     tenant_schema=tenant_schema,
@@ -2061,6 +2111,8 @@ async def twitch_oauth_callback(
                 )
                 session.add(account)
                 session.flush()
+
+        _assert_account_eligible(account)
 
         # Update last login
         account.last_login = datetime.datetime.now(datetime.timezone.utc)

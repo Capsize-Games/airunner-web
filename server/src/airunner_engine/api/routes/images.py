@@ -60,7 +60,7 @@ def _validate_path_safe(
         )
     resolved = candidate.resolve()
     safe = False
-    for root in _SAFE_ROOTS:
+    for root in (_IMAGES_BASE.resolve(), _CACHE_ROOT.resolve()):
         try:
             resolved.relative_to(root)
             safe = True
@@ -138,9 +138,9 @@ def _date_dir(account_id: int, date_str: str) -> Path:
     return _account_images_root(account_id) / date_str
 
 
-def _cache_path(date_str: str, filename: str) -> Path:
-    """Return the cached thumbnail path for one image."""
-    thumb_dir = _CACHE_ROOT / date_str
+def _cache_path(account_id: int, date_str: str, filename: str) -> Path:
+    """Return the account-scoped cached thumbnail path for one image."""
+    thumb_dir = _CACHE_ROOT / str(int(account_id)) / date_str
     thumb_dir.mkdir(parents=True, exist_ok=True)
     return thumb_dir / f"{filename}.png"
 
@@ -455,7 +455,7 @@ def serve_thumbnail(
     if not source.is_file():
         raise HTTPException(status_code=404, detail="Image not found")
 
-    cached = _cache_path(date, filename)
+    cached = _cache_path(account_id, date, filename)
     _validate_path_safe(cached, label="Thumbnail cache")
 
     try:
@@ -500,8 +500,10 @@ def delete_image(
         raise HTTPException(status_code=404, detail="Image not found")
     source.unlink()
     # Also delete cached thumbnail
-    cached = _cache_path(date, filename)
+    cached = _cache_path(account_id, date, filename)
     _validate_path_safe(cached, label="Thumbnail cache")
+    if cached.is_file():
+        cached.unlink()
     return _DeleteResponse(success=True, deleted=filename)
 
 
@@ -567,9 +569,9 @@ def rename_image(
     source.rename(dest)
 
     # Also rename cached thumbnail
-    old_cached = _cache_path(date, filename)
+    old_cached = _cache_path(account_id, date, filename)
     if old_cached.is_file():
-        new_cached = _cache_path(date, dest.name)
+        new_cached = _cache_path(account_id, date, dest.name)
         old_cached.rename(new_cached)
 
     return _RenameResponse(success=True, new_id=dest.name)

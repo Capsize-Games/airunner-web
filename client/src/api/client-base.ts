@@ -3,23 +3,24 @@ import { getRequestHeaders } from "virtual:extensions";
 import type { JsonObject } from "../types/api";
 
 /**
- * Return the ``?token=`` query suffix for a WebSocket URL, or "" when
- * unauthenticated.
- *
- * WS upgrades can't set Authorization headers, so the JWT must travel in
- * the query string for the server to bind the tenant (see ws_tenant_scope).
- * Every WS endpoint that touches per-tenant data (canvas, art, tts, …) must
- * include this, or its DB access falls back to the tenant_anonymous schema.
+ * Return the current Bearer token for first-frame WebSocket authentication,
+ * or null when unauthenticated.
  */
-export function wsTokenSuffix(): string {
-  let token: string | null = null;
+export function wsAuthToken(): string | null {
   try {
     const auth = getRequestHeaders()["Authorization"];
-    token = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+    return auth?.startsWith("Bearer ") ? auth.slice(7) : null;
   } catch {
-    token = null;
+    return null;
   }
-  return token ? `?token=${encodeURIComponent(token)}` : "";
+}
+
+/**
+ * Legacy helper kept for call-site compatibility — never embeds JWTs in URLs.
+ * WebSocket endpoints authenticate via first-frame JSON auth or cookies.
+ */
+export function wsTokenSuffix(): string {
+  return "";
 }
 
 /**

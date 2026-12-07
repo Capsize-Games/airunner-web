@@ -7,7 +7,10 @@ silently falling back to ``tenant_anonymous``.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
+
+import pytest
 
 
 from airunner_engine.api.ws_tenant import (
@@ -21,6 +24,8 @@ def _mock_websocket(query_params: dict | None = None) -> MagicMock:
     ws = MagicMock()
     ws.query_params = query_params or {}
     ws.headers = {}
+    ws.cookies = {}
+    ws.state = SimpleNamespace()
     return ws
 
 
@@ -29,9 +34,14 @@ def _mock_websocket(query_params: dict | None = None) -> MagicMock:
 # ---------------------------------------------------------------------------
 
 
-def test_extract_token_from_query_string():
-    """Token is extracted from ?token= query parameter."""
+def test_extract_token_from_query_string_opt_in(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """?token= is rejected by default and extracted only when opted in."""
     ws = _mock_websocket({"token": "test-jwt-token"})
+    monkeypatch.delenv("AIRUNNER_WS_ALLOW_QUERY_TOKEN", raising=False)
+    assert _extract_token(ws) is None
+    monkeypatch.setenv("AIRUNNER_WS_ALLOW_QUERY_TOKEN", "1")
     assert _extract_token(ws) == "test-jwt-token"
 
 
@@ -92,7 +102,8 @@ def test_resolve_ws_tenant_valid_access_token():
     from extensions.auth.server.jwt import create_access_token
 
     token = create_access_token(42, "tenant_abc123")
-    ws = _mock_websocket({"token": token})
+    ws = _mock_websocket()
+    ws.headers = {"authorization": f"Bearer {token}"}
     # Mock _check_account_status to return active-account tuple.
     # The real DB has no account 42 in unit tests, so the actual
     # function would return ("deleted", 0) and reject the connection.
@@ -110,7 +121,8 @@ def test_resolve_ws_tenant_refresh_token_rejected():
     from extensions.auth.server.jwt import create_refresh_token
 
     token = create_refresh_token(7)
-    ws = _mock_websocket({"token": token})
+    ws = _mock_websocket()
+    ws.headers = {"authorization": f"Bearer {token}"}
     tenant_key, account_id = resolve_ws_tenant(ws)
     assert tenant_key is None
     assert account_id is None

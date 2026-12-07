@@ -132,10 +132,13 @@ def create_oauth_handoff_token(account_id: int) -> str:
     and immediately exchanges it via POST for access/refresh tokens, so
     long-lived credentials never land in URLs, logs, or history.
     """
+    import secrets as _secrets
+
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
         "jti": secrets.token_urlsafe(16),
         "sub": str(account_id),
+        "jti": _secrets.token_urlsafe(16),
         "iat": now,
         "exp": now + datetime.timedelta(seconds=_OAUTH_HANDOFF_TTL),
         "type": "oauth_handoff",

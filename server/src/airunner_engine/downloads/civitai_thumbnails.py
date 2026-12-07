@@ -15,9 +15,15 @@ from typing import Any, Dict, List
 import requests
 from PIL import Image
 
+from airunner_engine.downloads.civitai_download import (
+    safe_civitai_get,
+    validate_civitai_url,
+)
+
 logger = logging.getLogger(__name__)
 
 _THUMB_SIZE = 40
+_MAX_IMAGE_BYTES = 20 * 1024 * 1024  # 20 MiB cap before PIL decode
 
 # CivitAI sometimes returns video URLs for animated previews — skip them.
 _VIDEO_EXTENSIONS = (".mp4", ".webm", ".mov", ".avi")
@@ -79,9 +85,8 @@ def _headers():
 
 
 def _do_fetch(image_url, timeout=15):
-    """Fetch with retry-on-reset.  Pre-checks the URL extension
-    to skip obvious video URLs, and falls back to streaming a small
-    HEAD to check the content-type when the extension is ambiguous."""
+    """Fetch with retry-on-reset and strict CivitAI SSRF/redirect validation."""
+    validate_civitai_url(image_url)
     # Skip obvious video URLs by extension
     clean = image_url.lower().rstrip(")").split("?")[0]
     is_video = clean.endswith((".mp4", ".webm", ".mov", ".avi"))
@@ -91,9 +96,10 @@ def _do_fetch(image_url, timeout=15):
     last_exc = None
     for attempt in range(2):
         try:
-            return requests.get(
+            return safe_civitai_get(
                 image_url,
                 headers=_headers(),
+                stream=True,
                 timeout=timeout,
             )
         except (requests.exceptions.ConnectionError, OSError) as exc:
@@ -107,11 +113,48 @@ def _do_fetch(image_url, timeout=15):
     raise last_exc  # type: ignore[arg-type]
 
 
+def _read_bounded_bytes(
+    resp: requests.Response,
+    max_bytes: int = _MAX_IMAGE_BYTES,
+) -> bytes:
+    """Stream response body with a strict byte ceiling before PIL decode."""
+    headers = getattr(resp, "headers", None) or {}
+    cl = headers.get("content-length") if hasattr(headers, "get") else None
+    if cl is not None:
+        try:
+            if int(cl) > max_bytes:
+                raise ValueError("Image response exceeds maximum allowed size")
+        except (TypeError, ValueError) as exc:
+            if "exceeds maximum" in str(exc):
+                raise
+    raw_content = getattr(resp, "__dict__", {}).get("content")
+    if isinstance(raw_content, (bytes, bytearray)):
+        if len(raw_content) > max_bytes:
+            raise ValueError("Image response exceeds maximum allowed size")
+        return bytes(raw_content)
+    total = 0
+    chunks: list[bytes] = []
+    for chunk in resp.iter_content(chunk_size=65536):
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError("Image response exceeds maximum allowed size")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def _download_and_resize(image_url, size):
     logger.info("FETCH url=%s size=%d", image_url[:80], size)
     resp = _do_fetch(image_url)
-    resp.raise_for_status()
-    data = resp.content
+    try:
+        resp.raise_for_status()
+        data = _read_bounded_bytes(resp, _MAX_IMAGE_BYTES)
+        ct = resp.headers.get("content-type", "image/jpeg")
+    finally:
+        close_fn = getattr(resp, "close", None)
+        if callable(close_fn):
+            close_fn()
     if size > 0:
         img = Image.open(BytesIO(data))
         img.thumbnail((size, size))
@@ -125,7 +168,7 @@ def _download_and_resize(image_url, size):
             buf.tell(),
         )
         return buf.getvalue(), "image/png"
-    return data, resp.headers.get("content-type", "image/jpeg")
+    return data, ct
 
 
 def _fetch_cached_image(image_url, size=0):

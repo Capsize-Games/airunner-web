@@ -142,22 +142,27 @@ LOCKED_SESSION_PATHS: set[str] = {
 }
 
 
-def _project_auth_active() -> bool:
-    """Return True when a project deployment with auth extension is active.
+def _project_auth_active(request: Request | None = None) -> bool:
+    """Return True when the auth extension middleware actually mounted.
 
-    When a project (e.g. myproject) is deployed, the auth extension handles
-    all authentication via JWT, sessions, OAuth, etc.  The core API-key
-    middleware is a framework-level guard for standalone deployments;
-    it must not interfere with project-level auth.
+    Checks the explicit ``app.state.project_auth_registered`` flag set by
+    ``extensions.auth.server.middleware.register(app)`` rather than
+    trusting the ``AIRUNNER_PROJECT`` environment variable alone, so a
+    misconfigured or failed auth extension import fails closed instead of
+    bypassing core authentication.
     """
-    return bool(os.environ.get("AIRUNNER_PROJECT", ""))
+    if request is None:
+        return False
+    app = getattr(request, "app", None)
+    state = getattr(app, "state", None)
+    return bool(getattr(state, "project_auth_registered", False))
 
 
 async def _auth_middleware_impl(request: Request, call_next):
     # When a project with auth extension handles authentication, skip the
     # core API-key check entirely — the JWT middleware already validated
     # the token (or skipped for public paths).
-    if _project_auth_active():
+    if _project_auth_active(request):
         return await call_next(request)
 
     path = request.url.path
@@ -165,6 +170,14 @@ async def _auth_middleware_impl(request: Request, call_next):
         return await call_next(request)
     if request.method == "OPTIONS":
         return await call_next(request)
+    if (os.environ.get("AIRUNNER_PROJECT", "") or "").strip():
+        # AIRUNNER_PROJECT is set, but extensions.auth middleware is NOT
+        # registered on app.state. Fail closed rather than falling back to
+        # no-auth / loopback bypass.
+        return JSONResponse(
+            status_code=401,
+            content={"error": "Project authentication middleware is not active"},
+        )
     if not _api_key_cfg["require_api_key"]:
         if _check_noauth_access(request):
             return await call_next(request)
@@ -180,6 +193,8 @@ async def _auth_middleware_impl(request: Request, call_next):
 
 def register_middleware(app: FastAPI) -> None:
     """Register tenant and API key auth middleware."""
+    if not hasattr(app.state, "project_auth_registered"):
+        app.state.project_auth_registered = False
 
     @app.middleware("http")
     async def tenant_middleware(request, call_next):

@@ -211,8 +211,8 @@ _FORBIDDEN_ATTRS: frozenset[str] = frozenset({
 # The field-name portion between { and } (or {0. and }) is scanned
 # for these dunder names — they resolve attribute access at runtime
 # without ever producing an ast.Attribute node.
-_FORMAT_FIELD_DUNDER_RE = re.compile(
-    r"\.\s*(" + "|".join(map(re.escape, _FORBIDDEN_ATTRS)) + r")\b"
+_FORMAT_FIELD_ATTR_RE = re.compile(
+    r"\.\s*(_[A-Za-z0-9_]*|" + "|".join(map(re.escape, _FORBIDDEN_ATTRS)) + r")\b"
 )
 
 
@@ -220,8 +220,8 @@ def _scan_format_string_for_dunders(
     fmt_string: str,
     lineno: int = 0,
 ) -> Optional[str]:
-    """Return the first forbidden dunder found in *fmt_string* field
-    names, or ``None`` if the format string is clean."""
+    """Return the first forbidden dunder/private attr found in *fmt_string*
+    field names, or ``None`` if the format string is clean."""
     # Extract field names from {field_name!conv:format_spec} patterns.
     # Built-in re won't do balanced braces, but a simple scan covers
     # the common attack patterns.
@@ -229,10 +229,10 @@ def _scan_format_string_for_dunders(
     # Every odd-indexed element is the content between braces.
     for i in range(1, len(parts), 2):
         field = parts[i]
-        match = _FORMAT_FIELD_DUNDER_RE.search(field)
+        match = _FORMAT_FIELD_ATTR_RE.search(field)
         if match:
             return (
-                f"Forbidden dunder '{match.group(1)}' in "
+                f"Forbidden attribute '{match.group(1)}' in "
                 f"str.format() field name at line {lineno}"
             )
     return None
@@ -281,9 +281,11 @@ def validate_code_safety_ast(code: str) -> tuple[bool, str]:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             return False, "Import statements are not allowed"
 
-        # 3. Block forbidden attribute access in literal AST nodes.
+        # 3. Block all private/dunder (_-prefixed) and forbidden attributes.
         if isinstance(node, ast.Attribute):
-            if isinstance(node.attr, str) and node.attr in _FORBIDDEN_ATTRS:
+            if isinstance(node.attr, str) and (
+                node.attr.startswith("_") or node.attr in _FORBIDDEN_ATTRS
+            ):
                 return False, (
                     f"Forbidden attribute: '{node.attr}' "
                     f"at line {lineno}"
@@ -311,9 +313,9 @@ def validate_code_safety_ast(code: str) -> tuple[bool, str]:
                             f"f-string at line {lineno}"
                         )
                 if isinstance(inner, ast.Attribute):
-                    if (
-                        isinstance(inner.attr, str)
-                        and inner.attr in _FORBIDDEN_ATTRS
+                    if isinstance(inner.attr, str) and (
+                        inner.attr.startswith("_")
+                        or inner.attr in _FORBIDDEN_ATTRS
                     ):
                         return False, (
                             f"Forbidden attribute '{inner.attr}' in "
@@ -329,9 +331,9 @@ def validate_code_safety_ast(code: str) -> tuple[bool, str]:
             if node.format_spec is not None:
                 for inner in ast.walk(node.format_spec):
                     if isinstance(inner, ast.Attribute):
-                        if (
-                            isinstance(inner.attr, str)
-                            and inner.attr in _FORBIDDEN_ATTRS
+                        if isinstance(inner.attr, str) and (
+                            inner.attr.startswith("_")
+                            or inner.attr in _FORBIDDEN_ATTRS
                         ):
                             return False, (
                                 f"Forbidden attribute '{inner.attr}' "
@@ -345,35 +347,45 @@ def validate_code_safety_ast(code: str) -> tuple[bool, str]:
                         )
 
         # 6. Block str.format() / str.format_map() field-name dunder
-        #    smuggling.  ``"{0.__globals__}".format(x)`` resolves
-        #    ``__globals__`` at runtime from the format string — no
-        #    ``ast.Attribute`` node is ever produced.
+        #    smuggling, and disallow format/format_map on non-literal targets.
         if isinstance(node, ast.Call):
-            # .format() / .format_map() called on a string constant.
             if (
                 isinstance(node.func, ast.Attribute)
                 and node.func.attr in ("format", "format_map")
-                and isinstance(node.func.value, ast.Constant)
-                and isinstance(node.func.value.value, str)
             ):
-                reason = _scan_format_string_for_dunders(
-                    node.func.value.value, lineno,
-                )
-                if reason:
-                    return False, reason
-            # format() called as a free function on a string constant.
+                if (
+                    isinstance(node.func.value, ast.Constant)
+                    and isinstance(node.func.value.value, str)
+                ):
+                    reason = _scan_format_string_for_dunders(
+                        node.func.value.value, lineno,
+                    )
+                    if reason:
+                        return False, reason
+                else:
+                    return False, (
+                        f"Calls to .{node.func.attr}() are only allowed on "
+                        f"string literals at line {lineno}"
+                    )
             elif (
                 isinstance(node.func, ast.Name)
                 and node.func.id == "format"
-                and len(node.args) >= 1
-                and isinstance(node.args[0], ast.Constant)
-                and isinstance(node.args[0].value, str)
             ):
-                reason = _scan_format_string_for_dunders(
-                    node.args[0].value, lineno,
-                )
-                if reason:
-                    return False, reason
+                if (
+                    len(node.args) >= 1
+                    and isinstance(node.args[0], ast.Constant)
+                    and isinstance(node.args[0].value, str)
+                ):
+                    reason = _scan_format_string_for_dunders(
+                        node.args[0].value, lineno,
+                    )
+                    if reason:
+                        return False, reason
+                else:
+                    return False, (
+                        f"format() is only allowed on string literals "
+                        f"at line {lineno}"
+                    )
 
         # 7. ClassDef — custom tools should only define functions.
         if isinstance(node, ast.ClassDef):

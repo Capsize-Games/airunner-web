@@ -12,17 +12,21 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 
 from airunner_engine.database.session import public_session_scope
 from extensions.auth.server.dependencies import require_auth, require_superuser
 from extensions.auth.server.limiter import limiter
 from extensions.auth.server.models import Account
-from extensions.auth.server.stripe_event import StripeEvent
+from extensions.auth.server.stripe_event import (
+    STATUS_PROCESSED,
+    StripeEvent,
+)
 
 router = APIRouter()
 
@@ -322,6 +326,29 @@ async def subscription_status(
         )
 
 
+def _is_payment_intent_refunded(pi: object) -> bool:
+    """Return True when a Stripe PaymentIntent dict reflects a refund or cancel."""
+    if not isinstance(pi, dict):
+        return False
+    if pi.get("status") == "canceled":
+        return True
+    latest_charge = pi.get("latest_charge")
+    if isinstance(latest_charge, dict):
+        if latest_charge.get("refunded") or (
+            int(latest_charge.get("amount_refunded") or 0) > 0
+        ):
+            return True
+    charges_obj = pi.get("charges")
+    if isinstance(charges_obj, dict):
+        for charge in charges_obj.get("data", []) or []:
+            if isinstance(charge, dict) and (
+                charge.get("refunded")
+                or int(charge.get("amount_refunded") or 0) > 0
+            ):
+                return True
+    return False
+
+
 @router.post("/verify-session")
 async def verify_checkout_session(
     request: Request,
@@ -336,10 +363,32 @@ async def verify_checkout_session(
     without a race condition.
     """
     _init_stripe()
+    session_id = (body.session_id or "").strip()
+    if not session_id:
+        raise HTTPException(400, "Invalid session_id")
+
+    session_claim_id = f"checkout_session:{session_id}"
+    with public_session_scope() as db:
+        already_redeemed = (
+            db.query(StripeEvent)
+            .filter(StripeEvent.stripe_event_id == session_claim_id)
+            .first()
+        )
+        if (
+            already_redeemed is not None
+            and already_redeemed.status == STATUS_PROCESSED
+        ):
+            raise HTTPException(
+                409, "Checkout session has already been verified"
+            )
+
     try:
-        session = stripe.checkout.Session.retrieve(body.session_id)
+        session = stripe.checkout.Session.retrieve(session_id)
     except Exception:
         raise HTTPException(400, "Invalid session_id")
+
+    if "status" in session and session.get("status") not in (None, "complete"):
+        raise HTTPException(400, "Checkout session is not complete")
 
     payment_status = session.get("payment_status", "")
     if payment_status not in ("paid", "no_payment_required"):
@@ -358,18 +407,92 @@ async def verify_checkout_session(
     if session_account_id != account_id:
         raise HTTPException(403, "Session does not belong to this account")
 
-    # Record the tier on the Account immediately so /status returns it.
     sub_id = session.get("subscription")
+    effective_status = "active"
+    period_end: datetime | None = None
+
+    if sub_id:
+        try:
+            sub = stripe.Subscription.retrieve(sub_id)
+        except Exception as exc:
+            raise HTTPException(
+                503, "Failed to retrieve subscription from Stripe"
+            ) from exc
+        sub_status = sub.get("status")
+        if sub_status not in ("active", "trialing"):
+            raise HTTPException(
+                409,
+                f"Subscription is not active (status={sub_status})",
+            )
+        effective_status = sub_status
+        ts = sub.get("current_period_end")
+        if ts:
+            period_end = datetime.fromtimestamp(float(ts), tz=timezone.utc)
+    else:
+        if session.get("mode") == "subscription":
+            raise HTTPException(
+                400, "Subscription missing from subscription checkout session"
+            )
+        if session.get("refunded") is True:
+            raise HTTPException(400, "Checkout payment has been refunded")
+        payment_intent = session.get("payment_intent")
+        if isinstance(payment_intent, str) and payment_intent:
+            try:
+                pi = stripe.PaymentIntent.retrieve(
+                    payment_intent, expand=["latest_charge"]
+                )
+            except Exception as exc:
+                raise HTTPException(
+                    503, "Failed to verify payment status with Stripe"
+                ) from exc
+            if _is_payment_intent_refunded(pi):
+                raise HTTPException(400, "Checkout payment has been refunded")
+        elif isinstance(payment_intent, dict) and _is_payment_intent_refunded(
+            payment_intent
+        ):
+            raise HTTPException(400, "Checkout payment has been refunded")
+
+        days = TIER_PERIOD_DAYS.get(tier or "", 3)
+        created_ts = session.get("created")
+        if created_ts is not None:
+            created_dt = datetime.fromtimestamp(
+                float(created_ts), tz=timezone.utc
+            )
+            period_end = created_dt + timedelta(days=days)
+            if datetime.now(timezone.utc) > period_end:
+                raise HTTPException(
+                    400, "Trial checkout session is outside its valid period"
+                )
+        elif tier == "trial":
+            period_end = datetime.now(timezone.utc) + timedelta(days=days)
+
+    # Atomically claim this checkout session_id and update the Account row.
     with public_session_scope() as db:
+        try:
+            db.add(
+                StripeEvent(
+                    stripe_event_id=session_claim_id,
+                    status=STATUS_PROCESSED,
+                    claimed_at=datetime.now(timezone.utc),
+                )
+            )
+            db.flush()
+        except IntegrityError as exc:
+            raise HTTPException(
+                409, "Checkout session has already been verified"
+            ) from exc
+
         row = db.query(Account).filter(
             Account.id == account_id,
         ).first()
         if row is None:
             raise HTTPException(404, "Account not found")
         row.stripe_subscription_tier = tier
-        row.stripe_subscription_status = "active"
+        row.stripe_subscription_status = effective_status
         if sub_id:
             row.stripe_subscription_id = sub_id
+        if period_end is not None:
+            row.stripe_current_period_end = period_end
         if tier and tier != "trial":
             row.trial_used = True
         db.add(row)
@@ -379,7 +502,11 @@ async def verify_checkout_session(
     # steps (avatar, banner, status, kaomoji, verify-email) and calls
     # the settings API to mark setup_complete on the final step.
 
-    return StatusResponse(tier=tier, status="active")
+    return StatusResponse(
+        tier=tier,
+        status=effective_status,
+        current_period_end=period_end.isoformat() if period_end else None,
+    )
 
 
 @router.post("/change-plan")

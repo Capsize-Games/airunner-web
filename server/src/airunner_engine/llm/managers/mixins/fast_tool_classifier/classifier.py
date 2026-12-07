@@ -14,15 +14,20 @@ inference over word features learned at train time.
 from __future__ import annotations
 
 import importlib.util
+import io
+import json
+import logging
 import os
-import pickle
+import zipfile
 from typing import Any, Optional, Sequence
 
 from .config import (
     is_fast_classifier_enabled,
 )
 
-_MODEL_FILENAME = "fast_classifier.pkl"
+logger = logging.getLogger(__name__)
+
+_MODEL_FILENAME = "fast_classifier.npz"
 
 
 class FastPathUnavailable(Exception):
@@ -44,13 +49,108 @@ def _require_sklearn() -> None:
         )
 
 
+def _load_safe_artifact(model_path: str) -> dict[str, Any]:
+    """Load a classifier artifact via safe JSON/NumPy (allow_pickle=False)."""
+    import numpy as np
+
+    if not os.path.exists(model_path):
+        raise FastPathUnavailable(
+            f"cannot load fast classifier model at {model_path}: file not found"
+        )
+
+    if zipfile.is_zipfile(model_path):
+        with zipfile.ZipFile(model_path, "r") as zf:
+            names = set(zf.namelist())
+            if "manifest.json" not in names:
+                raise FastPathUnavailable(
+                    f"unrecognized archive artifact at {model_path}"
+                )
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            idf = np.load(io.BytesIO(zf.read("idf.npy")), allow_pickle=False)
+            coef = np.load(io.BytesIO(zf.read("coef.npy")), allow_pickle=False)
+            intercept = np.load(
+                io.BytesIO(zf.read("intercept.npy")), allow_pickle=False
+            )
+            return {
+                "format": manifest.get("format"),
+                "labels": manifest["labels"],
+                "vocabulary": manifest["vocabulary"],
+                "ngram_range": tuple(manifest.get("ngram_range", (1, 2))),
+                "lowercase": bool(manifest.get("lowercase", True)),
+                "sublinear_tf": bool(manifest.get("sublinear_tf", True)),
+                "idf": idf,
+                "coef": coef,
+                "intercept": intercept,
+            }
+
+    try:
+        with open(model_path, "rb") as handle:
+            head = handle.read(16)
+    except OSError as exc:
+        raise FastPathUnavailable(
+            f"cannot load fast classifier model at {model_path}: {exc}"
+        ) from exc
+
+    # Reject legacy pickle payloads explicitly without unpickling.
+    if head.startswith(b"\x80"):
+        logger.warning(
+            "Legacy pickle artifact at %s cannot be loaded safely; "
+            "retrain with fast_tool_classifier.train to migrate to "
+            "the JSON/NumPy format.",
+            model_path,
+        )
+        raise FastPathUnavailable(
+            f"legacy pickle model at {model_path} is unsupported; "
+            "retrain to migrate to JSON/NumPy format"
+        )
+
+    try:
+        with open(model_path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        return {
+            "format": payload.get("format"),
+            "labels": payload["labels"],
+            "vocabulary": payload["vocabulary"],
+            "ngram_range": tuple(payload.get("ngram_range", (1, 2))),
+            "lowercase": bool(payload.get("lowercase", True)),
+            "sublinear_tf": bool(payload.get("sublinear_tf", True)),
+            "idf": np.asarray(payload["idf"], dtype=np.float64),
+            "coef": np.asarray(payload["coef"], dtype=np.float64),
+            "intercept": np.asarray(payload["intercept"], dtype=np.float64),
+        }
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        raise FastPathUnavailable(
+            f"cannot load fast classifier model at {model_path}: {exc}"
+        ) from exc
+
+
 class FastToolClassifier:
     """TF-IDF + logistic-regression multi-label routing model."""
 
     def __init__(self, artifact: dict[str, Any]) -> None:
-        self._vectorizer = artifact["vectorizer"]
-        self._classifier = artifact["classifier"]
         self._labels = list(artifact["labels"])
+        if "vectorizer" in artifact and "classifier" in artifact:
+            self._vectorizer = artifact["vectorizer"]
+            self._classifier = artifact["classifier"]
+            self._vocabulary = None
+            self._idf = None
+            self._coef = None
+            self._intercept = None
+            self._ngram_range = (1, 2)
+            self._lowercase = True
+            self._sublinear_tf = True
+        else:
+            self._vectorizer = None
+            self._classifier = None
+            self._vocabulary = {
+                str(k): int(v) for k, v in artifact["vocabulary"].items()
+            }
+            self._idf = artifact["idf"]
+            self._coef = artifact["coef"]
+            self._intercept = artifact["intercept"]
+            self._ngram_range = tuple(artifact.get("ngram_range", (1, 2)))
+            self._lowercase = bool(artifact.get("lowercase", True))
+            self._sublinear_tf = bool(artifact.get("sublinear_tf", True))
 
     @property
     def labels(self) -> list[str]:
@@ -63,16 +163,11 @@ class FastToolClassifier:
         _require_sklearn()
         model_path = path or default_model_path()
         try:
-            with open(model_path, "rb") as handle:
-                artifact = pickle.load(handle)
-        except (OSError, ValueError, pickle.UnpicklingError) as exc:
-            raise FastPathUnavailable(
-                f"cannot load fast classifier model at "
-                f"{model_path}: {exc}"
-            ) from exc
-        try:
+            artifact = _load_safe_artifact(model_path)
             return cls(artifact)
-        except (KeyError, TypeError) as exc:
+        except FastPathUnavailable:
+            raise
+        except (KeyError, TypeError, ValueError) as exc:
             raise FastPathUnavailable(
                 f"unrecognized model artifact at {model_path}: {exc}"
             ) from exc
@@ -87,8 +182,28 @@ class FastToolClassifier:
 
     def predict_batch(self, prompts: Sequence[str]) -> list[list[str]]:
         """Return one predicted category list per prompt."""
-        matrix = self._vectorizer.transform(list(prompts))
-        predictions = self._classifier.predict(matrix)
+        if self._vectorizer is not None and self._classifier is not None:
+            matrix = self._vectorizer.transform(list(prompts))
+            predictions = self._classifier.predict(matrix)
+        else:
+            import numpy as np
+            from sklearn.feature_extraction.text import CountVectorizer
+            from sklearn.preprocessing import normalize
+
+            counter = CountVectorizer(
+                vocabulary=self._vocabulary,
+                lowercase=self._lowercase,
+                ngram_range=self._ngram_range,
+            )
+            matrix = counter.transform(list(prompts)).astype(np.float64)
+            if self._sublinear_tf and matrix.nnz:
+                np.log(matrix.data, out=matrix.data)
+                matrix.data += 1.0
+            matrix = matrix.multiply(self._idf).tocsr()
+            matrix = normalize(matrix, norm="l2", copy=False)
+            scores = np.asarray(matrix.dot(self._coef.T)) + self._intercept
+            predictions = (scores > 0).astype(int)
+
         results: list[list[str]] = []
         for row in predictions:
             results.append(
