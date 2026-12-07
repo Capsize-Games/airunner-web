@@ -727,7 +727,8 @@
       "respond_30_days": "30日以内に返答します。リクエスト処理前に本人確認をお願いする場合があります。",
       "other_requests": "その他のデータリクエスト（アクセス、移植性、訂正）は",
       "respond_time": "30日以内に返答します。"
-    }
+    },
+    "english_binding_notice": "注記：UwUChatの利用規約およびプライバシーポリシーの法的拘束力のある正文は英語版です。"
   },
   "subscribe": {
     "title": "プランを選んでください",
@@ -752,7 +753,13 @@
     "terms": "利用規約",
     "privacy": "プライバシーポリシー",
     "data_request": "データリクエスト",
-    "copyright": "© {{year}} Capsize LLC"
+    "copyright": "© {{year}} Capsize LLC",
+    "download": "インストール",
+    "open_chat": "チャットを開く",
+    "web_chat": "Webチャット",
+    "ai_runner": "AI Runnerエンジン",
+    "github": "GitHub",
+    "footer_meta": "Apache-2.0 オープンソース · サーバーチャット保存ゼロ"
   },
   "bottomBar": {
     "account": "アカウント",
@@ -760,5 +767,243 @@
     "settings": "設定",
     "admin": "管理",
     "logout": "ログアウト"
+  },
+  "landingV2": {
+    "eyebrow": "無料 · オープンソース (Apache-2.0) · アカウント不要",
+    "hero_title": "本当にあなたのものになる、プライベートAIコンパニオン。",
+    "hero_lead": "uwuchat.com上でご自身のOpenRouterキーを使ってすぐチャット — 会話はすべてブラウザ内にローカル保存 — またはCapsize-Games/airunnerでローカル導入して100%オフラインのプライバシーを実現。ずっと無料。アカウントもサブスクも不要です。",
+    "cta_launch": "ブラウザで起動",
+    "cta_install": "ローカルに導入",
+    "meta_zero_bytes": "Capsizeサーバー保存データ 0バイト",
+    "meta_providers": "OpenRouter & AI Runner対応",
+    "meta_adult": "18歳以上向けエンターテインメント",
+    "preview": {
+      "aria_label": "UwUChat インタラクティブプレビュー",
+      "title": "UwU · AIコンパニオン",
+      "status_local": "AI Runnerエンジン · 127.0.0.1:8080",
+      "status_openrouter": "OpenRouter BYOK · ブラウザから直接通信",
+      "tab_local": "ローカルエンジン",
+      "tab_openrouter": "OpenRouter",
+      "msg_bot_1": "やあ！新しいキャラクターを作る？それとも物語の続きにする？すべてあなたの端末内に保存されるから、アカウントは不要だよ。",
+      "msg_user_local": "Capsize-Games/airunnerでローカル実行した場合、PCの外にデータは送信されますか？",
+      "msg_user_openrouter": "uwuchat.comで自分のOpenRouterキーを使うと、チャットはどこに保存されますか？",
+      "msg_bot_local": "何も外部には出ません。モデルはAI Runner経由でローカル実行され、履歴もあなたのドライブに留まります。",
+      "msg_bot_openrouter": "厳密にブラウザのlocalStorage内だけです。リクエストはOpenRouterへ直接送信され、Capsizeのサーバーにはチャットもキーも1バイトも保存されません。",
+      "foot_local": "100% オフライン対応",
+      "foot_openrouter": "Capsizeサーバー保持ゼロ",
+      "foot_export": "JSON書き出し · 1クリック完全削除"
+    },
+    "ways": {
+      "title": "UwUChatを使う2つの方法",
+      "subtitle": "インストール不要のWebワークスペースをすぐ使うことも、ご自身のPCで完全ローカル運用することもできます。どちらも完全無料です。",
+      "browser_title": "ブラウザで使う (uwuchat.com/chat)",
+      "browser_desc": "アカウントもログインもサーバーDBも不要。ブラウザがあなたのOpenRouter APIキーまたはローカルのAI Runnerエンジンへ直接接続します。",
+      "browser_list": [
+        "すべてのチャットとキャラクターをブラウザのlocalStorageに保存",
+        "タブ終了時に消去されるsessionStorageキー保存も選択可能",
+        "1クリックでJSON書き出し・読み込み・完全削除"
+      ],
+      "local_title": "ローカルに導入 (Local Node + AI Runner)",
+      "local_desc": "UwUChat Local NodeとCapsize-Games/airunnerを連携させ、ローカルGGUFモデル、オフラインSQLite履歴、暗号化バックアップ、任意のNostr鍵を利用できます。",
+      "local_list": [
+        "ご自身のハードウェア上で100%オフライン動作",
+        "AI RunnerエンジンおよびOllamaを標準サポート",
+        "パスフレーズ暗号化バックアップとOSキーリング保護"
+      ]
+    },
+    "arch": {
+      "title": "設計段階からのゼロデータ保持",
+      "subtitle": "Capsize LLCがあなたの会話を閲覧・販売・紛失・提出することが原理的にできないよう設計しました — そもそも一切収集しないためです。",
+      "features": [
+        {
+          "title": "アカウント不要・サブスク不要",
+          "text": "登録画面もクレジットカードもプラン制限もありません。ご自身のOpenRouterキーを使うか、ローカル環境で無料実行できます。"
+        },
+        {
+          "title": "サーバーデータ保持ゼロ",
+          "text": "ブラウザモードではチャット、キャラクター、APIキーがブラウザのlocalStorageのみに留まります。Capsizeサーバーには送信も保存もされません。"
+        },
+        {
+          "title": "Capsize-Games/airunnerによるローカルモデル",
+          "text": "127.0.0.1上のAI Runnerローカルエンジン（またはOllama）に直接接続し、ご自身のGPU/CPUで完全オフライン推論を実行できます。"
+        },
+        {
+          "title": "オープンソース＆自由なエクスポート",
+          "text": "Apache-2.0ライセンス。いつでもキャラクターと会話をJSON形式で書き出したり、ワンクリックでブラウザ内の全データを消去できます。"
+        }
+      ]
+    },
+    "install": {
+      "title": "60秒でスタート",
+      "subtitle": "ブラウザですぐ始めるか、Capsize-Games/airunnerローカルモデルエンジンを接続するか、PCにUwUChat Local Nodeを導入できます。",
+      "tab_browser": "ブラウザで即利用 (OpenRouter / ローカル)",
+      "tab_engine": "ローカルAIエンジン (Capsize-Games/airunner)",
+      "tab_desktop": "Local Nodeアプリを導入",
+      "copy": "コピー",
+      "copied": "コピー完了",
+      "browser_title": "インストール不要・アカウント不要・サーバー保存ゼロ。",
+      "browser_desc": "uwuchat.com/chat を開き、OpenRouter APIキーを貼り付ける（または 127.0.0.1:8080 のローカルAI Runnerに接続する）だけですぐに会話できます。データはすべてブラウザのlocalStorage内に留まります。",
+      "browser_open_chat": "ブラウザチャットを開く",
+      "browser_get_key": "OpenRouterキーを取得",
+      "engine_title": "Capsize-Games/airunnerでローカルモデルを実行",
+      "engine_desc": "AI RunnerはCapsize製のApache-2.0ヘッドレスローカルモデルエンジン（llama.cpp GGUF LLM・画像・音声）です。起動すると http://127.0.0.1:8080/v1 でOpenAI互換APIを公開し、uwuchat.com/chat やLocal Nodeから直接利用できます。",
+      "engine_connect": "ブラウザチャットで接続",
+      "engine_github": "GitHubでCapsize-Games/airunnerを見る",
+      "desktop_title": "UwUChat Local Nodeを導入（オフラインSQLite + 暗号化バックアップ）",
+      "desktop_desc": "Linux向けビルド 0.1.0 はGitHub ReleasesにてAppImageとして公開されています。Python 3.13でソースから直接起動することも可能です。Windows/macOSパッケージはまだ公開されていません。",
+      "desktop_download": "Linux AppImageをダウンロード (0.1.0)",
+      "desktop_github": "GitHubでソースコードを見る",
+      "desktop_note": "Linux版はGitHub Releasesで公開中です。Windows版・macOS版はまだ公開されていません。"
+    },
+    "donate": {
+      "title": "無料・オープンソース・寄付による開発支援",
+      "desc": "UwUChatはApache-2.0ライセンスです。有料アカウントやサブスクリプションはありません — 開発はコミュニティからの任意の寄付によって支えられています。",
+      "source_btn": "GitHubでUwUChatソースを見る",
+      "linux_btn": "Linux版リリース (0.1.0)"
+    },
+    "limits": {
+      "title": "正直な制限事項",
+      "items": [
+        "ブラウザモードはブラウザのlocalStorageに保存します — サイトデータを消去する前にJSONバックアップを書き出してください。",
+        "OpenRouter利用時、プロンプトはOpenRouterへ直接送信され、OpenRouterの規約と課金体系が適用されます。",
+        "ローカルモデルには対応ハードウェアが必要です。WindowsおよびmacOS向けデスクトップバンドルはまだ公開されていません。",
+        "キャラクターは18歳以上の娯楽専用AIソフトウェアであり、専門家の助言に代わるものではありません。"
+      ]
+    }
+  },
+  "dataRequest": {
+    "title": "データとプライバシー管理",
+    "intro": "UwUChatはサーバー側のチャット保持ゼロを前提に設計されています。ブラウザモード（uwuchat.com/chat）では、Capsize LLCはあなたのチャット・キャラクター・APIキーのコピーを一切保持せず、すべてお使いのブラウザ内にのみ保存されます。",
+    "local_title": "この端末のブラウザ内ローカルデータ",
+    "local_summary": "現在このブラウザに保存中: キャラクター {{chars}} 件、メッセージ {{msgs}} 件 (約 {{kb}} KB)。",
+    "export_btn": "ブラウザデータを書き出す (.json)",
+    "wipe_btn": "ブラウザデータを完全消去",
+    "wipe_confirm": "このブラウザに保存されたUwUChatのキャラクター、チャット履歴、保存済みキーをすべて完全に削除しますか？",
+    "notice_exported": "ブラウザ内のローカルデータをダウンロードしました（安全のためAPIキーは除外されています）。",
+    "notice_wiped": "このブラウザ内のlocalStorageおよびsessionStorageにあるUwUChatデータは完全に消去されました。",
+    "legacy_title": "旧サーバーアカウント・セルフホストおよびプライバシー問い合わせ",
+    "signed_in_as": "ローカル／旧サーバーアカウント（{{email}}）としてサインイン中。",
+    "export_account_btn": "アカウントデータを書き出す",
+    "exporting": "書き出し中…",
+    "delete_account_btn": "サーバーアカウントを削除",
+    "confirm_delete_prompt": "このアカウントを完全に削除するにはパスワードを入力してください:",
+    "password_placeholder": "現在のパスワード",
+    "cancel_btn": "キャンセル",
+    "confirm_delete_btn": "完全削除を確定",
+    "deleting": "削除中…",
+    "deleted_notice": "旧アカウントは削除されました。ご不明点がある場合は privacy@uwuchat.com までご連絡ください。",
+    "return_home": "ホームへ戻る",
+    "contact_desc": "GDPR（第15〜17条）、UK GDPR、CCPA/CPRA、およびコロラド州プライバシー法に基づき、旧アカウントや過去のメールやり取りに関する開示・削除をご希望の場合は、以下まで直接ご連絡ください:",
+    "email_btn": "privacy@uwuchat.com にメール",
+    "privacy_btn": "プライバシーポリシーを読む",
+    "response_time": "すべてのプライバシー問い合わせには30日以内に回答いたします。",
+    "export_failed": "アカウントデータの書き出しに失敗しました。",
+    "delete_failed": "削除に失敗しました。",
+    "not_authenticated": "認証されていません"
+  },
+  "localChat": {
+    "sidebar": {
+      "provider_openrouter": "OpenRouter BYOK",
+      "provider_airunner": "AI Runner ローカル",
+      "provider_ollama": "Ollama ローカル",
+      "ready": "準備完了",
+      "click_connect": "クリックしてモデルを接続",
+      "new_character": "新規キャラクター",
+      "local_only_badge": "ブラウザ内にのみローカル保存",
+      "export_btn": "書き出し",
+      "import_btn": "読み込み",
+      "wipe_btn": "全消去",
+      "close_sidebar": "サイドバーを閉じる"
+    },
+    "header": {
+      "ai_badge": "AI",
+      "open_menu": "キャラクターメニューを開く",
+      "edit_btn": "編集",
+      "clear_btn": "クリア",
+      "model_btn": "モデル",
+      "edit_title": "キャラクターを編集",
+      "clear_title": "会話をリセット",
+      "model_title": "モデル設定"
+    },
+    "composer": {
+      "placeholder": "{{name}} (AI) へメッセージ…",
+      "choose_model": "モデルを選択",
+      "retry_btn": "再生成",
+      "retry_title": "最後の返信を再生成",
+      "stop_btn": "停止",
+      "send_btn": "送信"
+    },
+    "banners": {
+      "connect_prefix": "ご自身のOpenRouterキーまたはローカルAI Runnerエンジンを接続してチャットを開始 — 無料・アカウント不要。",
+      "connect_btn": "モデルを接続",
+      "crisis_strong": "相談窓口のご案内:",
+      "crisis_body": "つらい時は一人で抱えず相談できます（US/CA: 988、日本: #9910 / よりそいホットライン 0120-279-338、詳細:",
+      "crisis_link": "IASP 危機支援センター",
+      "crisis_note": "（ブラウザ内のみでローカル検知され、記録や送信は一切行われません）",
+      "dismiss_btn": "閉じる",
+      "close_btn": "閉じる",
+      "exported_note": "ローカルバックアップを書き出しました（APIキーは安全のため除外）。",
+      "import_error": "バックアップファイルを読み込めませんでした。",
+      "imported_note": "{{count}} 件のキャラクターを読み込みました。",
+      "wiped_note": "ブラウザ内のローカルデータをすべて削除しました。",
+      "wipe_confirm": "このブラウザに保存されたUwUChatのキャラクター、チャット履歴、保存済みキーをすべて完全に削除しますか？",
+      "request_failed": "リクエストに失敗しました。"
+    },
+    "consent": {
+      "title": "はじめる前に",
+      "desc": "UwUChatはアカウント作成なし・サーバー保存ゼロでブラウザ内だけで動作します。初回のみ以下の3点をご確認ください（同意記録はこの端末のみに保存されます）。",
+      "check_adult": "私は18歳以上であることを確認します。",
+      "check_ai": "すべてのキャラクターは娯楽目的のAI生成ソフトウェアであり、実在の人物や医療・メンタルヘルス・法律・金融の専門家ではないことを理解しています。",
+      "check_terms_prefix": "",
+      "terms_link": "利用規約",
+      "and_word": "および",
+      "privacy_link": "プライバシーポリシー",
+      "check_terms_suffix": "に同意し、バックアップを書き出さない限りチャットとAPIキーはブラウザのローカルストレージにのみ保存されることを理解しました。",
+      "back_home": "ホームに戻る",
+      "enter_chat": "プライベートチャットへ"
+    },
+    "provider": {
+      "title": "AIモデルを接続",
+      "desc": "ブラウザが選択したプロバイダーへ直接接続します — Capsizeがメッセージを中継したりAPIキーを保存したりすることはありません。",
+      "tab_openrouter": "OpenRouter",
+      "tab_airunner": "AI Runner ローカル",
+      "tab_ollama": "Ollama",
+      "openrouter_key_label": "OpenRouter APIキー",
+      "get_key_link": "キーを取得",
+      "session_only_label": "このタブのみにキーを保持 (sessionStorage)",
+      "popular_models": "人気モデル",
+      "airunner_desc": "Capsize-Games/airunnerをローカル実行 — お使いのGPU/CPU上で100%プライベート動作。エンジンを起動し、下の欄にループバックトークンを貼り付けてください:",
+      "airunner_url_label": "AI Runner エンドポイント",
+      "airunner_token_label": "ループバックトークン / APIキー",
+      "airunner_token_placeholder": "~/.local/share/airunner/config/loopback_token の内容を貼り付け",
+      "ollama_url_label": "Ollama OpenAI互換 URL",
+      "model_id_label": "モデル ID",
+      "detected_models": "検出されたモデル",
+      "test_btn": "接続テスト",
+      "testing_btn": "テスト中…",
+      "cancel_btn": "キャンセル",
+      "save_btn": "保存して使用"
+    },
+    "character": {
+      "create_title": "AIキャラクターを作成",
+      "edit_title": "{{name}} を編集",
+      "desc": "ブラウザ内のストレージにローカル保存されます。Capsizeサーバーには一切アップロードされません。",
+      "name_label": "名前",
+      "name_placeholder": "例: Kestrel",
+      "tagline_label": "ひとこと紹介",
+      "tagline_placeholder": "例: 機知に富んだTRPGの語り部",
+      "prompt_label": "設定プロンプト（システム指示）",
+      "prompt_placeholder": "口調、性格、舞台設定、スタイルを記述…",
+      "greeting_label": "最初のあいさつ",
+      "greeting_placeholder": "新しいチャットで最初に表示されるメッセージ…",
+      "accent_label": "アイコン色",
+      "temperature_label": "創造性（temperature: {{value}}）",
+      "delete_btn": "削除",
+      "cancel_btn": "キャンセル",
+      "save_btn": "キャラクターを保存",
+      "default_tagline": "カスタムAIコンパニオン",
+      "default_prompt": "あなたは{{name}}です。創作エンターテインメント向けの親しみやすいAIキャラクターとして振る舞ってください。",
+      "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？"
+    }
   }
 }

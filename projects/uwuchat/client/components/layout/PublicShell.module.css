@@ -188,9 +188,14 @@
   display: inline-flex;
 }
 
+.mobileLang {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .desktopOnly { display: none; }
   .langWrap { display: none; }
+  .mobileLang { display: inline-flex; align-items: center; }
   .nav { padding-inline: 14px; gap: 8px; }
   .brand { font-size: 0.98rem; flex-shrink: 0; }
   .navActions { gap: 6px; min-width: 0; flex-shrink: 0; }

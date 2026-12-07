@@ -1,23 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createInstance } from "i18next";
-import { I18nextProvider, initReactI18next } from "react-i18next";
+import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
-import en from "../../i18n/en.json";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import i18n from "../../i18n";
 import LandingPage from "./LandingPage";
 
 async function renderLanding(): Promise<void> {
-  const instance = createInstance();
-  await instance.use(initReactI18next).init({
-    lng: "en",
-    fallbackLng: "en",
-    resources: { en: { translation: en } },
-    interpolation: { escapeValue: false },
-  });
+  await i18n.changeLanguage("en");
   render(
-    <I18nextProvider i18n={instance}>
+    <I18nextProvider i18n={i18n}>
       <MemoryRouter>
         <LandingPage />
       </MemoryRouter>
@@ -26,8 +19,13 @@ async function renderLanding(): Promise<void> {
 }
 
 describe("LandingPage (modern zero-account redesign)", () => {
-  afterEach(() => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(async () => {
     cleanup();
+    await i18n.changeLanguage("en");
   });
 
   it("offers instant browser chat and local Capsize-Games/airunner install", async () => {
@@ -77,5 +75,24 @@ describe("LandingPage (modern zero-account redesign)", () => {
     expect(document.body.textContent).toContain(
       "0x4897273460cbE91Fc0a843c53AAf7737b5f5Fa29",
     );
+  });
+
+  it("switches UI language when user selects Japanese or Spanish", async () => {
+    const user = userEvent.setup();
+    await renderLanding();
+    const langSelect = screen.getAllByRole("combobox", { name: /Language/i })[0];
+
+    await user.selectOptions(langSelect, "ja");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+      "プライベートAIコンパニオン",
+    );
+    expect(document.body.textContent).toContain("チャットを開く");
+    expect(window.localStorage.getItem("airunner_ui_lang")).toBe("ja");
+
+    await user.selectOptions(langSelect, "es");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+      "Compañeros de IA privados",
+    );
+    expect(document.body.textContent).toContain("Términos de Servicio");
   });
 });

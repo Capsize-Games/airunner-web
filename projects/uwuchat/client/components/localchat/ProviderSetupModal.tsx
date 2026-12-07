@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Cpu, Globe, Terminal } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { probeDirectProvider } from "../../local_workspace/directChatClient";
 import { DEFAULT_ENDPOINTS, DEFAULT_MODELS } from "../../local_workspace/defaults";
 import type {
@@ -17,19 +18,62 @@ interface Props {
 }
 
 export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
-  const [draft, setDraft] = useState<LocalProviderConfig>(config);
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<LocalProviderKind>(config.kind);
+  const [keysByKind, setKeysByKind] = useState<Record<LocalProviderKind, string>>(
+    () => ({
+      openrouter: "",
+      airunner: "",
+      ollama: "",
+      [config.kind]: config.apiKey,
+    }),
+  );
+  const [urlsByKind, setUrlsByKind] = useState<Record<LocalProviderKind, string>>(
+    () => ({
+      ...DEFAULT_ENDPOINTS,
+      [config.kind]: config.baseUrl || DEFAULT_ENDPOINTS[config.kind],
+    }),
+  );
+  const [modelsByKind, setModelsByKind] = useState<
+    Record<LocalProviderKind, string>
+  >(() => ({
+    ...DEFAULT_MODELS,
+    [config.kind]: config.model || DEFAULT_MODELS[config.kind],
+  }));
+  const [sessionOnlyKey, setSessionOnlyKey] = useState<boolean>(
+    config.sessionOnlyKey,
+  );
   const [testing, setTesting] = useState(false);
   const [probe, setProbe] = useState<DirectProbeResult | null>(null);
   const [copiedKey, setCopiedKey] = useState("");
 
-  const switchKind = (kind: LocalProviderKind) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const draft: LocalProviderConfig = {
+    kind,
+    baseUrl: urlsByKind[kind],
+    model: modelsByKind[kind],
+    apiKey: keysByKind[kind],
+    sessionOnlyKey,
+  };
+
+  const setDraft = (next: LocalProviderConfig) => {
+    setKind(next.kind);
+    setKeysByKind((prev) => ({ ...prev, [next.kind]: next.apiKey }));
+    setUrlsByKind((prev) => ({ ...prev, [next.kind]: next.baseUrl }));
+    setModelsByKind((prev) => ({ ...prev, [next.kind]: next.model }));
+    setSessionOnlyKey(next.sessionOnlyKey);
+  };
+
+  const switchKind = (nextKind: LocalProviderKind) => {
     setProbe(null);
-    setDraft((prev) => ({
-      ...prev,
-      kind,
-      baseUrl: DEFAULT_ENDPOINTS[kind],
-      model: DEFAULT_MODELS[kind],
-    }));
+    setKind(nextKind);
   };
 
   const handleTest = async () => {
@@ -38,7 +82,7 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
     const result = await probeDirectProvider(draft);
     setProbe(result);
     if (result.ok && result.models.length > 0 && !draft.model.trim()) {
-      setDraft((prev) => ({ ...prev, model: result.models[0] }));
+      setModelsByKind((prev) => ({ ...prev, [kind]: result.models[0] }));
     }
     setTesting(false);
   };
@@ -52,39 +96,39 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
   return (
     <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
       <div className={styles.modalCard}>
-        <h2 className={styles.modalTitle}>Connect Your AI Model</h2>
-        <p className={styles.modalDesc}>
-          Your browser talks directly to your chosen provider — Capsize never
-          proxies your messages or stores your API keys.
-        </p>
+        <h2 className={styles.modalTitle}>{t("localChat.provider.title")}</h2>
+        <p className={styles.modalDesc}>{t("localChat.provider.desc")}</p>
 
         <div className={styles.tabs}>
           <button
             type="button"
             className={`${styles.tabBtn} ${
-              draft.kind === "openrouter" ? styles.tabBtnActive : ""
+              kind === "openrouter" ? styles.tabBtnActive : ""
             }`}
             onClick={() => switchKind("openrouter")}
           >
-            <Globe size={14} style={{ verticalAlign: "-2px" }} /> OpenRouter
+            <Globe size={14} style={{ verticalAlign: "-2px" }} />{" "}
+            {t("localChat.provider.tab_openrouter")}
           </button>
           <button
             type="button"
             className={`${styles.tabBtn} ${
-              draft.kind === "airunner" ? styles.tabBtnActive : ""
+              kind === "airunner" ? styles.tabBtnActive : ""
             }`}
             onClick={() => switchKind("airunner")}
           >
-            <Cpu size={14} style={{ verticalAlign: "-2px" }} /> AI Runner Local
+            <Cpu size={14} style={{ verticalAlign: "-2px" }} />{" "}
+            {t("localChat.provider.tab_airunner")}
           </button>
           <button
             type="button"
             className={`${styles.tabBtn} ${
-              draft.kind === "ollama" ? styles.tabBtnActive : ""
+              kind === "ollama" ? styles.tabBtnActive : ""
             }`}
             onClick={() => switchKind("ollama")}
           >
-            <Terminal size={14} style={{ verticalAlign: "-2px" }} /> Ollama
+            <Terminal size={14} style={{ verticalAlign: "-2px" }} />{" "}
+            {t("localChat.provider.tab_ollama")}
           </button>
         </div>
 
@@ -96,14 +140,32 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
         />
 
         <label className={styles.field}>
-          <span>Model ID</span>
+          <span>{t("localChat.provider.model_id_label")}</span>
           <input
             className={styles.input}
             value={draft.model}
-            placeholder={DEFAULT_MODELS[draft.kind]}
+            placeholder={DEFAULT_MODELS[kind]}
             onChange={(e) => setDraft({ ...draft, model: e.target.value })}
           />
         </label>
+
+        {probe?.ok && probe.models.length > 0 && (
+          <div className={styles.field}>
+            <span>{t("localChat.provider.detected_models")}</span>
+            <div className={styles.chips}>
+              {probe.models.slice(0, 8).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => setDraft({ ...draft, model: id })}
+                >
+                  {id}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {probe && (
           <p
@@ -126,10 +188,12 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
             disabled={testing}
             onClick={handleTest}
           >
-            {testing ? "Testing…" : "Test Connection"}
+            {testing
+              ? t("localChat.provider.testing_btn")
+              : t("localChat.provider.test_btn")}
           </button>
           <button type="button" className={styles.ghostBtn} onClick={onClose}>
-            Cancel
+            {t("localChat.provider.cancel_btn")}
           </button>
           <button
             type="button"
@@ -139,7 +203,7 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
               onClose();
             }}
           >
-            Save &amp; Use
+            {t("localChat.provider.save_btn")}
           </button>
         </div>
       </div>

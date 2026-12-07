@@ -218,20 +218,27 @@ export async function streamDirectChat(params: {
   const decoder = new TextDecoder();
   let buffer = "";
   let accumulated = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split(/\r?\n/);
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      const parsed = parseDeltaContent(line);
-      if (parsed.text) {
-        accumulated += parsed.text;
-        onToken(accumulated);
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const parsed = parseDeltaContent(line);
+        if (parsed.text) onToken((accumulated += parsed.text));
+        if (parsed.done) return accumulated;
       }
-      if (parsed.done) return accumulated;
     }
+    const last = buffer.trim() ? parseDeltaContent(buffer) : null;
+    if (last?.text) onToken((accumulated += last.text));
+  } catch (err) {
+    const aborted =
+      signal?.aborted ||
+      (err instanceof DOMException && err.name === "AbortError");
+    if (aborted) return accumulated;
+    throw err;
   }
   return accumulated;
 }

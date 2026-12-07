@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CHARACTER_ACCENTS } from "../../local_workspace/defaults";
 import type { LocalCharacter } from "../../local_workspace/types";
 import styles from "./LocalChatWorkspace.module.css";
@@ -16,6 +17,7 @@ export default function CharacterModal({
   onSave,
   onDelete,
 }: Props) {
+  const { t } = useTranslation();
   const [name, setName] = useState(editing?.name ?? "");
   const [tagline, setTagline] = useState(editing?.tagline ?? "");
   const [systemPrompt, setSystemPrompt] = useState(
@@ -27,17 +29,26 @@ export default function CharacterModal({
   );
   const [temperature, setTemperature] = useState(editing?.temperature ?? 0.8);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const handleSubmit = () => {
-    if (!name.trim()) return;
+    const cleanName = name.trim();
+    if (!cleanName) return;
     onSave({
-      name: name.trim(),
-      tagline: tagline.trim() || "Custom AI companion",
+      name: cleanName,
+      tagline: tagline.trim() || t("localChat.character.default_tagline"),
       systemPrompt:
         systemPrompt.trim() ||
-        `You are ${name.trim()}, a friendly AI character for creative entertainment.`,
+        t("localChat.character.default_prompt", { name: cleanName }),
       greeting:
         greeting.trim() ||
-        `Hi! I'm ${name.trim()}. What should we talk about today?`,
+        t("localChat.character.default_greeting", { name: cleanName }),
       accent,
       temperature,
     });
@@ -48,57 +59,56 @@ export default function CharacterModal({
     <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
       <div className={styles.modalCard}>
         <h2 className={styles.modalTitle}>
-          {editing ? `Edit ${editing.name}` : "Create an AI Character"}
+          {editing
+            ? t("localChat.character.edit_title", { name: editing.name })
+            : t("localChat.character.create_title")}
         </h2>
-        <p className={styles.modalDesc}>
-          Saved locally in your browser&apos;s storage. Nothing is uploaded to
-          Capsize servers.
-        </p>
+        <p className={styles.modalDesc}>{t("localChat.character.desc")}</p>
 
         <label className={styles.field}>
-          <span>Name</span>
+          <span>{t("localChat.character.name_label")}</span>
           <input
             className={styles.input}
             value={name}
-            placeholder="e.g. Kestrel"
+            placeholder={t("localChat.character.name_placeholder")}
             onChange={(e) => setName(e.target.value)}
           />
         </label>
 
         <label className={styles.field}>
-          <span>Short tagline</span>
+          <span>{t("localChat.character.tagline_label")}</span>
           <input
             className={styles.input}
             value={tagline}
-            placeholder="e.g. Witty tabletop RPG lorekeeper"
+            placeholder={t("localChat.character.tagline_placeholder")}
             onChange={(e) => setTagline(e.target.value)}
           />
         </label>
 
         <label className={styles.field}>
-          <span>Persona instructions (system prompt)</span>
+          <span>{t("localChat.character.prompt_label")}</span>
           <textarea
             className={styles.input}
             rows={4}
             value={systemPrompt}
-            placeholder="Describe their voice, personality, setting, and style…"
+            placeholder={t("localChat.character.prompt_placeholder")}
             onChange={(e) => setSystemPrompt(e.target.value)}
           />
         </label>
 
         <label className={styles.field}>
-          <span>Opening greeting</span>
+          <span>{t("localChat.character.greeting_label")}</span>
           <textarea
             className={styles.input}
             rows={2}
             value={greeting}
-            placeholder="First message shown in a fresh chat…"
+            placeholder={t("localChat.character.greeting_placeholder")}
             onChange={(e) => setGreeting(e.target.value)}
           />
         </label>
 
         <div className={styles.field}>
-          <span>Avatar color</span>
+          <span>{t("localChat.character.accent_label")}</span>
           <div className={styles.chips}>
             {CHARACTER_ACCENTS.map((hex) => (
               <button
@@ -123,7 +133,11 @@ export default function CharacterModal({
         </div>
 
         <label className={styles.field}>
-          <span>Creativity (temperature: {temperature.toFixed(2)})</span>
+          <span>
+            {t("localChat.character.temperature_label", {
+              value: temperature.toFixed(2),
+            })}
+          </span>
           <input
             type="range"
             min={0.1}
@@ -145,11 +159,11 @@ export default function CharacterModal({
                 onClose();
               }}
             >
-              Delete
+              {t("localChat.character.delete_btn")}
             </button>
           )}
           <button type="button" className={styles.ghostBtn} onClick={onClose}>
-            Cancel
+            {t("localChat.character.cancel_btn")}
           </button>
           <button
             type="button"
@@ -157,7 +171,7 @@ export default function CharacterModal({
             disabled={!name.trim()}
             onClick={handleSubmit}
           >
-            Save Character
+            {t("localChat.character.save_btn")}
           </button>
         </div>
       </div>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Check, Copy, Cpu, Download, Globe, Laptop } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import {
   AIRUNNER_REPO_URL,
   DOWNLOAD_URL,
@@ -8,13 +10,15 @@ import {
 import styles from "./LandingPage.module.css";
 
 const AIRUNNER_INSTALL_CMD =
-  "git clone https://github.com/Capsize-Games/airunner && cd airunner && uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e ./services -e ./native";
+  'git clone https://github.com/Capsize-Games/airunner && cd airunner && uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e "./services[development]" -e ./native';
 const AIRUNNER_RUN_CMD = ".venv/bin/airunner-headless --host 127.0.0.1 --port 8080";
 const AIRUNNER_TOKEN_CMD = "cat ~/.local/share/airunner/config/loopback_token";
 const LOCAL_NODE_RUN_CMD =
   "git clone https://github.com/Capsize-Games/uwuchat-oss && cd uwuchat-oss && python -m projects.uwuchat.local_node";
 
 export default function InstallTabsSection() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"browser" | "engine" | "desktop">("browser");
   const [copied, setCopied] = useState("");
 
@@ -22,6 +26,11 @@ export default function InstallTabsSection() {
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(id);
     setTimeout(() => setCopied(""), 1600);
+  };
+
+  const goChat = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    navigate("/chat");
   };
 
   const renderCopy = (id: string, cmd: string) => (
@@ -33,7 +42,11 @@ export default function InstallTabsSection() {
         onClick={() => copy(id, cmd)}
       >
         {copied === id ? <Check size={13} /> : <Copy size={13} />}
-        <span>{copied === id ? "Copied" : "Copy"}</span>
+        <span>
+          {copied === id
+            ? t("landingV2.install.copied")
+            : t("landingV2.install.copy")}
+        </span>
       </button>
     </div>
   );
@@ -42,12 +55,8 @@ export default function InstallTabsSection() {
     <section id="install" className={styles.section}>
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Up and running in 60 seconds</h2>
-          <p className={styles.sectionSub}>
-            Start instantly in your browser, connect your own{" "}
-            <strong>Capsize-Games/airunner</strong> local model engine, or
-            install UwUChat Local Node on your computer.
-          </p>
+          <h2 className={styles.sectionTitle}>{t("landingV2.install.title")}</h2>
+          <p className={styles.sectionSub}>{t("landingV2.install.subtitle")}</p>
         </div>
 
         <div className={styles.tabBar} role="tablist">
@@ -58,7 +67,7 @@ export default function InstallTabsSection() {
             className={`${styles.tabBtn} ${tab === "browser" ? styles.tabBtnActive : ""}`}
             onClick={() => setTab("browser")}
           >
-            <Globe size={15} /> Instant Browser (OpenRouter / Local)
+            <Globe size={15} /> {t("landingV2.install.tab_browser")}
           </button>
           <button
             type="button"
@@ -67,7 +76,7 @@ export default function InstallTabsSection() {
             className={`${styles.tabBtn} ${tab === "engine" ? styles.tabBtnActive : ""}`}
             onClick={() => setTab("engine")}
           >
-            <Cpu size={15} /> Local AI Engine (Capsize-Games/airunner)
+            <Cpu size={15} /> {t("landingV2.install.tab_engine")}
           </button>
           <button
             type="button"
@@ -76,7 +85,7 @@ export default function InstallTabsSection() {
             className={`${styles.tabBtn} ${tab === "desktop" ? styles.tabBtnActive : ""}`}
             onClick={() => setTab("desktop")}
           >
-            <Laptop size={15} /> Install Local Node App
+            <Laptop size={15} /> {t("landingV2.install.tab_desktop")}
           </button>
         </div>
 
@@ -84,18 +93,12 @@ export default function InstallTabsSection() {
           {tab === "browser" && (
             <>
               <h3 className={styles.cardTitle}>
-                Zero install. Zero account. Zero server storage.
+                {t("landingV2.install.browser_title")}
               </h3>
-              <p className={styles.cardText}>
-                Open the browser workspace at <code>uwuchat.com/chat</code>,
-                paste your OpenRouter API key (or point it to your local AI
-                Runner engine on <code>127.0.0.1:8080</code>), and start
-                chatting immediately. All characters, chats, and keys stay
-                inside your browser&apos;s <code>localStorage</code>.
-              </p>
+              <p className={styles.cardText}>{t("landingV2.install.browser_desc")}</p>
               <div className={styles.heroActions} style={{ marginBottom: 0 }}>
-                <a href="/chat" className={styles.btnPrimary}>
-                  Open Browser Chat
+                <a href="/chat" className={styles.btnPrimary} onClick={goChat}>
+                  {t("landingV2.install.browser_open_chat")}
                 </a>
                 <a
                   href="https://openrouter.ai/keys"
@@ -103,7 +106,7 @@ export default function InstallTabsSection() {
                   rel="noreferrer"
                   className={styles.btnSecondary}
                 >
-                  Get an OpenRouter Key
+                  {t("landingV2.install.browser_get_key")}
                 </a>
               </div>
             </>
@@ -112,21 +115,15 @@ export default function InstallTabsSection() {
           {tab === "engine" && (
             <>
               <h3 className={styles.cardTitle}>
-                Run local models with Capsize-Games/airunner
+                {t("landingV2.install.engine_title")}
               </h3>
-              <p className={styles.cardText}>
-                AI Runner is Capsize&apos;s Apache-2.0 headless local model
-                engine (llama.cpp GGUF LLMs, art, speech). Once started, it
-                serves an OpenAI-compatible API at{" "}
-                <code>http://127.0.0.1:8080/v1</code> that works directly from{" "}
-                <code>uwuchat.com/chat</code> or UwUChat Local Node.
-              </p>
+              <p className={styles.cardText}>{t("landingV2.install.engine_desc")}</p>
               {renderCopy("ar-inst", AIRUNNER_INSTALL_CMD)}
               {renderCopy("ar-run", AIRUNNER_RUN_CMD)}
               {renderCopy("ar-tok", AIRUNNER_TOKEN_CMD)}
               <div className={styles.heroActions} style={{ marginBottom: 0 }}>
-                <a href="/chat" className={styles.btnPrimary}>
-                  Connect in Browser Chat
+                <a href="/chat" className={styles.btnPrimary} onClick={goChat}>
+                  {t("landingV2.install.engine_connect")}
                 </a>
                 <a
                   href={AIRUNNER_REPO_URL}
@@ -134,7 +131,7 @@ export default function InstallTabsSection() {
                   rel="noreferrer"
                   className={styles.btnSecondary}
                 >
-                  Capsize-Games/airunner on GitHub
+                  {t("landingV2.install.engine_github")}
                 </a>
               </div>
             </>
@@ -143,13 +140,9 @@ export default function InstallTabsSection() {
           {tab === "desktop" && (
             <>
               <h3 className={styles.cardTitle}>
-                Install UwUChat Local Node (offline SQLite + encrypted backups)
+                {t("landingV2.install.desktop_title")}
               </h3>
-              <p className={styles.cardText}>
-                Linux build 0.1.0 is published on GitHub Releases as an
-                AppImage, or run straight from source on Python 3.13. Windows
-                and macOS packages are not published yet.
-              </p>
+              <p className={styles.cardText}>{t("landingV2.install.desktop_desc")}</p>
               {renderCopy("ln-run", LOCAL_NODE_RUN_CMD)}
               <div className={styles.heroActions} style={{ marginBottom: 0 }}>
                 <a
@@ -157,7 +150,7 @@ export default function InstallTabsSection() {
                   className={styles.btnPrimary}
                   aria-describedby="dl-status"
                 >
-                  <Download size={16} /> Download Linux AppImage (0.1.0)
+                  <Download size={16} /> {t("landingV2.install.desktop_download")}
                 </a>
                 <a
                   href={GITHUB_URL}
@@ -165,12 +158,11 @@ export default function InstallTabsSection() {
                   rel="noreferrer"
                   className={styles.btnSecondary}
                 >
-                  Source Code on GitHub
+                  {t("landingV2.install.desktop_github")}
                 </a>
               </div>
               <p id="dl-status" className={styles.cardText} style={{ fontSize: 13 }}>
-                The Linux build is published on GitHub Releases. Windows and
-                macOS builds are not published yet.
+                {t("landingV2.install.desktop_note")}
               </p>
             </>
           )}

@@ -727,7 +727,8 @@
       "respond_30_days": "Kami akan merespons dalam 30 hari dan mungkin meminta Anda memverifikasi identitas sebelum memproses permintaan.",
       "other_requests": "Untuk permintaan data lainnya (akses, portabilitas, koreksi), email",
       "respond_time": "Kami merespons dalam 30 hari."
-    }
+    },
+    "english_binding_notice": "Catatan: Versi yang mengikat secara hukum dari Ketentuan Layanan dan Kebijakan Privasi UwUChat dikelola dalam bahasa Inggris."
   },
   "subscribe": {
     "title": "Pilih paket Anda",
@@ -752,7 +753,13 @@
     "terms": "Ketentuan Layanan",
     "privacy": "Kebijakan Privasi",
     "data_request": "Permintaan Data",
-    "copyright": "© {{year}} Capsize LLC"
+    "copyright": "© {{year}} Capsize LLC",
+    "download": "Pasang",
+    "open_chat": "Buka Obrolan",
+    "web_chat": "Obrolan Web",
+    "ai_runner": "Mesin AI Runner",
+    "github": "GitHub",
+    "footer_meta": "Sumber Terbuka Apache-2.0 · Tanpa Penyimpanan Obrolan di Server"
   },
   "bottomBar": {
     "account": "Akun",
@@ -760,5 +767,243 @@
     "settings": "Pengaturan",
     "admin": "Admin",
     "logout": "Keluar"
+  },
+  "landingV2": {
+    "eyebrow": "Gratis · Sumber Terbuka (Apache-2.0) · Tanpa Akun",
+    "hero_title": "Pendamping AI pribadi yang benar-benar milik Anda.",
+    "hero_lead": "Mengobrol langsung di uwuchat.com dengan kunci OpenRouter Anda sendiri — semuanya tersimpan lokal di browser Anda — atau pasang secara lokal dengan Capsize-Games/airunner untuk privasi offline 100%. Gratis selamanya. Tanpa akun. Tanpa langganan.",
+    "cta_launch": "Buka di Browser",
+    "cta_install": "Pasang Secara Lokal",
+    "meta_zero_bytes": "0 byte disimpan di server Capsize",
+    "meta_providers": "Mendukung OpenRouter & AI Runner",
+    "meta_adult": "Alat hiburan 18+",
+    "preview": {
+      "aria_label": "Pratinjau interaktif UwUChat",
+      "title": "UwU · Pendamping AI",
+      "status_local": "Mesin AI Runner · 127.0.0.1:8080",
+      "status_openrouter": "OpenRouter BYOK · Langsung dari browser",
+      "tab_local": "Mesin Lokal",
+      "tab_openrouter": "OpenRouter",
+      "msg_bot_1": "Hai! Siap membuat karakter atau melanjutkan cerita kita? Semuanya tersimpan langsung di perangkatmu — tanpa perlu akun.",
+      "msg_user_local": "Berjalan lokal di Capsize-Games/airunner — apakah ada data yang keluar dari perangkatku?",
+      "msg_user_openrouter": "Jika aku memakai kunci OpenRouter milikku di uwuchat.com, di mana obrolanku disimpan?",
+      "msg_bot_local": "Tidak ada yang keluar dari komputermu. Modelmu berjalan lokal lewat AI Runner dan riwayat tetap di penyimpananmu.",
+      "msg_bot_openrouter": "Hanya di localStorage browser-mu. Permintaan dikirim langsung ke OpenRouter — server Capsize menyimpan 0 byte obrolan atau kuncimu.",
+      "foot_local": "100% bisa offline",
+      "foot_openrouter": "Nol penyimpanan di server Capsize",
+      "foot_export": "Ekspor JSON · Hapus 1 klik"
+    },
+    "ways": {
+      "title": "Dua cara menjalankan UwUChat",
+      "subtitle": "Gunakan ruang kerja web modern tanpa instalasi, atau jalankan semuanya secara lokal di komputer Anda sendiri. Keduanya sepenuhnya gratis.",
+      "browser_title": "Di Browser Anda (uwuchat.com/chat)",
+      "browser_desc": "Tanpa akun, tanpa login, tanpa basis data server. Browser Anda berbicara langsung ke OpenRouter (dengan kunci API Anda) atau ke mesin AI Runner lokal.",
+      "browser_list": [
+        "Semua obrolan & karakter tersimpan di localStorage browser",
+        "Penyimpanan kunci khusus tab opsional (sessionStorage)",
+        "Ekspor, impor JSON, dan hapus permanen dengan satu klik"
+      ],
+      "local_title": "Terpasang Lokal (Local Node + AI Runner)",
+      "local_desc": "Jalankan UwUChat Local Node bersama Capsize-Games/airunner untuk model GGUF lokal, riwayat SQLite offline, cadangan terenkripsi, dan kunci sosial Nostr opsional.",
+      "local_list": [
+        "Berjalan 100% offline di perangkat keras Anda sendiri",
+        "Dukungan penuh untuk AI Runner Engine & Ollama",
+        "Cadangan terenkripsi frasa sandi & rahasia keyring OS"
+      ]
+    },
+    "arch": {
+      "title": "Tanpa retensi data secara arsitektural",
+      "subtitle": "Kami merancang UwUChat agar Capsize LLC tidak dapat membaca, menjual, kehilangan, atau dipaksa menyerahkan percakapan Anda — karena kami tidak pernah mengumpulkannya.",
+      "features": [
+        {
+          "title": "Tanpa Akun & Tanpa Langganan",
+          "text": "Tanpa gerbang pendaftaran, tanpa kartu kredit, tanpa tingkatan harga, dan tanpa batas pesan. Gunakan kunci OpenRouter Anda atau jalankan secara lokal gratis."
+        },
+        {
+          "title": "Nol Penyimpanan Data Server",
+          "text": "Di mode browser, obrolan, karakter, dan kunci tetap berada di localStorage browser Anda. Server Capsize tidak pernah melihat atau menyimpannya."
+        },
+        {
+          "title": "Model Lokal via Capsize-Games/airunner",
+          "text": "Hubungkan langsung ke mesin AI Runner lokal Anda (atau Ollama) di 127.0.0.1 untuk inferensi privat sepenuhnya offline di GPU/CPU."
+        },
+        {
+          "title": "Sumber Terbuka & Mudah Diekspor",
+          "text": "Berlisensi Apache-2.0. Ekspor semua karakter dan percakapan sebagai JSON kapan saja, atau hapus semua data browser lokal dalam satu klik."
+        }
+      ]
+    },
+    "install": {
+      "title": "Siap berjalan dalam 60 detik",
+      "subtitle": "Mulai langsung di browser Anda, hubungkan mesin model lokal Capsize-Games/airunner Anda, atau pasang UwUChat Local Node di komputer Anda.",
+      "tab_browser": "Browser Instan (OpenRouter / Lokal)",
+      "tab_engine": "Mesin AI Lokal (Capsize-Games/airunner)",
+      "tab_desktop": "Pasang Aplikasi Local Node",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "browser_title": "Tanpa instalasi. Tanpa akun. Tanpa penyimpanan server.",
+      "browser_desc": "Buka ruang kerja browser di uwuchat.com/chat, tempel kunci API OpenRouter Anda (atau arahkan ke mesin AI Runner lokal di 127.0.0.1:8080), lalu langsung mengobrol. Semua tetap di dalam localStorage browser Anda.",
+      "browser_open_chat": "Buka Obrolan Browser",
+      "browser_get_key": "Dapatkan Kunci OpenRouter",
+      "engine_title": "Jalankan model lokal dengan Capsize-Games/airunner",
+      "engine_desc": "AI Runner adalah mesin model lokal headless berlisensi Apache-2.0 dari Capsize (LLM GGUF llama.cpp, seni, suara). Setelah dijalankan, API kompatibel OpenAI tersedia di http://127.0.0.1:8080/v1 untuk uwuchat.com/chat atau Local Node.",
+      "engine_connect": "Hubungkan di Obrolan Browser",
+      "engine_github": "Capsize-Games/airunner di GitHub",
+      "desktop_title": "Pasang UwUChat Local Node (SQLite offline + cadangan terenkripsi)",
+      "desktop_desc": "Build Linux 0.1.0 diterbitkan di GitHub Releases sebagai AppImage, atau jalankan langsung dari sumber dengan Python 3.13. Paket Windows dan macOS belum diterbitkan.",
+      "desktop_download": "Unduh Linux AppImage (0.1.0)",
+      "desktop_github": "Kode Sumber di GitHub",
+      "desktop_note": "Build Linux diterbitkan di GitHub Releases. Build Windows dan macOS belum diterbitkan."
+    },
+    "donate": {
+      "title": "Gratis, Sumber Terbuka & Didukung Donasi",
+      "desc": "UwUChat berlisensi Apache-2.0. Tidak ada akun berbayar atau langganan — pengembangan didukung oleh donasi sukarela komunitas.",
+      "source_btn": "Sumber UwUChat di GitHub",
+      "linux_btn": "Rilis Linux (0.1.0)"
+    },
+    "limits": {
+      "title": "Batasan Jujur",
+      "items": [
+        "Mode browser menyimpan data di localStorage browser Anda — ekspor cadangan JSON sebelum menghapus data situs.",
+        "Saat memakai OpenRouter, prompt Anda dikirim langsung ke OpenRouter dan tunduk pada ketentuan serta tarif OpenRouter.",
+        "Model lokal membutuhkan perangkat keras yang memadai; paket desktop Windows & macOS belum tersedia.",
+        "Karakter adalah perangkat lunak AI khusus hiburan 18+ — bukan pengganti nasihat profesional."
+      ]
+    }
+  },
+  "dataRequest": {
+    "title": "Kontrol Data & Privasi Anda",
+    "intro": "UwUChat dibangun untuk nol penyimpanan obrolan di sisi server. Dalam Mode Browser (uwuchat.com/chat), Capsize LLC tidak menyimpan salinan obrolan, karakter, atau kunci API Anda — semuanya hanya tersimpan di browser Anda.",
+    "local_title": "Data Browser-Lokal di Perangkat Ini",
+    "local_summary": "Saat ini tersimpan di browser ini: {{chars}} karakter, {{msgs}} pesan (~{{kb}} KB).",
+    "export_btn": "Ekspor Data Browser (.json)",
+    "wipe_btn": "Hapus Permanen Data Browser",
+    "wipe_confirm": "Hapus permanen semua karakter, obrolan, dan kunci lokal UwUChat dari browser ini?",
+    "notice_exported": "Data browser-lokal berhasil diunduh (kunci API dikecualikan demi keamanan).",
+    "notice_wiped": "Semua data localStorage & sessionStorage UwUChat di browser ini telah dihapus permanen.",
+    "legacy_title": "Akun Lama / Self-Hosted & Permintaan Privasi",
+    "signed_in_as": "Masuk sebagai akun server lokal/lama {{email}}.",
+    "export_account_btn": "Ekspor Data Akun",
+    "exporting": "Mengekspor…",
+    "delete_account_btn": "Hapus Akun Server",
+    "confirm_delete_prompt": "Masukkan kata sandi Anda untuk menghapus akun ini secara permanen:",
+    "password_placeholder": "Kata sandi saat ini",
+    "cancel_btn": "Batal",
+    "confirm_delete_btn": "Konfirmasi Hapus Permanen",
+    "deleting": "Menghapus…",
+    "deleted_notice": "Akun lama Anda telah dihapus. Hubungi privacy@uwuchat.com jika ada pertanyaan lanjutan.",
+    "return_home": "Kembali ke Beranda",
+    "contact_desc": "Sesuai GDPR (Pasal 15–17), UK GDPR, CCPA/CPRA, dan Colorado Privacy Act, jika Anda pernah membuat akun lama atau mengirim email kepada kami dan menginginkan akses atau penghapusan, kirim email langsung:",
+    "email_btn": "Email privacy@uwuchat.com",
+    "privacy_btn": "Baca Kebijakan Privasi",
+    "response_time": "Kami menanggapi semua permintaan privasi dalam 30 hari.",
+    "export_failed": "Gagal mengekspor data akun.",
+    "delete_failed": "Penghapusan gagal.",
+    "not_authenticated": "Belum terautentikasi"
+  },
+  "localChat": {
+    "sidebar": {
+      "provider_openrouter": "OpenRouter BYOK",
+      "provider_airunner": "AI Runner Lokal",
+      "provider_ollama": "Ollama Lokal",
+      "ready": "Siap",
+      "click_connect": "Klik untuk hubungkan model",
+      "new_character": "Karakter Baru",
+      "local_only_badge": "Hanya tersimpan lokal di browser Anda",
+      "export_btn": "Ekspor",
+      "import_btn": "Impor",
+      "wipe_btn": "Hapus",
+      "close_sidebar": "Tutup bilah samping"
+    },
+    "header": {
+      "ai_badge": "AI",
+      "open_menu": "Buka menu karakter",
+      "edit_btn": "Ubah",
+      "clear_btn": "Bersihkan",
+      "model_btn": "Model",
+      "edit_title": "Ubah karakter",
+      "clear_title": "Atur ulang percakapan",
+      "model_title": "Pengaturan model"
+    },
+    "composer": {
+      "placeholder": "Pesan ke {{name}} (AI)…",
+      "choose_model": "Pilih model",
+      "retry_btn": "Ulangi",
+      "retry_title": "Buat ulang balasan terakhir",
+      "stop_btn": "Hentikan",
+      "send_btn": "Kirim"
+    },
+    "banners": {
+      "connect_prefix": "Hubungkan kunci OpenRouter Anda sendiri atau mesin AI Runner lokal untuk mulai mengobrol — gratis, tanpa akun.",
+      "connect_btn": "Hubungkan Model",
+      "crisis_strong": "Dukungan tersedia:",
+      "crisis_body": "Hubungi atau SMS 988 (AS/Kanada), SMS HOME ke 741741, atau kunjungi",
+      "crisis_link": "Pusat Krisis IASP",
+      "crisis_note": "(Terdeteksi secara lokal di browser Anda — tidak pernah dicatat.)",
+      "dismiss_btn": "Tutup",
+      "close_btn": "Tutup",
+      "exported_note": "Cadangan lokal diekspor (kunci API dikecualikan demi keamanan).",
+      "import_error": "Tidak dapat membaca berkas cadangan.",
+      "imported_note": "Berhasil mengimpor {{count}} karakter.",
+      "wiped_note": "Semua data browser-lokal dihapus.",
+      "wipe_confirm": "Hapus permanen semua karakter, obrolan, dan kunci lokal UwUChat dari browser ini?",
+      "request_failed": "Permintaan gagal."
+    },
+    "consent": {
+      "title": "Sebelum Anda mulai",
+      "desc": "UwUChat berjalan secara privat di browser Anda tanpa pembuatan akun dan tanpa penyimpanan obrolan di server. Konfirmasi tiga hal ini sekali — persetujuan Anda hanya disimpan di perangkat Anda.",
+      "check_adult": "Saya menyatakan bahwa saya berusia minimal 18 tahun.",
+      "check_ai": "Saya memahami bahwa semua karakter adalah perangkat lunak buatan AI hanya untuk hiburan — bukan manusia sungguhan atau profesional medis, kesehatan mental, hukum, maupun keuangan.",
+      "check_terms_prefix": "Saya menyetujui",
+      "terms_link": "Ketentuan Layanan",
+      "and_word": "dan",
+      "privacy_link": "Kebijakan Privasi",
+      "check_terms_suffix": ", serta memahami bahwa obrolan dan kunci API saya hanya ada di penyimpanan lokal browser saya kecuali saya mengekspor cadangan.",
+      "back_home": "Kembali ke Beranda",
+      "enter_chat": "Masuk Obrolan Privat"
+    },
+    "provider": {
+      "title": "Hubungkan Model AI Anda",
+      "desc": "Browser Anda berkomunikasi langsung dengan penyedia pilihan Anda — Capsize tidak pernah memproksi pesan atau menyimpan kunci API Anda.",
+      "tab_openrouter": "OpenRouter",
+      "tab_airunner": "AI Runner Lokal",
+      "tab_ollama": "Ollama",
+      "openrouter_key_label": "Kunci API OpenRouter",
+      "get_key_link": "dapatkan kunci",
+      "session_only_label": "Simpan kunci di tab ini saja (sessionStorage)",
+      "popular_models": "Model populer",
+      "airunner_desc": "Jalankan Capsize-Games/airunner secara lokal — 100% privat di GPU/CPU Anda. Mulai mesin lalu tempel token loopback-nya di bawah:",
+      "airunner_url_label": "Alamat AI Runner",
+      "airunner_token_label": "Token loopback / kunci API",
+      "airunner_token_placeholder": "Tempel token dari ~/.local/share/airunner/config/loopback_token",
+      "ollama_url_label": "URL Ollama kompatibel OpenAI",
+      "model_id_label": "ID Model",
+      "detected_models": "Model terdeteksi",
+      "test_btn": "Uji Koneksi",
+      "testing_btn": "Menguji…",
+      "cancel_btn": "Batal",
+      "save_btn": "Simpan & Gunakan"
+    },
+    "character": {
+      "create_title": "Buat Karakter AI",
+      "edit_title": "Ubah {{name}}",
+      "desc": "Disimpan lokal di penyimpanan browser Anda. Tidak ada yang diunggah ke server Capsize.",
+      "name_label": "Nama",
+      "name_placeholder": "mis. Kestrel",
+      "tagline_label": "Slogan singkat",
+      "tagline_placeholder": "mis. Penjaga cerita RPG yang jenaka",
+      "prompt_label": "Instruksi persona (system prompt)",
+      "prompt_placeholder": "Jelaskan suara, kepribadian, latar, dan gaya bicaranya…",
+      "greeting_label": "Sapaan pembuka",
+      "greeting_placeholder": "Pesan pertama saat obrolan baru dimulai…",
+      "accent_label": "Warna avatar",
+      "temperature_label": "Kreativitas (suhu: {{value}})",
+      "delete_btn": "Hapus",
+      "cancel_btn": "Batal",
+      "save_btn": "Simpan Karakter",
+      "default_tagline": "Pendamping AI kustom",
+      "default_prompt": "Kamu adalah {{name}}, karakter AI yang ramah untuk hiburan kreatif.",
+      "default_greeting": "Hai! Aku {{name}}. Kita mau ngobrol soal apa hari ini?"
+    }
   }
 }

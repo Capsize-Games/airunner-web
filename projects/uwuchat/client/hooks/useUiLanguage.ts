@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import i18n, { FALLBACK_LANG, SUPPORTED_LANGS } from "../i18n";
+import i18n, {
+  FALLBACK_LANG,
+  SUPPORTED_LANGS,
+  UI_LANG_STORAGE_KEY,
+} from "../i18n";
 
 type SupportedLang = (typeof SUPPORTED_LANGS)[number];
-
-const LS_KEY = "airunner_ui_lang";
 
 function isSupported(value: string): value is SupportedLang {
   return (SUPPORTED_LANGS as readonly string[]).includes(value);
 }
 
-function readStoredLang(): SupportedLang {
+function normalizeLang(value: string | undefined): SupportedLang {
+  const short = (value ?? "").slice(0, 2).toLowerCase();
+  if (isSupported(short)) return short;
   try {
-    const saved = localStorage.getItem(LS_KEY);
+    const saved = localStorage.getItem(UI_LANG_STORAGE_KEY);
     if (saved && isSupported(saved)) return saved;
   } catch {
     /* localStorage unavailable */
@@ -20,27 +24,34 @@ function readStoredLang(): SupportedLang {
 }
 
 /**
- * Drives the GUI language for logged-out visitors (landing, login,
- * register, etc). Signed-in users' saved ApplicationSettings language
- * (applied in AppBody) takes precedence once it loads.
+ * Drives and mirrors the active GUI language across both public pages
+ * and the zero-account local chat workspace.
  */
 export function useUiLanguage() {
   const [language, setLanguageState] = useState<SupportedLang>(() =>
-    readStoredLang(),
+    normalizeLang(i18n.resolvedLanguage || i18n.language),
   );
 
   useEffect(() => {
-    i18n.changeLanguage(language).catch(() => {});
-  }, [language]);
+    const handleChanged = (next: string) => {
+      const normalized = normalizeLang(next);
+      setLanguageState(normalized);
+    };
+    i18n.on("languageChanged", handleChanged);
+    return () => {
+      i18n.off("languageChanged", handleChanged);
+    };
+  }, []);
 
   const setLanguage = useCallback((value: string) => {
     if (!isSupported(value)) return;
     setLanguageState(value);
     try {
-      localStorage.setItem(LS_KEY, value);
+      localStorage.setItem(UI_LANG_STORAGE_KEY, value);
     } catch {
       /* localStorage unavailable */
     }
+    i18n.changeLanguage(value).catch(() => {});
   }, []);
 
   return { language, setLanguage };

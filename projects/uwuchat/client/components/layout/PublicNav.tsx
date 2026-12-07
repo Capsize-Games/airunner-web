@@ -1,10 +1,12 @@
 import { MessageSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import {
   AIRUNNER_REPO_URL,
   GITHUB_URL,
   type PublicGo,
+  type PublicNavEvent,
 } from "./publicShellConstants";
 import styles from "./PublicShell.module.css";
 
@@ -14,6 +16,17 @@ interface PublicNavProps {
 
 export function PublicNav({ go }: PublicNavProps) {
   const { t } = useTranslation();
+  const location = useLocation();
+
+  const handleInstallClick = (e: PublicNavEvent) => {
+    if (location.pathname === "/") {
+      e.preventDefault();
+      document.getElementById("install")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    go("/#install")(e);
+  };
+
   return (
     <nav className={styles.nav} aria-label="Primary">
       <a href="/" className={styles.brand} onClick={go("/")}>
@@ -34,8 +47,8 @@ export function PublicNav({ go }: PublicNavProps) {
         <span className={styles.langWrap}>
           <LanguageSwitcher />
         </span>
-        <a href="/#install" className={styles.navLink}>
-          {t("publicNav.download", { defaultValue: "Install" })}
+        <a href="/#install" className={styles.navLink} onClick={handleInstallClick}>
+          {t("publicNav.download")}
         </a>
         <a
           href={AIRUNNER_REPO_URL}
@@ -43,7 +56,7 @@ export function PublicNav({ go }: PublicNavProps) {
           target="_blank"
           rel="noreferrer"
         >
-          AI Runner
+          {t("publicNav.ai_runner")}
         </a>
         <a
           href={GITHUB_URL}
@@ -51,11 +64,11 @@ export function PublicNav({ go }: PublicNavProps) {
           target="_blank"
           rel="noreferrer"
         >
-          GitHub
+          {t("publicNav.github")}
         </a>
         <a href="/chat" className={styles.navCta} onClick={go("/chat")}>
           <MessageSquare size={15} />
-          <span>{t("publicNav.open_chat", { defaultValue: "Open Chat" })}</span>
+          <span>{t("publicNav.open_chat")}</span>
         </a>
       </div>
     </nav>

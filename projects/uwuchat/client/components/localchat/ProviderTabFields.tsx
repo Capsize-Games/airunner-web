@@ -1,4 +1,5 @@
 import { Check, Copy } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { OPENROUTER_PRESET_MODELS } from "../../local_workspace/defaults";
 import type { LocalProviderConfig } from "../../local_workspace/types";
 import styles from "./LocalChatWorkspace.module.css";
@@ -20,18 +21,20 @@ export default function ProviderTabFields({
   copiedKey,
   onCopy,
 }: Props) {
+  const { t } = useTranslation();
+
   if (draft.kind === "openrouter") {
     return (
       <>
         <label className={styles.field}>
           <span>
-            OpenRouter API key (
+            {t("localChat.provider.openrouter_key_label")} (
             <a
               href="https://openrouter.ai/keys"
               target="_blank"
               rel="noreferrer"
             >
-              get a key
+              {t("localChat.provider.get_key_link")}
             </a>
             )
           </span>
@@ -55,12 +58,10 @@ export default function ProviderTabFields({
               setDraft({ ...draft, sessionOnlyKey: e.target.checked })
             }
           />
-          <span>
-            Keep key in this tab only (<code>sessionStorage</code>)
-          </span>
+          <span>{t("localChat.provider.session_only_label")}</span>
         </label>
         <div className={styles.field}>
-          <span>Popular models</span>
+          <span>{t("localChat.provider.popular_models")}</span>
           <div className={styles.chips}>
             {OPENROUTER_PRESET_MODELS.map((m) => (
               <button
@@ -82,16 +83,14 @@ export default function ProviderTabFields({
     return (
       <>
         <p className={styles.modalDesc} style={{ marginBottom: 10 }}>
-          Run{" "}
+          {t("localChat.provider.airunner_desc")}{" "}
           <a
             href="https://github.com/Capsize-Games/airunner"
             target="_blank"
             rel="noreferrer"
           >
             Capsize-Games/airunner
-          </a>{" "}
-          locally — 100% private on your GPU/CPU. Start the engine and paste
-          its loopback token below:
+          </a>
         </p>
         <div className={styles.codeBox}>
           <span>{AIRUNNER_CMD}</span>
@@ -114,7 +113,7 @@ export default function ProviderTabFields({
           </button>
         </div>
         <label className={styles.field}>
-          <span>AI Runner endpoint</span>
+          <span>{t("localChat.provider.airunner_url_label")}</span>
           <input
             className={styles.input}
             value={draft.baseUrl}
@@ -122,12 +121,12 @@ export default function ProviderTabFields({
           />
         </label>
         <label className={styles.field}>
-          <span>Loopback token / API key</span>
+          <span>{t("localChat.provider.airunner_token_label")}</span>
           <input
             type="password"
             className={styles.input}
             autoComplete="off"
-            placeholder="Paste token from ~/.local/share/airunner/config/loopback_token"
+            placeholder={t("localChat.provider.airunner_token_placeholder")}
             value={draft.apiKey}
             onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
           />
@@ -149,7 +148,7 @@ export default function ProviderTabFields({
         </button>
       </div>
       <label className={styles.field}>
-        <span>Ollama OpenAI-compatible URL</span>
+        <span>{t("localChat.provider.ollama_url_label")}</span>
         <input
           className={styles.input}
           value={draft.baseUrl}

@@ -3,6 +3,7 @@
  * Last updated: 2026-12-07
  */
 
+import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { PublicShell } from "../layout/PublicShell";
@@ -135,10 +136,15 @@ These Terms are governed by the laws of the **State of Colorado**, excluding con
 `;
 
 export default function TermsOfService() {
+  const { t, i18n } = useTranslation();
+  const notice = t("legal.english_binding_notice");
+  const showNotice = i18n.resolvedLanguage !== "en" && Boolean(notice);
+
   return (
     <PublicShell stickyFooter={false}>
       <div className={styles.page}>
         <article className={`${styles.card} ${styles.prose}`}>
+          {showNotice && <div className={styles.infoBox}>{notice}</div>}
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {TOS_CONTENT}
           </ReactMarkdown>

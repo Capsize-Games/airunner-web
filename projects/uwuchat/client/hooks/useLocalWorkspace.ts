@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   DEFAULT_CONSENT,
   DEFAULT_PROVIDER,
@@ -13,8 +14,10 @@ import {
   clearAllBrowserUwUChatData,
   estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
+  hasStoredUwUChatData,
   loadStoredConsent,
   loadStoredProvider,
+  normalizeImportedWorkspace,
   persistStoredProvider,
   readStorageJson,
   writeStorageJson,
@@ -24,7 +27,6 @@ import type {
   LocalConsent,
   LocalMessage,
   LocalProviderConfig,
-  LocalWorkspaceBackup,
 } from "../local_workspace/types";
 
 export {
@@ -34,6 +36,9 @@ export {
 };
 
 export function useLocalWorkspace() {
+  const { t } = useTranslation();
+  const [persisted, setPersisted] = useState<boolean>(hasStoredUwUChatData);
+
   const [characters, setCharacters] = useState<LocalCharacter[]>(() => {
     const saved = readStorageJson<LocalCharacter[]>(KEY_CHARS, []);
     return saved.length > 0 ? saved : STARTER_CHARACTERS;
@@ -44,17 +49,25 @@ export function useLocalWorkspace() {
       readStorageJson<Record<string, LocalMessage[]>>(KEY_THREADS, {}),
     ),
   );
-  const [activeId, setActiveId] = useState<string>(
+  const [activeId, setActiveIdState] = useState<string>(
     () => readStorageJson<string>(KEY_ACTIVE_ID, "") || STARTER_CHARACTERS[0].id,
   );
   const [provider, setProviderState] =
     useState<LocalProviderConfig>(loadStoredProvider);
   const [consent, setConsentState] = useState<LocalConsent>(loadStoredConsent);
 
-  useEffect(() => writeStorageJson(KEY_CHARS, characters), [characters]);
-  useEffect(() => writeStorageJson(KEY_THREADS, threads), [threads]);
-  useEffect(() => writeStorageJson(KEY_ACTIVE_ID, activeId), [activeId]);
-  useEffect(() => writeStorageJson(KEY_CONSENT, consent), [consent]);
+  useEffect(() => {
+    if (!persisted) return;
+    writeStorageJson(KEY_CHARS, characters);
+    writeStorageJson(KEY_THREADS, threads);
+    writeStorageJson(KEY_ACTIVE_ID, activeId);
+    writeStorageJson(KEY_CONSENT, consent);
+  }, [persisted, characters, threads, activeId, consent]);
+
+  const setActiveId = useCallback((id: string) => {
+    setPersisted(true);
+    setActiveIdState(id);
+  }, []);
 
   const activeCharacter = useMemo(
     () => characters.find((c) => c.id === activeId) ?? characters[0],
@@ -62,11 +75,13 @@ export function useLocalWorkspace() {
   );
 
   const saveProvider = useCallback((next: LocalProviderConfig) => {
+    setPersisted(true);
     setProviderState(next);
     persistStoredProvider(next);
   }, []);
 
   const acceptConsent = useCallback(() => {
+    setPersisted(true);
     setConsentState({
       accepted: true,
       acceptedAt: new Date().toISOString(),
@@ -77,6 +92,7 @@ export function useLocalWorkspace() {
 
   const createCharacter = useCallback(
     (input: Omit<LocalCharacter, "id" | "createdAt">) => {
+      setPersisted(true);
       const id = `char-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const created: LocalCharacter = {
         ...input,
@@ -97,34 +113,39 @@ export function useLocalWorkspace() {
           ],
         }));
       }
-      setActiveId(id);
+      setActiveIdState(id);
       return created;
     },
     [],
   );
 
   const updateCharacter = useCallback((updated: LocalCharacter) => {
+    setPersisted(true);
     setCharacters((prev) =>
       prev.map((item) => (item.id === updated.id ? updated : item)),
     );
   }, []);
 
   const deleteCharacter = useCallback((id: string) => {
+    setPersisted(true);
+    let resetToStarter = false;
     setCharacters((prev) => {
       const remaining = prev.filter((item) => item.id !== id);
-      const next = remaining.length > 0 ? remaining : STARTER_CHARACTERS;
-      setActiveId((curr) => (curr === id ? next[0].id : curr));
+      resetToStarter = remaining.length === 0;
+      const next = resetToStarter ? STARTER_CHARACTERS : remaining;
+      setActiveIdState((curr) => (curr === id ? next[0].id : curr));
       return next;
     });
     setThreads((prev) => {
       const copy = { ...prev };
       delete copy[id];
-      return copy;
+      return resetToStarter ? buildInitialThreads(STARTER_CHARACTERS, {}) : copy;
     });
   }, []);
 
   const setThreadMessages = useCallback(
     (charId: string, updater: (prev: LocalMessage[]) => LocalMessage[]) => {
+      setPersisted(true);
       setThreads((prev) => ({
         ...prev,
         [charId]: updater(prev[charId] ?? []),
@@ -134,6 +155,7 @@ export function useLocalWorkspace() {
   );
 
   const clearThread = useCallback((char: LocalCharacter) => {
+    setPersisted(true);
     setThreads((prev) => ({
       ...prev,
       [char.id]: char.greeting.trim()
@@ -151,35 +173,33 @@ export function useLocalWorkspace() {
 
   const importWorkspaceJson = useCallback(
     (raw: string): string => {
-      const parsed = JSON.parse(raw) as Partial<LocalWorkspaceBackup>;
-      if (!Array.isArray(parsed.characters) || !parsed.characters.length) {
-        throw new Error("Backup file does not contain any UwUChat characters.");
-      }
-      setCharacters(parsed.characters);
-      setThreads(
-        buildInitialThreads(
-          parsed.characters,
-          (parsed.threads as Record<string, LocalMessage[]>) ?? {},
-        ),
-      );
-      setActiveId(parsed.characters[0].id);
-      if (parsed.provider?.kind) {
+      const normalized = normalizeImportedWorkspace(raw);
+      setPersisted(true);
+      setCharacters(normalized.characters);
+      setThreads(normalized.threads);
+      setActiveIdState(normalized.characters[0].id);
+      if (normalized.provider?.kind) {
+        const sameKind = normalized.provider.kind === provider.kind;
         saveProvider({
           ...provider,
-          ...parsed.provider,
-          apiKey: parsed.provider.apiKey ?? provider.apiKey,
+          ...normalized.provider,
+          apiKey:
+            normalized.provider.apiKey ?? (sameKind ? provider.apiKey : ""),
         });
       }
-      return `Imported ${parsed.characters.length} character(s).`;
+      return t("localChat.banners.imported_note", {
+        count: normalized.characters.length,
+      });
     },
-    [provider, saveProvider],
+    [provider, saveProvider, t],
   );
 
   const wipeAllData = useCallback(() => {
+    setPersisted(false);
     clearAllBrowserUwUChatData();
     setCharacters(STARTER_CHARACTERS);
     setThreads(buildInitialThreads(STARTER_CHARACTERS, {}));
-    setActiveId(STARTER_CHARACTERS[0].id);
+    setActiveIdState(STARTER_CHARACTERS[0].id);
     setProviderState(DEFAULT_PROVIDER);
     setConsentState(DEFAULT_CONSENT);
   }, []);

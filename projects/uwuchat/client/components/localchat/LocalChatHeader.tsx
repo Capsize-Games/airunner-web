@@ -1,4 +1,5 @@
 import { Menu, Pencil, Settings2, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { LocalCharacter } from "../../local_workspace/types";
 import styles from "./LocalChatWorkspace.module.css";
 
@@ -17,13 +18,15 @@ export default function LocalChatHeader({
   onClearThread,
   onOpenProvider,
 }: Props) {
+  const { t } = useTranslation();
+
   return (
     <header className={styles.chatHeader}>
       <div className={styles.headerLeft}>
         <button
           type="button"
           className={`${styles.ghostBtn} ${styles.mobileOnly}`}
-          aria-label="Open characters menu"
+          aria-label={t("localChat.header.open_menu")}
           onClick={onOpenMobileSidebar}
         >
           <Menu size={16} />
@@ -38,7 +41,7 @@ export default function LocalChatHeader({
         <div style={{ minWidth: 0 }}>
           <div className={styles.headerTitle}>
             <span>{character.name}</span>
-            <span className={styles.aiPill}>AI</span>
+            <span className={styles.aiPill}>{t("localChat.header.ai_badge")}</span>
           </div>
           <div className={styles.headerSub}>{character.tagline}</div>
         </div>
@@ -48,29 +51,32 @@ export default function LocalChatHeader({
         <button
           type="button"
           className={styles.ghostBtn}
-          title="Edit character"
-          aria-label="Edit character"
+          title={t("localChat.header.edit_title")}
+          aria-label={t("localChat.header.edit_title")}
           onClick={onEditCharacter}
         >
-          <Pencil size={13} /> <span className={styles.btnText}>Edit</span>
+          <Pencil size={13} />{" "}
+          <span className={styles.btnText}>{t("localChat.header.edit_btn")}</span>
         </button>
         <button
           type="button"
           className={styles.ghostBtn}
-          title="Reset conversation"
-          aria-label="Clear conversation"
+          title={t("localChat.header.clear_title")}
+          aria-label={t("localChat.header.clear_title")}
           onClick={onClearThread}
         >
-          <Trash2 size={13} /> <span className={styles.btnText}>Clear</span>
+          <Trash2 size={13} />{" "}
+          <span className={styles.btnText}>{t("localChat.header.clear_btn")}</span>
         </button>
         <button
           type="button"
           className={styles.ghostBtn}
-          title="Model & provider setup"
-          aria-label="Model setup"
+          title={t("localChat.header.model_title")}
+          aria-label={t("localChat.header.model_title")}
           onClick={onOpenProvider}
         >
-          <Settings2 size={13} /> <span className={styles.btnText}>Model</span>
+          <Settings2 size={13} />{" "}
+          <span className={styles.btnText}>{t("localChat.header.model_btn")}</span>
         </button>
       </div>
     </header>

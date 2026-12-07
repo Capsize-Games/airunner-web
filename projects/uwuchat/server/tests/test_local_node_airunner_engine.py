@@ -22,8 +22,10 @@ from projects.uwuchat.local_node.config import resolve_config
 from projects.uwuchat.local_node.llm_backend import resolve_llm_backend
 from projects.uwuchat.local_node.model_settings import (
     PROVIDER_AIRUNNER,
+    PROVIDER_OPENROUTER,
     ModelSettings,
     load_settings,
+    save_settings,
 )
 
 _BASE = "/api/v1/uwuchat/local-model"
@@ -152,3 +154,39 @@ def test_save_airunner_choice_and_resolve_backend(
     assert backend.model == "airunner"
     assert backend.api_key == _EXPECTED_TOKEN
     assert ModelSettings(provider=PROVIDER_AIRUNNER).configured is True
+
+
+def test_switching_from_openrouter_does_not_leak_key_to_airunner(
+    tmp_path: Path, airunner_url: str
+) -> None:
+    """Switching providers with blank api_key must not reuse old OpenRouter key."""
+    save_settings(
+        tmp_path,
+        ModelSettings(
+            provider=PROVIDER_OPENROUTER,
+            model="google/gemini-2.5-flash",
+            base_url="",
+            api_key="sk-or-secret-key",
+        ),
+    )
+    tok_path = tmp_path / "ar-home" / "config" / "loopback_token"
+    tok_path.parent.mkdir(parents=True)
+    tok_path.write_text(_EXPECTED_TOKEN, encoding="utf-8")
+
+    client = _client(tmp_path)
+    resp = client.put(
+        _BASE,
+        json={
+            "provider": PROVIDER_AIRUNNER,
+            "model": "",
+            "base_url": airunner_url,
+            "api_key": "",
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    saved = load_settings(tmp_path)
+    assert saved.provider == PROVIDER_AIRUNNER
+    assert saved.api_key == ""
+    backend = resolve_llm_backend({}, saved)
+    assert backend is not None
+    assert backend.api_key == _EXPECTED_TOKEN

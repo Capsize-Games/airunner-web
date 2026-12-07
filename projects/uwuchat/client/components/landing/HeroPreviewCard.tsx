@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import styles from "./LandingPage.module.css";
 
 export default function HeroPreviewCard() {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<"airunner" | "openrouter">("airunner");
   const isLocal = mode === "airunner";
 
   return (
-    <div className={styles.previewCard} aria-label="Interactive UwUChat preview">
+    <div
+      className={styles.previewCard}
+      aria-label={t("landingV2.preview.aria_label")}
+    >
       <div className={styles.previewHead}>
         <div className={styles.previewBot}>
           <div className={styles.previewAvatar} aria-hidden="true">
@@ -22,11 +27,11 @@ export default function HeroPreviewCard() {
             </svg>
           </div>
           <div>
-            <div className={styles.previewName}>UwU · AI Companion</div>
+            <div className={styles.previewName}>{t("landingV2.preview.title")}</div>
             <div className={styles.previewStatus}>
               {isLocal
-                ? "AI Runner Engine · 127.0.0.1:8080"
-                : "OpenRouter BYOK · Direct from browser"}
+                ? t("landingV2.preview.status_local")
+                : t("landingV2.preview.status_openrouter")}
             </div>
           </div>
         </div>
@@ -38,7 +43,7 @@ export default function HeroPreviewCard() {
             className={`${styles.modeBtn} ${isLocal ? styles.modeBtnActive : ""}`}
             onClick={() => setMode("airunner")}
           >
-            Local Engine
+            {t("landingV2.preview.tab_local")}
           </button>
           <button
             type="button"
@@ -47,25 +52,22 @@ export default function HeroPreviewCard() {
             className={`${styles.modeBtn} ${!isLocal ? styles.modeBtnActive : ""}`}
             onClick={() => setMode("openrouter")}
           >
-            OpenRouter
+            {t("landingV2.preview.tab_openrouter")}
           </button>
         </div>
       </div>
 
       <div className={styles.previewBody}>
-        <div className={styles.bubbleBot}>
-          Hey! Ready to build a character or pick up our story? Everything lives
-          right on your device — no account needed.
-        </div>
+        <div className={styles.bubbleBot}>{t("landingV2.preview.msg_bot_1")}</div>
         <div className={styles.bubbleUser}>
           {isLocal
-            ? "Running locally on Capsize-Games/airunner — does anything leave my machine?"
-            : "If I use my own OpenRouter key here on uwuchat.com, where are my chats saved?"}
+            ? t("landingV2.preview.msg_user_local")
+            : t("landingV2.preview.msg_user_openrouter")}
         </div>
         <div className={styles.bubbleBot}>
           {isLocal
-            ? "Nothing leaves your computer. Your model runs locally via AI Runner and your history stays on your drive."
-            : "Strictly in your browser's localStorage. Requests go directly to OpenRouter — Capsize servers store 0 bytes of your chats or keys."}
+            ? t("landingV2.preview.msg_bot_local")
+            : t("landingV2.preview.msg_bot_openrouter")}
         </div>
       </div>
 
@@ -73,10 +75,10 @@ export default function HeroPreviewCard() {
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <Lock size={12} />
           {isLocal
-            ? "100% offline capable"
-            : "Zero Capsize server retention"}
+            ? t("landingV2.preview.foot_local")
+            : t("landingV2.preview.foot_openrouter")}
         </span>
-        <span>JSON export · 1-click wipe</span>
+        <span>{t("landingV2.preview.foot_export")}</span>
       </div>
     </div>
   );

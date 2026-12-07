@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import {
   AIRUNNER_REPO_URL,
   GITHUB_URL,
@@ -18,18 +19,18 @@ export function PublicFooter({ go }: PublicFooterProps) {
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
         <span>
-          {t("publicNav.copyright", { year: YEAR })} · Apache-2.0 Open Source ·
-          Zero Server Chat Retention
+          {t("publicNav.copyright", { year: YEAR })} ·{" "}
+          {t("publicNav.footer_meta")}
         </span>
         <div className={styles.footerLinks}>
           <a href="/chat" onClick={go("/chat")}>
-            Web Chat
+            {t("publicNav.web_chat")}
           </a>
           <a href={AIRUNNER_REPO_URL} target="_blank" rel="noreferrer">
-            AI Runner Engine
+            {t("publicNav.ai_runner")}
           </a>
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-            GitHub
+            {t("publicNav.github")}
           </a>
           <a href="/terms" onClick={go("/terms")}>
             {t("publicNav.terms")}
@@ -40,6 +41,9 @@ export function PublicFooter({ go }: PublicFooterProps) {
           <a href="/data-request" onClick={go("/data-request")}>
             {t("publicNav.data_request")}
           </a>
+          <span className={styles.mobileLang}>
+            <LanguageSwitcher />
+          </span>
         </div>
       </div>
     </footer>

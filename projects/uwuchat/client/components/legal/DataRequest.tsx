@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { Download, HardDrive, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import {
@@ -19,6 +20,7 @@ import { PublicShell } from "../layout/PublicShell";
 import styles from "./LegalPage.module.css";
 
 export default function DataRequest() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, isAuthenticated, deleteAccount, accessToken } = useAuth();
   const [summary, setSummary] = useState(estimateBrowserUwUChatBytes);
@@ -40,28 +42,24 @@ export default function DataRequest() {
     a.download = "uwuchat-browser-data-export.json";
     a.click();
     URL.revokeObjectURL(url);
-    setLocalNotice(
-      "Downloaded your browser-local data (API keys excluded for safety).",
-    );
+    setLocalNotice(t("dataRequest.notice_exported"));
   };
 
   const handleLocalWipe = () => {
     clearAllBrowserUwUChatData();
     setSummary(estimateBrowserUwUChatBytes());
-    setLocalNotice(
-      "All UwUChat browser localStorage & sessionStorage data has been permanently erased.",
-    );
+    setLocalNotice(t("dataRequest.notice_wiped"));
   };
 
   const handleServerExport = async () => {
     setError(null);
     setIsExporting(true);
     try {
-      if (!accessToken) throw new Error("Not authenticated");
+      if (!accessToken) throw new Error(t("dataRequest.not_authenticated"));
       const res = await fetch("/api/v1/auth/data-export", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      if (!res.ok) throw new Error("Failed to export account data.");
+      if (!res.ok) throw new Error(t("dataRequest.export_failed"));
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -70,7 +68,9 @@ export default function DataRequest() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed.");
+      setError(
+        err instanceof Error ? err.message : t("dataRequest.export_failed"),
+      );
     } finally {
       setIsExporting(false);
     }
@@ -83,7 +83,9 @@ export default function DataRequest() {
       await deleteAccount(password);
       setDeleted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Deletion failed.");
+      setError(
+        err instanceof Error ? err.message : t("dataRequest.delete_failed"),
+      );
       setIsDeleting(false);
       setConfirming(false);
     }
@@ -95,24 +97,20 @@ export default function DataRequest() {
     <PublicShell stickyFooter={false}>
       <div className={styles.page}>
         <article className={`${styles.card} ${styles.prose}`}>
-          <h1>Your Data &amp; Privacy Controls</h1>
-          <p>
-            UwUChat is built for <strong>zero server-side chat retention</strong>.
-            In Browser Mode (<code>uwuchat.com/chat</code>), Capsize LLC does
-            not hold a copy of your chats, characters, or API keys — everything
-            lives exclusively inside your browser&apos;s storage.
-          </p>
+          <h1>{t("dataRequest.title")}</h1>
+          <p>{t("dataRequest.intro")}</p>
 
           <div className={styles.infoBox}>
             <h2 style={{ marginTop: 0 }}>
               <HardDrive size={18} style={{ verticalAlign: "-3px" }} />{" "}
-              Browser-Local Data on This Device
+              {t("dataRequest.local_title")}
             </h2>
             <p>
-              Currently stored in this browser:{" "}
-              <strong>{summary.characterCount}</strong> character(s),{" "}
-              <strong>{summary.messageCount}</strong> message(s) (~
-              <strong>{kb} KB</strong>).
+              {t("dataRequest.local_summary", {
+                chars: summary.characterCount,
+                msgs: summary.messageCount,
+                kb,
+              })}
             </p>
             <div className={styles.actions}>
               <button
@@ -120,14 +118,14 @@ export default function DataRequest() {
                 className={styles.btnPrimary}
                 onClick={handleLocalExport}
               >
-                <Download size={15} /> Export Browser Data (.json)
+                <Download size={15} /> {t("dataRequest.export_btn")}
               </button>
               <button
                 type="button"
                 className={styles.btnDanger}
                 onClick={handleLocalWipe}
               >
-                <Trash2 size={15} /> Permanently Wipe Browser Data
+                <Trash2 size={15} /> {t("dataRequest.wipe_btn")}
               </button>
             </div>
             {localNotice && <p role="status">{localNotice}</p>}
@@ -135,28 +133,21 @@ export default function DataRequest() {
 
           <hr />
 
-          <h2>Legacy / Self-Hosted Accounts &amp; Privacy Inquiries</h2>
+          <h2>{t("dataRequest.legacy_title")}</h2>
           {deleted ? (
             <div className={styles.infoBox}>
-              <p>
-                Your legacy account has been deleted. Contact{" "}
-                <a href="mailto:privacy@uwuchat.com">privacy@uwuchat.com</a>{" "}
-                with any follow-up questions.
-              </p>
+              <p>{t("dataRequest.deleted_notice")}</p>
               <button
                 type="button"
                 className={styles.btnSecondary}
                 onClick={() => navigate("/")}
               >
-                Return Home
+                {t("dataRequest.return_home")}
               </button>
             </div>
           ) : isAuthenticated && user ? (
             <>
-              <p>
-                Signed in to a local/legacy server account as{" "}
-                <strong>{user.email}</strong>.
-              </p>
+              <p>{t("dataRequest.signed_in_as", { email: user.email })}</p>
               {error && (
                 <div className={styles.warnBox} role="alert">
                   {error}
@@ -169,7 +160,9 @@ export default function DataRequest() {
                   disabled={isExporting}
                   onClick={handleServerExport}
                 >
-                  {isExporting ? "Exporting…" : "Export Account Data"}
+                  {isExporting
+                    ? t("dataRequest.exporting")
+                    : t("dataRequest.export_account_btn")}
                 </button>
                 {!confirming && (
                   <button
@@ -177,18 +170,18 @@ export default function DataRequest() {
                     className={styles.btnDanger}
                     onClick={() => setConfirming(true)}
                   >
-                    Delete Server Account
+                    {t("dataRequest.delete_account_btn")}
                   </button>
                 )}
               </div>
               {confirming && (
                 <div className={styles.warnBox}>
-                  <p>Enter your password to permanently delete this account:</p>
+                  <p>{t("dataRequest.confirm_delete_prompt")}</p>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Current password"
+                    placeholder={t("dataRequest.password_placeholder")}
                     style={{
                       padding: "8px 10px",
                       borderRadius: 8,
@@ -205,7 +198,7 @@ export default function DataRequest() {
                       disabled={isDeleting}
                       onClick={() => setConfirming(false)}
                     >
-                      Cancel
+                      {t("dataRequest.cancel_btn")}
                     </button>
                     <button
                       type="button"
@@ -213,7 +206,9 @@ export default function DataRequest() {
                       disabled={isDeleting}
                       onClick={handleDeleteAccount}
                     >
-                      {isDeleting ? "Deleting…" : "Confirm Permanent Delete"}
+                      {isDeleting
+                        ? t("dataRequest.deleting")
+                        : t("dataRequest.confirm_delete_btn")}
                     </button>
                   </div>
                 </div>
@@ -221,23 +216,26 @@ export default function DataRequest() {
             </>
           ) : (
             <>
-              <p>
-                Under GDPR (Art. 15–17), UK GDPR, CCPA/CPRA, and the Colorado
-                Privacy Act, if you ever created a legacy account or emailed us
-                and want access or erasure, email us directly:
-              </p>
+              <p>{t("dataRequest.contact_desc")}</p>
               <div className={styles.actions}>
                 <a
                   href="mailto:privacy@uwuchat.com?subject=UwUChat%20Privacy%20%2F%20Data%20Request"
                   className={styles.btnSecondary}
                 >
-                  Email privacy@uwuchat.com
+                  {t("dataRequest.email_btn")}
                 </a>
-                <a href="/privacy" className={styles.btnSecondary}>
-                  Read Privacy Policy
+                <a
+                  href="/privacy"
+                  className={styles.btnSecondary}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate("/privacy");
+                  }}
+                >
+                  {t("dataRequest.privacy_btn")}
                 </a>
               </div>
-              <p>We respond to all privacy inquiries within 30 days.</p>
+              <p>{t("dataRequest.response_time")}</p>
             </>
           )}
         </article>

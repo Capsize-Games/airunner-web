@@ -8,12 +8,15 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import type {
   LocalCharacter,
   LocalMessage,
   LocalProviderConfig,
 } from "../../local_workspace/types";
 import { stripMarkdownPreview } from "../../utils/stripMarkdownPreview";
+import { LanguageSwitcher } from "../layout/LanguageSwitcher";
 import styles from "./LocalChatWorkspace.module.css";
 
 interface Props {
@@ -32,16 +35,20 @@ interface Props {
   onWipe: () => void;
 }
 
-function providerLabel(kind: LocalProviderConfig["kind"]): string {
-  if (kind === "airunner") return "AI Runner Local";
-  if (kind === "ollama") return "Ollama Local";
-  return "OpenRouter BYOK";
-}
-
 export default function LocalSidebar(props: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = (file: File | undefined) => {
+  const providerLabel = (kind: LocalProviderConfig["kind"]): string => {
+    if (kind === "airunner") return t("localChat.sidebar.provider_airunner");
+    if (kind === "ollama") return t("localChat.sidebar.provider_ollama");
+    return t("localChat.sidebar.provider_openrouter");
+  };
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     file.text().then(props.onImportText).catch(() => {});
   };
@@ -52,7 +59,14 @@ export default function LocalSidebar(props: Props) {
       aria-label="Characters and local storage controls"
     >
       <div className={styles.sideHead}>
-        <a href="/" className={styles.brand}>
+        <a
+          href="/"
+          className={styles.brand}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/");
+          }}
+        >
           <img
             src="/uwuchat-icon.svg"
             alt=""
@@ -62,14 +76,17 @@ export default function LocalSidebar(props: Props) {
           />
           <span>UwUChat</span>
         </a>
-        <button
-          type="button"
-          className={`${styles.ghostBtn} ${styles.mobileOnly}`}
-          aria-label="Close sidebar"
-          onClick={props.onCloseMobile}
-        >
-          <X size={15} />
-        </button>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <LanguageSwitcher />
+          <button
+            type="button"
+            className={`${styles.ghostBtn} ${styles.mobileOnly}`}
+            aria-label={t("localChat.sidebar.close_sidebar")}
+            onClick={props.onCloseMobile}
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
 
       <button
@@ -83,8 +100,8 @@ export default function LocalSidebar(props: Props) {
           </span>
           <span className={styles.providerValue}>
             {props.providerReady
-              ? props.provider.model || "Ready"
-              : "Click to connect model"}
+              ? props.provider.model || t("localChat.sidebar.ready")
+              : t("localChat.sidebar.click_connect")}
           </span>
         </span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -102,7 +119,7 @@ export default function LocalSidebar(props: Props) {
         className={styles.newCharBtn}
         onClick={props.onNewCharacter}
       >
-        <Plus size={15} /> New Character
+        <Plus size={15} /> {t("localChat.sidebar.new_character")}
       </button>
 
       <div className={styles.roster}>
@@ -141,7 +158,7 @@ export default function LocalSidebar(props: Props) {
 
       <div className={styles.sideFooter}>
         <div className={styles.sideBadge}>
-          <HardDrive size={12} /> Stored locally in your browser only
+          <HardDrive size={12} /> {t("localChat.sidebar.local_only_badge")}
         </div>
         <div className={styles.sideActions}>
           <button
@@ -149,28 +166,28 @@ export default function LocalSidebar(props: Props) {
             className={styles.ghostBtn}
             onClick={props.onExport}
           >
-            <Download size={12} /> Export
+            <Download size={12} /> {t("localChat.sidebar.export_btn")}
           </button>
           <button
             type="button"
             className={styles.ghostBtn}
             onClick={() => fileRef.current?.click()}
           >
-            <Upload size={12} /> Import
+            <Upload size={12} /> {t("localChat.sidebar.import_btn")}
           </button>
           <input
             ref={fileRef}
             type="file"
             accept="application/json"
             style={{ display: "none" }}
-            onChange={(e) => handleFile(e.target.files?.[0])}
+            onChange={handleFile}
           />
           <button
             type="button"
             className={`${styles.ghostBtn} ${styles.dangerBtn}`}
             onClick={props.onWipe}
           >
-            <Trash2 size={12} /> Wipe
+            <Trash2 size={12} /> {t("localChat.sidebar.wipe_btn")}
           </button>
         </div>
       </div>

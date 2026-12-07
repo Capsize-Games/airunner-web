@@ -3,6 +3,10 @@ import {
   DEFAULT_PROVIDER,
   STARTER_CHARACTERS,
 } from "./defaults";
+import {
+  buildInitialThreads,
+  normalizeImportedWorkspace,
+} from "./sanitize";
 import type {
   LocalCharacter,
   LocalConsent,
@@ -10,6 +14,8 @@ import type {
   LocalProviderConfig,
   LocalWorkspaceBackup,
 } from "./types";
+
+export { buildInitialThreads, normalizeImportedWorkspace };
 
 export const KEY_CHARS = "uwuchat_local_v1_characters";
 export const KEY_THREADS = "uwuchat_local_v1_threads";
@@ -25,6 +31,17 @@ const ALL_LOCAL_KEYS = [
   KEY_CONSENT,
   KEY_ACTIVE_ID,
 ];
+
+export function hasStoredUwUChatData(): boolean {
+  try {
+    if (ALL_LOCAL_KEYS.some((k) => window.localStorage.getItem(k) !== null)) {
+      return true;
+    }
+    return window.sessionStorage.getItem(KEY_SESSION_API_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 
 export function readStorageJson<T>(key: string, fallback: T): T {
   try {
@@ -78,26 +95,6 @@ export function persistStoredProvider(next: LocalProviderConfig): void {
   }
 }
 
-export function buildInitialThreads(
-  chars: LocalCharacter[],
-  existing: Record<string, LocalMessage[]>,
-): Record<string, LocalMessage[]> {
-  const out = { ...existing };
-  for (const c of chars) {
-    if (!out[c.id] && c.greeting.trim()) {
-      out[c.id] = [
-        {
-          id: `greet-${c.id}`,
-          role: "assistant",
-          content: c.greeting,
-          createdAt: c.createdAt,
-        },
-      ];
-    }
-  }
-  return out;
-}
-
 export function clearAllBrowserUwUChatData(): void {
   try {
     for (const key of ALL_LOCAL_KEYS) {
@@ -145,15 +142,12 @@ export function exportBrowserWorkspaceJson(includeApiKey = false): string {
     {},
   );
   const provider = loadStoredProvider();
-  const safeProvider = includeApiKey
-    ? provider
-    : { ...provider, apiKey: undefined };
   const payload: LocalWorkspaceBackup = {
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     characters,
     threads,
-    provider: safeProvider,
+    provider: includeApiKey ? provider : { ...provider, apiKey: undefined },
   };
   return JSON.stringify(payload, null, 2);
 }

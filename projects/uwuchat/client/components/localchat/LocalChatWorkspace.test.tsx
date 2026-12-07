@@ -3,18 +3,34 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "../../i18n";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
+import { estimateBrowserUwUChatBytes, normalizeImportedWorkspace } from "../../local_workspace/storage";
 import LocalChatWorkspace from "./LocalChatWorkspace";
 
+function seedConsent(): void {
+  window.localStorage.setItem(
+    "uwuchat_local_v1_consent",
+    JSON.stringify({
+      accepted: true,
+      acceptedAt: "2026-12-07T00:00:00Z",
+      ageConfirmed18Plus: true,
+      aiDisclosureConfirmed: true,
+    }),
+  );
+}
+
 describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     window.localStorage.clear();
     window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
+    await i18n.changeLanguage("en");
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
+    await i18n.changeLanguage("en");
   });
 
   it("shows 18+ & AI disclosure gate first, then unlocks localStorage chat", async () => {
@@ -39,17 +55,9 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     expect(screen.getAllByText("UwU").length).toBeGreaterThan(0);
   });
 
-  it("lets users open Provider Setup for OpenRouter, AI Runner Local, and Ollama", async () => {
+  it("isolates API keys across provider tabs in Provider Setup", async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem(
-      "uwuchat_local_v1_consent",
-      JSON.stringify({
-        accepted: true,
-        acceptedAt: "2026-12-07T00:00:00Z",
-        ageConfirmed18Plus: true,
-        aiDisclosureConfirmed: true,
-      }),
-    );
+    seedConsent();
     render(
       <MemoryRouter>
         <LocalChatWorkspace />
@@ -57,17 +65,53 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     );
     await user.click(screen.getByRole("button", { name: "Connect Model" }));
     expect(screen.getByText(/Connect Your AI Model/i)).toBeDefined();
+    const openrouterInput = screen.getByPlaceholderText("sk-or-v1-...");
+    await user.type(openrouterInput, "sk-or-private-secret");
+
     await user.click(screen.getByRole("button", { name: /AI Runner Local/i }));
-    expect(
-      screen.getByText(/airunner-headless --host 127\.0\.0\.1 --port 8080/i),
-    ).toBeDefined();
+    const airunnerInput = screen.getByPlaceholderText(
+      /loopback_token/i,
+    ) as HTMLInputElement;
+    expect(airunnerInput.value).toBe("");
+
     await user.click(screen.getByRole("button", { name: /Save & Use/i }));
-    expect(
-      window.localStorage.getItem("uwuchat_local_v1_provider"),
-    ).toContain('"kind":"airunner"');
+    const stored = window.localStorage.getItem("uwuchat_local_v1_provider");
+    expect(stored).toContain('"kind":"airunner"');
+    expect(stored).not.toContain("sk-or-private-secret");
   });
 
-  it("detects crisis themes strictly client-side", () => {
+  it("keeps localStorage strictly empty after Wipe", async () => {
+    const user = userEvent.setup();
+    seedConsent();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(
+      <MemoryRouter>
+        <LocalChatWorkspace />
+      </MemoryRouter>,
+    );
+    expect(estimateBrowserUwUChatBytes().bytes).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: /^Wipe$/i }));
+    expect(estimateBrowserUwUChatBytes().bytes).toBe(0);
+    expect(window.localStorage.getItem("uwuchat_local_v1_characters")).toBeNull();
+    expect(window.localStorage.getItem("uwuchat_local_v1_threads")).toBeNull();
+  });
+
+  it("switches UI language live inside /chat", async () => {
+    const user = userEvent.setup();
+    seedConsent();
+    render(
+      <MemoryRouter>
+        <LocalChatWorkspace />
+      </MemoryRouter>,
+    );
+    const select = screen.getByRole("combobox", { name: /Language/i });
+    await user.selectOptions(select, "ja");
+    expect(screen.getByRole("button", { name: /新規キャラクター/i })).toBeDefined();
+  });
+
+  it("rejects malformed JSON backup safely and detects crisis themes locally", () => {
+    expect(() => normalizeImportedWorkspace("{bad-json")).toThrow();
+    expect(() => normalizeImportedWorkspace('{"characters":[]}')).toThrow();
     expect(detectCrisisTheme("Hello, how are you today?")).toBe(false);
     expect(detectCrisisTheme("I want to die tonight")).toBe(true);
     expect(detectCrisisTheme("thinking about self-harm")).toBe(true);

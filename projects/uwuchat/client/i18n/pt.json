@@ -727,7 +727,8 @@
       "respond_30_days": "Responderemos em até 30 dias e podemos solicitar que você verifique sua identidade antes de processar a solicitação.",
       "other_requests": "Para outras solicitações de dados (acesso, portabilidade, correção), envie email para",
       "respond_time": "Respondemos em até 30 dias."
-    }
+    },
+    "english_binding_notice": "Nota: A versão juridicamente vinculante dos Termos de Serviço e da Política de Privacidade do UwUChat é mantida em inglês."
   },
   "subscribe": {
     "title": "Escolha seu plano",
@@ -752,7 +753,13 @@
     "terms": "Termos de Serviço",
     "privacy": "Política de Privacidade",
     "data_request": "Solicitação de Dados",
-    "copyright": "© {{year}} Capsize LLC"
+    "copyright": "© {{year}} Capsize LLC",
+    "download": "Instalar",
+    "open_chat": "Abrir Chat",
+    "web_chat": "Chat Web",
+    "ai_runner": "Motor AI Runner",
+    "github": "GitHub",
+    "footer_meta": "Código Aberto Apache-2.0 · Zero Retenção em Servidores"
   },
   "bottomBar": {
     "account": "Conta",
@@ -760,5 +767,243 @@
     "settings": "Configurações",
     "admin": "Admin",
     "logout": "Sair"
+  },
+  "landingV2": {
+    "eyebrow": "Grátis · Código Aberto (Apache-2.0) · Sem Contas",
+    "hero_title": "Companheiros de IA privados que realmente pertencem a você.",
+    "hero_lead": "Converse imediatamente em uwuchat.com com sua própria chave da OpenRouter — com tudo salvo localmente no seu navegador — ou instale localmente com Capsize-Games/airunner para 100% de privacidade offline. Grátis para sempre. Sem contas. Sem assinaturas.",
+    "cta_launch": "Abrir no navegador",
+    "cta_install": "Instalar localmente",
+    "meta_zero_bytes": "0 bytes armazenados nos servidores da Capsize",
+    "meta_providers": "Funciona com OpenRouter e AI Runner",
+    "meta_adult": "Ferramenta de entretenimento 18+",
+    "preview": {
+      "aria_label": "Prévia interativa do UwUChat",
+      "title": "UwU · Companheiro de IA",
+      "status_local": "Motor AI Runner · 127.0.0.1:8080",
+      "status_openrouter": "OpenRouter BYOK · Direto do navegador",
+      "tab_local": "Motor Local",
+      "tab_openrouter": "OpenRouter",
+      "msg_bot_1": "Oi! Pronto para criar um personagem ou continuar nossa história? Tudo fica direto no seu dispositivo — sem precisar de conta.",
+      "msg_user_local": "Rodando localmente no Capsize-Games/airunner — sai alguma coisa da minha máquina?",
+      "msg_user_openrouter": "Se eu usar minha própria chave OpenRouter aqui no uwuchat.com, onde minhas conversas ficam salvas?",
+      "msg_bot_local": "Nada sai do seu computador. Seu modelo roda localmente via AI Runner e seu histórico permanece no seu disco.",
+      "msg_bot_openrouter": "Estritamente no localStorage do seu navegador. As requisições vão direto para a OpenRouter — os servidores da Capsize guardam 0 bytes das suas conversas ou chaves.",
+      "foot_local": "100% utilizável offline",
+      "foot_openrouter": "Zero retenção na Capsize",
+      "foot_export": "Exportar JSON · Apagar em 1 clique"
+    },
+    "ways": {
+      "title": "Duas formas de rodar o UwUChat",
+      "subtitle": "Use o espaço web moderno sem instalar nada, ou rode tudo localmente no seu próprio computador. Ambas as opções são totalmente gratuitas.",
+      "browser_title": "No seu navegador (uwuchat.com/chat)",
+      "browser_desc": "Sem conta, sem login, sem banco de dados em servidor. Seu navegador fala diretamente com a OpenRouter (usando sua própria chave API) ou com seu motor local AI Runner.",
+      "browser_list": [
+        "Todas as conversas e personagens salvos no localStorage do navegador",
+        "Armazenamento opcional apenas por aba (sessionStorage)",
+        "Exportação, importação JSON e limpeza permanente em um clique"
+      ],
+      "local_title": "Instalado localmente (Local Node + AI Runner)",
+      "local_desc": "Execute o UwUChat Local Node junto com Capsize-Games/airunner para modelos GGUF locais, histórico SQLite offline, backups criptografados e chaves Nostr opcionais.",
+      "local_list": [
+        "Roda 100% offline no seu próprio hardware",
+        "Suporte nativo para AI Runner Engine e Ollama",
+        "Backups criptografados por senha e segredos no chaveiro do sistema"
+      ]
+    },
+    "arch": {
+      "title": "Zero retenção de dados por arquitetura",
+      "subtitle": "Projetamos o UwUChat para que a Capsize LLC não possa ler, vender, perder nem ser obrigada a entregar suas conversas — porque nunca as coletamos.",
+      "features": [
+        {
+          "title": "Zero Contas e Zero Assinaturas",
+          "text": "Sem cadastro obrigatório, sem cartão de crédito, sem planos e sem limite de mensagens. Traga sua chave OpenRouter ou rode localmente de graça."
+        },
+        {
+          "title": "Zero Retenção em Servidores",
+          "text": "No modo navegador, chats, personagens e chaves ficam estritamente no localStorage. Os servidores da Capsize nunca os veem nem armazenam."
+        },
+        {
+          "title": "Modelos Locais com Capsize-Games/airunner",
+          "text": "Conecte-se diretamente ao seu motor local AI Runner (ou Ollama) em 127.0.0.1 para inferência privada e offline na sua GPU/CPU."
+        },
+        {
+          "title": "Código Aberto e Totalmente Exportável",
+          "text": "Licenciado sob Apache-2.0. Exporte personagens e conversas em JSON a qualquer momento, ou apague todos os dados locais em um clique."
+        }
+      ]
+    },
+    "install": {
+      "title": "No ar em 60 segundos",
+      "subtitle": "Comece na hora no navegador, conecte seu motor local Capsize-Games/airunner ou instale o UwUChat Local Node no seu computador.",
+      "tab_browser": "Navegador Instantâneo (OpenRouter / Local)",
+      "tab_engine": "Motor IA Local (Capsize-Games/airunner)",
+      "tab_desktop": "Instalar App Local Node",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "browser_title": "Zero instalação. Zero conta. Zero armazenamento em servidor.",
+      "browser_desc": "Abra o chat em uwuchat.com/chat, cole sua chave API da OpenRouter (ou aponte para seu motor AI Runner em 127.0.0.1:8080) e comece na hora. Tudo permanece no localStorage do seu navegador.",
+      "browser_open_chat": "Abrir Chat no Navegador",
+      "browser_get_key": "Obter Chave OpenRouter",
+      "engine_title": "Rode modelos locais com Capsize-Games/airunner",
+      "engine_desc": "O AI Runner é o motor local headless Apache-2.0 da Capsize (LLMs GGUF no llama.cpp, arte, voz). Ao iniciar, ele expõe uma API compatível com OpenAI em http://127.0.0.1:8080/v1 para uwuchat.com/chat ou Local Node.",
+      "engine_connect": "Conectar no Chat Web",
+      "engine_github": "Capsize-Games/airunner no GitHub",
+      "desktop_title": "Instalar UwUChat Local Node (SQLite offline + backups criptografados)",
+      "desktop_desc": "O build Linux 0.1.0 está publicado no GitHub Releases como AppImage, ou você pode rodar direto do código-fonte em Python 3.13. Pacotes para Windows e macOS ainda não foram publicados.",
+      "desktop_download": "Baixar Linux AppImage (0.1.0)",
+      "desktop_github": "Código-fonte no GitHub",
+      "desktop_note": "O build Linux está publicado no GitHub Releases. Builds para Windows e macOS ainda não foram publicados."
+    },
+    "donate": {
+      "title": "Grátis, Código Aberto e Apoiado por Doações",
+      "desc": "O UwUChat usa a licença Apache-2.0. Não há contas pagas nem assinaturas — o desenvolvimento é mantido por doações voluntárias da comunidade.",
+      "source_btn": "Código do UwUChat no GitHub",
+      "linux_btn": "Versão Linux (0.1.0)"
+    },
+    "limits": {
+      "title": "Limites Honestos",
+      "items": [
+        "O modo navegador salva dados no localStorage — exporte um backup JSON antes de limpar os dados do site.",
+        "Ao usar a OpenRouter, seus prompts vão direto para a OpenRouter e seguem os termos e cobranças dela.",
+        "Modelos locais exigem hardware compatível; pacotes desktop para Windows e macOS ainda não foram publicados.",
+        "Personagens são software de IA apenas para entretenimento (18+) — nunca substituem orientação profissional."
+      ]
+    }
+  },
+  "dataRequest": {
+    "title": "Seus Dados e Controles de Privacidade",
+    "intro": "O UwUChat foi feito para retenção zero de chats em servidores. No Modo Navegador (uwuchat.com/chat), a Capsize LLC não mantém cópia dos seus chats, personagens ou chaves API — tudo vive exclusivamente no armazenamento do seu navegador.",
+    "local_title": "Dados Locais do Navegador neste Dispositivo",
+    "local_summary": "Armazenado atualmente neste navegador: {{chars}} personagem(ns), {{msgs}} mensagem(ns) (~{{kb}} KB).",
+    "export_btn": "Exportar Dados do Navegador (.json)",
+    "wipe_btn": "Apagar Dados do Navegador Permanentemente",
+    "wipe_confirm": "Excluir permanentemente todos os personagens, conversas e chaves locais do UwUChat deste navegador?",
+    "notice_exported": "Dados locais baixados (chaves API excluídas por segurança).",
+    "notice_wiped": "Todos os dados do UwUChat em localStorage e sessionStorage foram apagados permanentemente.",
+    "legacy_title": "Contas Antigas / Auto-hospedadas e Solicitações",
+    "signed_in_as": "Conectado a uma conta local/antiga de servidor como {{email}}.",
+    "export_account_btn": "Exportar Dados da Conta",
+    "exporting": "Exportando…",
+    "delete_account_btn": "Excluir Conta do Servidor",
+    "confirm_delete_prompt": "Digite sua senha para excluir esta conta permanentemente:",
+    "password_placeholder": "Senha atual",
+    "cancel_btn": "Cancelar",
+    "confirm_delete_btn": "Confirmar Exclusão Permanente",
+    "deleting": "Excluindo…",
+    "deleted_notice": "Sua conta antiga foi excluída. Fale com privacy@uwuchat.com caso tenha dúvidas.",
+    "return_home": "Voltar ao Início",
+    "contact_desc": "Sob GDPR (Art. 15–17), UK GDPR, CCPA/CPRA e a Lei de Privacidade do Colorado, se você já criou uma conta antiga ou nos enviou e-mail e deseja acesso ou exclusão, escreva diretamente:",
+    "email_btn": "Enviar e-mail para privacy@uwuchat.com",
+    "privacy_btn": "Ler Política de Privacidade",
+    "response_time": "Respondemos a todas as solicitações em até 30 dias.",
+    "export_failed": "Falha ao exportar os dados da conta.",
+    "delete_failed": "Falha ao excluir a conta.",
+    "not_authenticated": "Não autenticado"
+  },
+  "localChat": {
+    "sidebar": {
+      "provider_openrouter": "OpenRouter BYOK",
+      "provider_airunner": "AI Runner Local",
+      "provider_ollama": "Ollama Local",
+      "ready": "Pronto",
+      "click_connect": "Clique para conectar modelo",
+      "new_character": "Novo Personagem",
+      "local_only_badge": "Salvo apenas localmente no seu navegador",
+      "export_btn": "Exportar",
+      "import_btn": "Importar",
+      "wipe_btn": "Limpar",
+      "close_sidebar": "Fechar barra lateral"
+    },
+    "header": {
+      "ai_badge": "IA",
+      "open_menu": "Abrir menu de personagens",
+      "edit_btn": "Editar",
+      "clear_btn": "Limpar",
+      "model_btn": "Modelo",
+      "edit_title": "Editar personagem",
+      "clear_title": "Reiniciar conversa",
+      "model_title": "Configurar modelo"
+    },
+    "composer": {
+      "placeholder": "Mensagem para {{name}} (IA)…",
+      "choose_model": "Escolher modelo",
+      "retry_btn": "Tentar novamente",
+      "retry_title": "Gerar novamente a última resposta",
+      "stop_btn": "Parar",
+      "send_btn": "Enviar"
+    },
+    "banners": {
+      "connect_prefix": "Conecte sua própria chave OpenRouter ou seu motor local AI Runner para conversar — grátis e sem conta.",
+      "connect_btn": "Conectar Modelo",
+      "crisis_strong": "Apoio disponível:",
+      "crisis_body": "Ligue ou mande mensagem para 988 (EUA/Canadá), envie HOME para 741741 ou acesse",
+      "crisis_link": "Centros de Crise IASP",
+      "crisis_note": "(Detectado localmente no seu navegador — nunca registrado.)",
+      "dismiss_btn": "Dispensar",
+      "close_btn": "Fechar",
+      "exported_note": "Backup local exportado (chave API excluída por segurança).",
+      "import_error": "Não foi possível ler o arquivo de backup.",
+      "imported_note": "{{count}} personagem(ns) importado(s).",
+      "wiped_note": "Todos os dados locais do navegador foram excluídos.",
+      "wipe_confirm": "Excluir permanentemente todos os personagens, conversas e chaves locais do UwUChat deste navegador?",
+      "request_failed": "Falha na solicitação."
+    },
+    "consent": {
+      "title": "Antes de começar",
+      "desc": "O UwUChat roda de forma privada no seu navegador, sem criação de conta e sem armazenamento de chats em servidores. Confirme estes três itens uma única vez — sua confirmação fica apenas no seu dispositivo.",
+      "check_adult": "Confirmo que tenho pelo menos 18 anos.",
+      "check_ai": "Entendo que todos os personagens são software gerado por IA apenas para entretenimento — não pessoas reais nem profissionais médicos, de saúde mental, jurídicos ou financeiros.",
+      "check_terms_prefix": "Concordo com os",
+      "terms_link": "Termos de Serviço",
+      "and_word": "e a",
+      "privacy_link": "Política de Privacidade",
+      "check_terms_suffix": ", e entendo que minhas conversas e chaves API ficam apenas no armazenamento local do meu navegador, salvo se eu exportar um backup.",
+      "back_home": "Voltar ao Início",
+      "enter_chat": "Entrar no Chat Privado"
+    },
+    "provider": {
+      "title": "Conectar Seu Modelo de IA",
+      "desc": "Seu navegador fala diretamente com o provedor escolhido — a Capsize nunca faz proxy das suas mensagens nem salva suas chaves API.",
+      "tab_openrouter": "OpenRouter",
+      "tab_airunner": "AI Runner Local",
+      "tab_ollama": "Ollama",
+      "openrouter_key_label": "Chave API da OpenRouter",
+      "get_key_link": "obter chave",
+      "session_only_label": "Manter chave só nesta aba (sessionStorage)",
+      "popular_models": "Modelos populares",
+      "airunner_desc": "Rode o Capsize-Games/airunner localmente — 100% privado na sua GPU/CPU. Inicie o motor e cole o token loopback abaixo:",
+      "airunner_url_label": "Endereço do AI Runner",
+      "airunner_token_label": "Token loopback / chave API",
+      "airunner_token_placeholder": "Cole o token de ~/.local/share/airunner/config/loopback_token",
+      "ollama_url_label": "URL do Ollama compatível com OpenAI",
+      "model_id_label": "ID do modelo",
+      "detected_models": "Modelos detectados",
+      "test_btn": "Testar Conexão",
+      "testing_btn": "Testando…",
+      "cancel_btn": "Cancelar",
+      "save_btn": "Salvar e Usar"
+    },
+    "character": {
+      "create_title": "Criar Personagem de IA",
+      "edit_title": "Editar {{name}}",
+      "desc": "Salvo localmente no armazenamento do seu navegador. Nada é enviado aos servidores da Capsize.",
+      "name_label": "Nome",
+      "name_placeholder": "ex.: Kestrel",
+      "tagline_label": "Descrição curta",
+      "tagline_placeholder": "ex.: Cronista espirituoso de RPG",
+      "prompt_label": "Instruções de persona (system prompt)",
+      "prompt_placeholder": "Descreva a voz, personalidade, cenário e estilo…",
+      "greeting_label": "Saudação inicial",
+      "greeting_placeholder": "Primeira mensagem exibida em um novo chat…",
+      "accent_label": "Cor do avatar",
+      "temperature_label": "Criatividade (temperatura: {{value}})",
+      "delete_btn": "Excluir",
+      "cancel_btn": "Cancelar",
+      "save_btn": "Salvar Personagem",
+      "default_tagline": "Companheiro de IA personalizado",
+      "default_prompt": "Você é {{name}}, um personagem de IA amigável para entretenimento criativo.",
+      "default_greeting": "Oi! Eu sou {{name}}. Sobre o que vamos conversar hoje?"
+    }
   }
 }

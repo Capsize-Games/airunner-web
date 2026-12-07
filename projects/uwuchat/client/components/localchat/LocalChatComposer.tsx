@@ -1,4 +1,5 @@
 import { RotateCcw, Send, Square } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import styles from "./LocalChatWorkspace.module.css";
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function LocalChatComposer(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <div className={styles.composerWrap}>
       <div className={styles.composerBox}>
@@ -21,10 +24,12 @@ export default function LocalChatComposer(props: Props) {
           className={styles.textarea}
           rows={2}
           value={props.draft}
-          placeholder={`Message ${props.characterName} (AI)…`}
+          placeholder={t("localChat.composer.placeholder", {
+            name: props.characterName,
+          })}
           onChange={(e) => props.setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               props.onSend();
             }
@@ -37,16 +42,16 @@ export default function LocalChatComposer(props: Props) {
               className={styles.ghostBtn}
               onClick={props.onOpenProvider}
             >
-              {props.modelLabel || "Choose model"}
+              {props.modelLabel || t("localChat.composer.choose_model")}
             </button>
             <button
               type="button"
               className={styles.ghostBtn}
               disabled={props.streaming}
               onClick={props.onRetry}
-              title="Regenerate last reply"
+              title={t("localChat.composer.retry_title")}
             >
-              <RotateCcw size={13} /> Retry
+              <RotateCcw size={13} /> {t("localChat.composer.retry_btn")}
             </button>
           </div>
           {props.streaming ? (
@@ -55,7 +60,7 @@ export default function LocalChatComposer(props: Props) {
               className={`${styles.sendBtn} ${styles.stopBtn}`}
               onClick={props.onStop}
             >
-              <Square size={13} /> Stop
+              <Square size={13} /> {t("localChat.composer.stop_btn")}
             </button>
           ) : (
             <button
@@ -64,7 +69,7 @@ export default function LocalChatComposer(props: Props) {
               disabled={!props.draft.trim()}
               onClick={props.onSend}
             >
-              <Send size={13} /> Send
+              <Send size={13} /> {t("localChat.composer.send_btn")}
             </button>
           )}
         </div>

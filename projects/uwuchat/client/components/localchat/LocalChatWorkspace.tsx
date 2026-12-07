@@ -1,10 +1,13 @@
+import "../../i18n";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocalWorkspace } from "../../hooks/useLocalWorkspace";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
 import { streamDirectChat } from "../../local_workspace/directChatClient";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
 import CharacterModal from "./CharacterModal";
 import ConsentGateModal from "./ConsentGateModal";
+import LocalChatBanners from "./LocalChatBanners";
 import LocalChatComposer from "./LocalChatComposer";
 import LocalChatHeader from "./LocalChatHeader";
 import styles from "./LocalChatWorkspace.module.css";
@@ -13,6 +16,7 @@ import LocalSidebar from "./LocalSidebar";
 import ProviderSetupModal from "./ProviderSetupModal";
 
 export default function LocalChatWorkspace() {
+  const { t } = useTranslation();
   const ws = useLocalWorkspace();
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -34,6 +38,13 @@ export default function LocalChatWorkspace() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [ws.activeMessages.length, streaming]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const handleSelectCharacter = (id: string) => {
+    abortRef.current?.abort();
+    ws.setActiveId(id);
+  };
 
   const runGeneration = async (history: LocalMessage[]) => {
     if (!char) return;
@@ -62,9 +73,26 @@ export default function LocalChatWorkspace() {
           );
         },
       });
+      if (controller.signal.aborted) {
+        if (!full.trim()) {
+          ws.setThreadMessages(char.id, (prev) =>
+            prev.filter((m) => m.id !== replyId),
+          );
+        }
+        return;
+      }
       if (detectCrisisTheme(full)) setCrisisVisible(true);
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Request failed.";
+      if (controller.signal.aborted) {
+        ws.setThreadMessages(char.id, (prev) =>
+          prev.filter((m) => m.id !== replyId || Boolean(m.content.trim())),
+        );
+        return;
+      }
+      const text =
+        err instanceof Error
+          ? err.message
+          : t("localChat.banners.request_failed");
       ws.setThreadMessages(char.id, (prev) =>
         prev.map((m) =>
           m.id === replyId ? { ...m, content: text, error: true } : m,
@@ -111,7 +139,7 @@ export default function LocalChatWorkspace() {
     a.download = "uwuchat-local-backup.json";
     a.click();
     URL.revokeObjectURL(url);
-    setStatusNote("Exported local backup (API key excluded for safety).");
+    setStatusNote(t("localChat.banners.exported_note"));
   };
 
   const handleImport = (raw: string) => {
@@ -119,19 +147,16 @@ export default function LocalChatWorkspace() {
       setStatusNote(ws.importWorkspaceJson(raw));
     } catch (err) {
       setStatusNote(
-        err instanceof Error ? err.message : "Could not read backup file.",
+        err instanceof Error ? err.message : t("localChat.banners.import_error"),
       );
     }
   };
 
   const handleWipe = () => {
-    if (
-      window.confirm(
-        "Permanently delete all local UwUChat characters, chats, and saved keys from this browser?",
-      )
-    ) {
+    if (window.confirm(t("localChat.banners.wipe_confirm"))) {
+      abortRef.current?.abort();
       ws.wipeAllData();
-      setStatusNote("All browser-local data deleted.");
+      setStatusNote(t("localChat.banners.wiped_note"));
     }
   };
 
@@ -145,7 +170,7 @@ export default function LocalChatWorkspace() {
         activeId={char?.id ?? ""}
         provider={ws.provider}
         providerReady={providerReady}
-        onSelect={ws.setActiveId}
+        onSelect={handleSelectCharacter}
         onNewCharacter={() => setCharModal({ open: true, editing: null })}
         onOpenProvider={() => setShowProvider(true)}
         onExport={handleExport}
@@ -162,61 +187,14 @@ export default function LocalChatWorkspace() {
           onOpenProvider={() => setShowProvider(true)}
         />
 
-        {!providerReady && (
-          <div className={`${styles.banner} ${styles.setupBanner}`}>
-            <span>
-              Connect your own <strong>OpenRouter key</strong> or local{" "}
-              <strong>AI Runner engine</strong> to start chatting — free, zero
-              account.
-            </span>
-            <button
-              type="button"
-              className={styles.sendBtn}
-              onClick={() => setShowProvider(true)}
-            >
-              Connect Model
-            </button>
-          </div>
-        )}
-
-        {crisisVisible && (
-          <div className={`${styles.banner} ${styles.crisisBanner}`} role="status">
-            <span>
-              <strong>Support is available:</strong> Call or text{" "}
-              <strong>988</strong> (US/Canada), text <strong>HOME</strong> to{" "}
-              <strong>741741</strong>, or visit{" "}
-              <a
-                href="https://www.iasp.info/resources/Crisis_Centres/"
-                target="_blank"
-                rel="noreferrer"
-                style={{ color: "#fde68a" }}
-              >
-                IASP Crisis Centres
-              </a>
-              . (Detected locally in your browser — never logged.)
-            </span>
-            <button
-              type="button"
-              className={styles.ghostBtn}
-              onClick={() => setCrisisVisible(false)}
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {statusNote && (
-          <div className={`${styles.banner} ${styles.setupBanner}`}>
-            <span>{statusNote}</span>
-            <button
-              type="button"
-              className={styles.ghostBtn}
-              onClick={() => setStatusNote("")}
-            >
-              Close
-            </button>
-          </div>
-        )}
+        <LocalChatBanners
+          providerReady={providerReady}
+          crisisVisible={crisisVisible}
+          statusNote={statusNote}
+          onOpenProvider={() => setShowProvider(true)}
+          onDismissCrisis={() => setCrisisVisible(false)}
+          onClearStatus={() => setStatusNote("")}
+        />
 
         <section className={styles.messages} aria-label="Conversation">
           {ws.activeMessages.map((msg) => (

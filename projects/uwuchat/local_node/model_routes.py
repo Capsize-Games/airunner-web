@@ -75,9 +75,14 @@ NodeConfigDep = Annotated[
 
 
 def _merge(body: ModelChoiceIn, saved: ModelSettings) -> ModelSettings:
-    """Merge one incoming choice over the saved one, preserving saved key."""
+    """Merge one incoming choice over saved without cross-provider key leak."""
     typed = (body.api_key or "").strip()
-    key = typed or saved.api_key
+    if typed:
+        key = typed
+    elif body.provider == saved.provider:
+        key = saved.api_key
+    else:
+        key = ""
     return ModelSettings(
         provider=body.provider,
         model=body.model.strip(),
