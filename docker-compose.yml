@@ -88,6 +88,8 @@ services:
       dockerfile: docker/Dockerfile
       args:
         EXTRAS: ${AIRUNNER_DOCKER_EXTRAS:-server}
+        BUILD_DEPS_LOCAL: "${BUILD_DEPS_LOCAL:-0}"
+        BASE_IMAGE_REPO: "${BASE_IMAGE_REPO:-ghcr.io/capsize-games/airunnerweb}"
     env_file:
       # The selected project file supplies this stack's local settings.
       - ${AIRUNNER_ENV_FILE:-.env}
@@ -234,6 +236,8 @@ services:
       dockerfile: docker/Dockerfile
       args:
         EXTRAS: ${AIRUNNER_DOCKER_EXTRAS:-server}
+        BUILD_DEPS_LOCAL: "${BUILD_DEPS_LOCAL:-0}"
+        BASE_IMAGE_REPO: "${BASE_IMAGE_REPO:-ghcr.io/capsize-games/airunnerweb}"
     env_file:
       - ${AIRUNNER_ENV_FILE:-.env}
     environment:
@@ -281,6 +285,8 @@ services:
       dockerfile: docker/Dockerfile
       args:
         EXTRAS: ${AIRUNNER_DOCKER_EXTRAS:-server}
+        BUILD_DEPS_LOCAL: "${BUILD_DEPS_LOCAL:-0}"
+        BASE_IMAGE_REPO: "${BASE_IMAGE_REPO:-ghcr.io/capsize-games/airunnerweb}"
     env_file:
       - ${AIRUNNER_ENV_FILE:-.env}
     environment:
@@ -326,6 +332,8 @@ services:
       dockerfile: docker/Dockerfile
       args:
         EXTRAS: ${AIRUNNER_DOCKER_EXTRAS:-server}
+        BUILD_DEPS_LOCAL: "${BUILD_DEPS_LOCAL:-0}"
+        BASE_IMAGE_REPO: "${BASE_IMAGE_REPO:-ghcr.io/capsize-games/airunnerweb}"
     env_file:
       - ${AIRUNNER_ENV_FILE:-.env}
     environment:

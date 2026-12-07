@@ -1,78 +1,100 @@
-![image](https://github.com/user-attachments/assets/1249c794-d86c-4452-8cb3-ad21d761e32a)
+# AI Runner Web Wiki
 
-AI Runner is a **privacy-first edge AI inference engine** — LLMs, image generation, voice chat, and AI agents running entirely on your own hardware, at the edge. All inference runs locally; your prompts, images, and voice data never leave your machine.
+Documentation index for `airunner-web`: the Python/FastAPI backend (`airunner-engine`), React/TypeScript frontend (`@airunner/client`), extension system, and UwUChat product overlay.
 
-The architecture is a **Python backend** (FastAPI) paired with a **React/TypeScript web frontend**, wrapped in **Electron** for desktop distribution.
+The stack supports local hardware inference (`llama.cpp` GGUF LLMs, Diffusers image generation, Whisper STT, OpenVoice/MeloTTS) and API-backed providers (a local `Capsize-Games/airunner` engine, Ollama, OpenRouter, and OpenAI).
 
 ---
 
 ## Quick Start
 
+### Docker (recommended)
+
 ```bash
-# Clone and install
-git clone https://github.com/<your-org>/<repo>.git
-cd airunner
-./scripts/install.sh
+git clone https://github.com/Capsize-Games/airunner-web.git
+cd airunner-web
 
-# Run the web UI
-./scripts/run_web.sh
+# Build locally from source (skips private GHCR base images)
+BUILD_DEPS_LOCAL=1 AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh build server
 
-# Open http://localhost:5173 in your browser
+# Start the server stack and Vite client (http://localhost:5173)
+AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh up --client
 ```
 
-For non-developer users, pre-built desktop bundles (Electron + embedded Python) are available on the [GitHub Releases](https://github.com/<your-org>/<repo>/releases) page.
+### Local Host (Python 3.13.3+ and Node.js 22+)
+
+Install the backend package into `./venv` (`pip install -e "./server[server,development]"` or `./server[core,development]`), then start the local daemon (`http://localhost:8188`) and Vite client (`http://localhost:5173`):
+
+```bash
+./scripts/run_web.sh
+```
+
+### UwUChat Local Node
+
+Run UwUChat as a single-tenant, SQLite-backed, offline-first local node on `http://127.0.0.1:8188`:
+
+```bash
+python -m projects.uwuchat.local_node
+```
+
+See the root [README](../README.md) and [Docker Local Development](../docker/README.md) for full setup, GPU passthrough, and test instructions.
 
 ---
 
 ## Documentation
 
 ### Getting Started
-- **[Installation](Installation-instructions.md)** — Getting AI Runner running (source, bundle, pip)
-- **[AI Runner Manual](AI-Runner-Manual.md)** — Complete user guide for the web UI
-- **[FAQ](FAQ.md)** — Frequently asked questions
+- **[Installation](Installation-instructions.md)** — Source installation and dependency setup
+- **[Docker Local Development](../docker/README.md)** — Compose stack, GPU passthrough, model volumes, and running tests
+- **[AI Runner Manual](AI-Runner-Manual.md)** — User guide for the web UI
 - **[Settings](Settings.md)** — Configuration options and environment variables
+- **[FAQ](FAQ.md)** — Frequently asked questions
 
-### Key Features
-- **[LLM Chat](AI-Runner-Manual.md#llm-chat)** — Local LLMs via llama.cpp (GGUF), plus OpenRouter/OpenAI backends
+### Features & Inference
+- **[LLM Chat](AI-Runner-Manual.md#llm-chat)** — Local GGUF LLMs via `llama.cpp`, plus OpenRouter, OpenAI, and Ollama backends
 - **[Stable Diffusion / FLUX](Stable-Diffusion.md)** — Image generation with SDXL, FLUX, and LoRA
 - **[Knowledge System](Knowledge-System.md)** — Long-term memory and fact retention
 - **[RAG Search](Rag-Search.md)** — Document-based knowledge retrieval (PDF, EPUB, Markdown)
-- **[Text-to-Speech](Text‐to‐Speech.md)** — Convert text to natural-sounding speech
-- **[Fine-Tuning](Fine-Tuning.md)** — Customize LLM behavior with LoRA adapters
+- **[Text-to-Speech](Text‐to‐Speech.md)** — Local text-to-speech synthesis
+- **[Fine-Tuning](Fine-Tuning.md)** — Customizing LLM behavior with LoRA adapters
 
 ### AI Agents & Tools
-- **[Tool & Agent System](Tool-Agent-System.md)** — Complete tool/agent architecture for the LLM
-- **[Agents](Agents.md)** — Create and manage custom AI agents
+- **[Tool & Agent System](Tool-Agent-System.md)** — Tool and agent architecture for the LLM
+- **[Agents](Agents.md)** — Creating and managing custom AI agents
 - **[Tools](Tools.md)** — LLM tool calling (search, knowledge, utilities)
 - **[Workflows](Workflows.md)** — Workflow templates
 
-### Developer Resources
-- **[Architecture](Architecture.md)** — System design (FastAPI backend + React frontend)
-- **[Development](Development.md)** — Contributing to AI Runner
-- **[Deployment](Deployment.md)** — Daemon mode, systemd services, Docker
-- **[Model Management](Model-Management.md)** — Hardware detection, quantization, model downloads
-- **[OpenRouter Integration](OpenRouter-Integration.md)** — Thinking mode, tool use, streaming quirks, and compatibility rules
+### Architecture & Security
+- **[Architecture](Architecture.md)** — System design (FastAPI backend and React frontend)
+- **[Encryption Architecture](encryption-architecture.md)** — Per-user HKDF-SHA256 + AES-256-GCM columns and ML-KEM-1024 sealed embeddings
+- **[Security Posture](security-posture.md)** — Security controls, compliance mode, and rate limits
+- **[WebSocket RPC](WebSocket-RPC.md)** — Unified `/api/v1/events` WebSocket RPC transport contract
 - **[Database](Database.md)** — Schema and Alembic migrations
-- **[Style Guide](Style-guide.md)** — Code style and conventions
-- **[Client-Side Caching](Client-Side-Caching.md)** — localStorage + IndexedDB caching layer (SyncManager, data-flow diagrams, conflict resolution)
-- **[Client Caching Storage Reference](Client-Caching-Storage-Reference.md)** — All hooks, IndexedDB tables, localStorage keys, and utilities
+- **[Model Management](Model-Management.md)** — Hardware detection, quantization, and model downloads
+- **[OpenRouter Integration](OpenRouter-Integration.md)** — Thinking mode, tool use, streaming behavior, and compatibility rules
+- **[Client-Side Caching](Client-Side-Caching.md)** — `localStorage` and IndexedDB caching layer (`SyncManager`, data flow, conflict resolution)
+- **[Client Caching Storage Reference](Client-Caching-Storage-Reference.md)** — Hooks, IndexedDB tables, `localStorage` keys, and utilities
 
 ### UwUChat
-- **[Prompt System](UwUChat-Prompt-System.md)** — Full prompt assembly order, per-character vs global settings, behaviour troubleshooting (questions, NSFW, AI identity), safety pipeline
-- **[Complexity-Based Model Routing](Complexity-Based-Model-Routing.md)** — Dynamic model selection by prompt complexity with tier-based cost optimization
-- **[Pricing & Cost Economics](UwUChat-Pricing-and-Cost-Economics.md)** — Tier pricing, per-message LLM cost, daily token caps, competitor rate limits, cheaper-model research
+- **[Prompt System](UwUChat-Prompt-System.md)** — Prompt assembly order, per-character vs global settings, and safety pipeline
+- **[Complexity-Based Model Routing](Complexity-Based-Model-Routing.md)** — Dynamic model selection by prompt complexity
+- **[Pricing Economics](UwUChat-Pricing-Economics.md)** — Token budgets, per-message cost analysis, and model pricing notes
+- **[UwUChat Local Node](../projects/uwuchat/local_node/README.md)** — Offline-first SQLite node and local model setup
+- **[UwUChat Desktop Companion](../projects/uwuchat/desktop_companion/README.md)** — Optional native Qt desktop client
 
-### Extending AI Runner
-- **[Plugins](Plugins.md)** — Creating custom plugins
+### Extending & Contributing
+- **[Extension Development](Extension-Development.md)** — Reference for building runtime extensions (replaces `Extensions.md` and `Plugins.md`)
 - **[Filters](Filters.md)** — Image filters and effects
-- **[CI/CD Pipeline](CI-CD-Pipeline.md)** — Continuous integration
-
-### Performance & Testing
-- **[Performance Optimizations](Performance-Optimizations.md)** — Speed and memory tips
+- **[Development](Development.md)** — Local development workflow
+- **[Style Guide](Style-guide.md)** — Python code style and conventions
+- **[Performance Optimizations](Performance-Optimizations.md)** — Speed and memory tuning
 - **[Evaluation Testing](Evaluation-Testing-Strategy.md)** — LLM evaluation framework
+
+---
 
 ## Links
 
-- **[GitHub Repository](https://github.com/<your-org>/<repo>)**
-- **[Issue Tracker](https://github.com/<your-org>/<repo>/issues)**
-- **[Discussions](https://github.com/<your-org>/<repo>/discussions)**
+- **[GitHub Repository](https://github.com/Capsize-Games/airunner-web)**
+- **[Issue Tracker](https://github.com/Capsize-Games/airunner-web/issues)**
+- **[Contributing Guide](../CONTRIBUTING.md)**
+- **[Security Policy](../SECURITY.md)**

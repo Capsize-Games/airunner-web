@@ -17,7 +17,7 @@
 
 `airunner-web` is the web framework and server/client stack for AI Runner. It pairs a Python/FastAPI backend (`airunner-engine`) with a React/TypeScript web frontend (`@airunner/client`) and a convention-based extension loader.
 
-The framework supports both local hardware inference (LLMs via `llama.cpp`, speech-to-text, text-to-speech, and image generation) and API-backed cloud inference (OpenRouter, OpenAI, and Ollama). This repository also houses UwUChat (`projects/uwuchat/`), including its browser client, server overlay, offline-first Local Node, and optional Qt desktop companion.
+The framework supports both local hardware inference (LLMs via `llama.cpp`, speech-to-text, text-to-speech, and image generation) and API-backed inference (OpenRouter, OpenAI, Ollama, and a local `Capsize-Games/airunner` engine). This repository also houses UwUChat (`projects/uwuchat/`), including its browser client (with a zero-account, browser-local `/chat` workspace), server overlay, offline-first Local Node, and optional Qt desktop companion.
 
 ### Repository Layout
 
@@ -40,12 +40,12 @@ Framework code (`client/src/` and `server/src/airunner_engine/`) stays independe
 
 | Feature | Description |
 |---|---|
-| **LLM Chat** | Local GGUF models via `llama-cpp-python`, plus OpenRouter, OpenAI, and Ollama backends |
+| **LLM Chat** | Local GGUF models via `llama-cpp-python`, local `Capsize-Games/airunner` or Ollama servers, and OpenRouter/OpenAI backends |
 | **Voice** | Speech-to-text (`faster-whisper` / `whisper.cpp`) and text-to-speech (OpenVoice / MeloTTS) in edge mode |
 | **Image Generation** | Backend support for SDXL and Z-Image Turbo with LoRA and inpainting via Diffusers |
 | **AI Agents & Memory** | Configurable personas, three-tier memory, pgvector document RAG, and tool calling |
 | **Encrypted at Rest** | Per-user HKDF-SHA256 + AES-256-GCM (`air2:`) column encryption and ML-KEM-1024 + AES-256-GCM sealed embeddings |
-| **Multi-Tenant & Local Modes** | Multi-tenant PostgreSQL (`tenant_<key>` schemas) for hosted/dev stacks, or single-tenant SQLite for UwUChat Local Node |
+| **Multi-Tenant & Local Modes** | Multi-tenant PostgreSQL (`tenant_<key>` schemas) for hosted/dev stacks, single-tenant SQLite for UwUChat Local Node, and a zero-account `localStorage` `/chat` workspace in UwUChat |
 | **Extension System** | Convention-based backend routes, models, Alembic migrations, and Vite virtual client modules |
 
 ---
@@ -118,7 +118,17 @@ To run UwUChat as a single-tenant, SQLite-backed, offline-first local node on `h
 python -m projects.uwuchat.local_node
 ```
 
+Local Node connects to a local [`Capsize-Games/airunner`](https://github.com/Capsize-Games/airunner) engine (`http://127.0.0.1:8080/v1` by default, with automatic `loopback_token` discovery from `$AIRUNNER_BASE_PATH/config/loopback_token` or `~/.local/share/airunner/config/loopback_token` and model probing via `/api/v1/uwuchat/local-model/probe-airunner`), Ollama, or OpenRouter. Configure the backend in Settings or via environment variables (`UWUCHAT_LOCAL_NODE_AIRUNNER_BASE_URL`, `UWUCHAT_LOCAL_NODE_AIRUNNER_MODEL`, `UWUCHAT_LOCAL_NODE_AIRUNNER_TOKEN`, or Ollama/OpenRouter equivalents).
+
 See [projects/uwuchat/local_node/README.md](projects/uwuchat/local_node/README.md) for options and bring-your-own-model configuration.
+
+### UwUChat Browser Mode (`/chat`)
+
+When serving the UwUChat client (`AIRUNNER_PROJECT=uwuchat`), `/chat` opens a zero-account browser workspace (`LocalChatWorkspace`) that requires no login or server database:
+
+- Characters, conversation threads, consent acknowledgement (18+ and AI disclosure), and provider settings stay in browser `localStorage`, with an option to keep API keys tab-only in `sessionStorage`.
+- The browser sends requests directly to OpenRouter using your own API key, a local `Capsize-Games/airunner` engine (`http://127.0.0.1:8080/v1`), or Ollama (`http://127.0.0.1:11434/v1`).
+- Built-in controls export or import workspace JSON backups (excluding API keys by default) and wipe all browser-local UwUChat storage in one action.
 
 ---
 
@@ -226,7 +236,7 @@ See [client/README.md](client/README.md) for proxy settings, extensions, and pro
 
 ## Models
 
-No LLM is bundled by default. Point `AIRUNNER_LLM_MODEL_PATH` at a local GGUF file, run an Ollama-compatible server, or configure an OpenRouter/OpenAI API key. TTS, STT, and image models download on first use when local runtimes are enabled.
+No LLM is bundled by default. Point `AIRUNNER_LLM_MODEL_PATH` at a local GGUF file, connect to a local `Capsize-Games/airunner` or Ollama server, or configure an OpenRouter/OpenAI API key. TTS, STT, and image models download on first use when local runtimes are enabled.
 
 | Category | Model | Approximate Size |
 |---|---|---|
@@ -349,6 +359,10 @@ AIRUNNER_DATA_ENCRYPTION_KEYS=<new-key>,<old-key>
 ### Memory Sanitization
 
 Before writing persistent agent memory or indexed conversation turns, `server/src/airunner_engine/llm/memory_updater.py` strips prompt-injection patterns so untrusted input cannot persist directive overrides into future turns.
+
+### UwUChat Minimal-Retention and Data Controls
+
+In UwUChat browser mode (`/chat`), conversations, characters, and API keys remain in browser storage (`localStorage` / optional `sessionStorage`) and are not stored on Capsize servers; client-side crisis-resource detection runs locally without logging. The UwUChat client serves minimal-retention legal notices at `/privacy` and `/terms` and self-service JSON export and browser-storage erasure at `/data-request` (alongside server-side account export and deletion when signed in to a legacy or self-hosted account).
 
 ---
 

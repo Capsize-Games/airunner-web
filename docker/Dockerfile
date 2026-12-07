@@ -6,21 +6,21 @@
 # are ~20 s instead of ~15 min.  The heavy CUDA compile and pip install work
 # is done once by CI and cached as OCI images.
 #
-# Offline / CI fallback: set BUILD_LLAMA_CUDA_LOCAL=1 to compile llama-cpp-
-# python from scratch and BUILD_DEPS_LOCAL=1 to install all pip deps locally.
+# Offline / standalone fallback: set BUILD_DEPS_LOCAL=1 to install all pip
+# deps locally, and LLAMA_WHEEL_SOURCE=local to compile llama-cpp-python
+# with CUDA from source.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.gpu.yml build
-#   BUILD_LLAMA_CUDA_LOCAL=1 ./scripts/docker.sh build   # offline mode
+#   BUILD_DEPS_LOCAL=1 LLAMA_WHEEL_SOURCE=local AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh build server
 # ---------------------------------------------------------------------------
 
 # Build a CUDA-enabled llama-cpp-python?  Set to 1 for GPU GGUF inference.
 ARG AIRUNNER_LLAMA_CUDA=0
-# Keep in sync with scripts/install.sh's pinned version.
+# Keep in sync with server/package_metadata.py and docker/builder.Dockerfile.
 ARG LLAMA_CPP_VERSION=0.3.26
-# Build revision for the GHCR llama-cuda-builder image. Bump this (and the
-# matching value in .github/workflows/build-base-images.yml) whenever the
-# builder's compile flags change but LLAMA_CPP_VERSION stays the same, so the
-# GHCR tag changes and stale local/CI caches don't serve the old wheel.
+# Build revision for the GHCR llama-cuda-builder image. Bump this whenever
+# the builder's compile flags change while LLAMA_CPP_VERSION stays the same,
+# so the GHCR tag changes and stale local/CI caches don't serve the old wheel.
 ARG LLAMA_BUILDER_REV=2
 # Wheel source: "1" = pull from GHCR (fast, default).  "local" = compile
 # from source (slow, for offline / CI without registry access).
@@ -29,22 +29,23 @@ ARG LLAMA_WHEEL_SOURCE=1
 # pip deps from scratch (slow, for dependency changes or offline builds).
 ARG BUILD_DEPS_LOCAL=0
 # GHCR namespace for the pre-built base images (server-deps + llama-cuda-
-# builder).  These live under the private <your-org>/airunnerweb packages,
-# built and pushed by .github/workflows/build-base-images.yml.  Because the
-# registry is private, pulling them for a local build requires authentication
-# first:  `echo $GHCR_PAT | docker login ghcr.io -u <user> --password-stdin`
-# (PAT needs read:packages).  Override only for offline builds.
-ARG BASE_IMAGE_REPO=ghcr.io/<your-org>/airunnerweb
+# builder), built from docker/deps.Dockerfile and docker/builder.Dockerfile.
+# Pulling the private capsize-games/airunnerweb packages requires
+# authentication first:
+#   echo "$GHCR_PAT" | docker login ghcr.io -u <user> --password-stdin
+# (PAT needs read:packages). For standalone builds without registry access,
+# set BUILD_DEPS_LOCAL=1 (and LLAMA_WHEEL_SOURCE=local for CUDA), or override
+# BASE_IMAGE_REPO to point at your own registry.
+ARG BASE_IMAGE_REPO=ghcr.io/capsize-games/airunnerweb
 
 # -- Wheel source selection -------------------------------------------------
 
-# Pre-built CUDA wheel image on GHCR.  Built from docker/builder.Dockerfile
-# and pushed by .github/workflows/build-base-images.yml on version bumps.
+# Pre-built CUDA wheel image on GHCR, built from docker/builder.Dockerfile.
 FROM ${BASE_IMAGE_REPO}/llama-cuda-builder:v${LLAMA_CPP_VERSION}-${LLAMA_BUILDER_REV} AS llama-cuda-1
 
 # Local fallback: compile llama-cpp-python with CUDA from source.  Identical
 # to docker/builder.Dockerfile — kept inline so --build-arg
-# BUILD_LLAMA_CUDA_LOCAL=local works without a separate file.
+# LLAMA_WHEEL_SOURCE=local works without a separate file.
 FROM python:3.13-slim-bookworm AS llama-cuda-local
 ARG LLAMA_CPP_VERSION
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \

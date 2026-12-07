@@ -9,7 +9,7 @@ This is the local **development** stack for `airunner-web`: PostgreSQL (`pgvecto
 
 ## Quickstart
 
-`docker/Dockerfile` defaults to pulling pre-built base images from a private GHCR namespace configured via `BASE_IMAGE_REPO`. When building from a standalone checkout without access to those base images, set `BUILD_DEPS_LOCAL=1` (and `LLAMA_WHEEL_SOURCE=local` if building with CUDA).
+`docker/Dockerfile` defaults to pulling pre-built base images (`server-deps:py3.13` and `llama-cuda-builder:v0.3.26-2`) from `BASE_IMAGE_REPO` (`ghcr.io/capsize-games/airunnerweb`, private GHCR packages). If you have `read:packages` access, log in with `docker login ghcr.io` before building. When building from a standalone checkout without access to those base images, set `BUILD_DEPS_LOCAL=1` (and `LLAMA_WHEEL_SOURCE=local` if building with CUDA), or override `BASE_IMAGE_REPO` to point at your own registry.
 
 `scripts/docker.sh` also enables the external HeadlessCode sidecar compose override by default (`CODE_HARNESS=1`). Because that sidecar compose file is not bundled in this repository, pass `AIRUNNER_CODE_HARNESS=0` for a standalone checkout:
 
@@ -123,7 +123,7 @@ When the GPU is active, `HardwareProfiler` reports a non-zero `total_vram_gb` an
 
 PyTorch workloads (Diffusers, embeddings, TTS) use the GPU once passthrough works, while `llama-cpp-python` must be built with CUDA (the default PyPI wheel is CPU-only). When `docker-compose.gpu.yml` is active, it passes `AIRUNNER_LLAMA_CUDA=1` and `AIRUNNER_GGUF_N_GPU_LAYERS=-1`.
 
-By default, `docker-compose.gpu.yml` pulls a pre-built CUDA wheel (`LLAMA_WHEEL_SOURCE=1`) from `BASE_IMAGE_REPO`. To compile `llama-cpp-python` from source locally (Ada/Hopper/Blackwell CUDA architectures `89;90;120`), build with:
+By default, `docker-compose.gpu.yml` pulls a pre-built CUDA wheel (`LLAMA_WHEEL_SOURCE=1`) from `BASE_IMAGE_REPO` (`ghcr.io/capsize-games/airunnerweb`). To compile `llama-cpp-python` from source locally (Ada/Hopper/Blackwell CUDA architectures `89;90;120`), build with:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml build \
