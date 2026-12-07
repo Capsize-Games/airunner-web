@@ -1,6 +1,8 @@
 import {
   DEFAULT_CONSENT,
+  DEFAULT_MODELS,
   DEFAULT_PROVIDER,
+  RETIRED_OPENROUTER_MODELS,
   STARTER_CHARACTERS,
 } from "./defaults";
 import {
@@ -67,6 +69,12 @@ export function loadStoredProvider(): LocalProviderConfig {
     {},
   );
   const merged: LocalProviderConfig = { ...DEFAULT_PROVIDER, ...stored };
+  if (
+    merged.kind === "openrouter" &&
+    RETIRED_OPENROUTER_MODELS.has(merged.model.trim())
+  ) {
+    merged.model = DEFAULT_MODELS.openrouter;
+  }
   if (merged.sessionOnlyKey) {
     try {
       merged.apiKey = window.sessionStorage.getItem(KEY_SESSION_API_KEY) ?? "";

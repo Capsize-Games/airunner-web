@@ -12,18 +12,25 @@ export const DEFAULT_ENDPOINTS: Record<LocalProviderKind, string> = {
 };
 
 export const DEFAULT_MODELS: Record<LocalProviderKind, string> = {
-  openrouter: "google/gemini-2.5-flash",
+  openrouter: "openai/gpt-4o-mini",
   airunner: "airunner",
   ollama: "llama3.2",
 };
 
 export const OPENROUTER_PRESET_MODELS: Array<{ id: string; label: string }> = [
-  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash" },
   { id: "openai/gpt-4o-mini", label: "GPT-4o Mini" },
+  { id: "google/gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+  { id: "deepseek/deepseek-v4-flash", label: "DeepSeek V4 Flash" },
   { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B" },
-  { id: "anthropic/claude-sonnet-4", label: "Claude Sonnet 4" },
-  { id: "qwen/qwen3-32b", label: "Qwen3 32B" },
+  { id: "anthropic/claude-haiku-4.5", label: "Claude Haiku 4.5" },
 ];
+
+/** OpenRouter IDs retired upstream that older builds saved as defaults. */
+export const RETIRED_OPENROUTER_MODELS: ReadonlySet<string> = new Set([
+  "google/gemini-2.5-flash",
+  "anthropic/claude-sonnet-4",
+  "meta/muse-spark-1.3-contributor",
+]);
 
 export const CHARACTER_ACCENTS = [
   "#38bdf8",

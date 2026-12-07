@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
 import { validateDirectBaseUrl } from "../../local_workspace/directChatClient";
-import { estimateBrowserUwUChatBytes, normalizeImportedWorkspace } from "../../local_workspace/storage";
+import { estimateBrowserUwUChatBytes, loadStoredProvider, normalizeImportedWorkspace } from "../../local_workspace/storage";
 import LocalChatWorkspace from "./LocalChatWorkspace";
 
 function seedConsent(): void {
@@ -108,6 +108,20 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     const select = screen.getByRole("combobox", { name: /Language/i });
     await user.selectOptions(select, "ja");
     expect(screen.getByRole("button", { name: /新規キャラクター/i })).toBeDefined();
+  });
+
+  it("migrates retired OpenRouter model IDs to the current default", () => {
+    window.localStorage.setItem(
+      "uwuchat_local_v1_provider",
+      JSON.stringify({
+        kind: "openrouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        model: "google/gemini-2.5-flash",
+        apiKey: "",
+        sessionOnlyKey: false,
+      }),
+    );
+    expect(loadStoredProvider().model).toBe("openai/gpt-4o-mini");
   });
 
   it("rejects malformed JSON, neutralizes backup injection, and pins provider URLs", () => {
