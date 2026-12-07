@@ -57,20 +57,35 @@ class TestApiKeyEncryptionAtRest:
 
 
 class TestLegacyPlaintextPassthrough:
-    """Plaintext values written before the migration remain readable."""
+    """Unencrypted values fail closed unless legacy migration is set."""
 
-    def test_plaintext_value_passes_through_process_result(self):
-        """process_result_value returns non-ciphertext values as-is."""
+    def test_plaintext_rejected_by_default(self):
+        """process_result_value rejects non-ciphertext values."""
+        from airunner_engine.utils.crypto.data_encryption import (
+            DataEncryptionError,
+        )
         from airunner_engine.utils.crypto.user_encrypted_type import (
             UserEncryptedText,
         )
 
         col = UserEncryptedText()
-        plaintext = "sk-legacy-key-12345"
-        result = col.process_result_value(plaintext, None)
-        assert result == plaintext, (
-            "Legacy plaintext must pass through unchanged"
+        with pytest.raises(
+            DataEncryptionError, match="refusing plaintext downgrade"
+        ):
+            col.process_result_value("sk-legacy-key-12345", None)
+
+    def test_plaintext_value_passes_through_when_opted_in(
+        self, monkeypatch,
+    ):
+        """Legacy plaintext reads succeed when migration flag is set."""
+        from airunner_engine.utils.crypto.user_encrypted_type import (
+            UserEncryptedText,
         )
+
+        monkeypatch.setenv("AIRUNNER_ALLOW_LEGACY_PLAINTEXT_READ", "1")
+        col = UserEncryptedText()
+        plaintext = "sk-legacy-key-12345"
+        assert col.process_result_value(plaintext, None) == plaintext
 
     def test_empty_string_passes_through(self):
         """Empty strings (defaults) pass through without error."""
@@ -140,8 +155,8 @@ class TestFailClosedOnWrite:
         ):
             result = col.process_bind_param("sk-test-key", None)
             assert result is not None
-            assert result.startswith("gAAAAA"), (
-                "Output must be Fernet ciphertext"
+            assert result.startswith("air2:"), (
+                "Output must be v2 AES-256-GCM ciphertext"
             )
 
 
@@ -187,8 +202,8 @@ class TestEdgeKeyRoundTrip:
                     written = col.process_bind_param(
                         "edge-test-value", None,
                     )
-                    assert written.startswith("gAAAAA"), (
-                        "Edge key must encrypt with Fernet"
+                    assert written.startswith("air2:"), (
+                        "Edge key must encrypt with v2 AES-256-GCM"
                     )
 
                 # Simulate restart — clear cache

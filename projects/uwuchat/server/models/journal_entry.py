@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Column, Date, ForeignKey, Integer, Text
+from sqlalchemy import Column, Date, ForeignKey, Integer
 
 from airunner_engine.database.base import BaseModel
+from airunner_engine.utils.crypto import UserEncryptedText
 
 
 class JournalEntry(BaseModel):
@@ -25,7 +26,7 @@ class JournalEntry(BaseModel):
         Integer, ForeignKey("chatbots.id"), nullable=False
     )
     entry_date = Column(Date, nullable=False)
-    body = Column(Text, nullable=False)
+    body = Column(UserEncryptedText("journal_entries.body"), nullable=False)
 
 
 __all__ = ["JournalEntry"]

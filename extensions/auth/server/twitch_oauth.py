@@ -81,11 +81,17 @@ def generate_state() -> str:
 
 
 def consume_state(state: str) -> bool:
-    """Validate a CSRF state parameter."""
-    from extensions.auth.server.jwt import decode_token
+    """Validate and atomically consume a single-use CSRF state parameter."""
+    from extensions.auth.server.jwt import _OAUTH_STATE_TTL, decode_token
+    from extensions.auth.server.token_jti import consume_jti
 
     payload = decode_token(state, expected_type="oauth_state")
-    return bool(payload)
+    if not payload:
+        return False
+    jti = payload.get("jti")
+    return bool(
+        jti and consume_jti("oauth_state", str(jti), _OAUTH_STATE_TTL)
+    )
 
 
 # ── Client App access token (for Helix API calls) ───────────────────

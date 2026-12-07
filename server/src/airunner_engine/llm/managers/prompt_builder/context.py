@@ -104,6 +104,9 @@ def _search_entity_context(kb, user_query: str) -> list[str]:
     from airunner_engine.database.models.entity import Entity
     from airunner_engine.database.session import session_scope
     from airunner_engine.entity_resolver import _compute_lookup_hash
+    from airunner_engine.utils.crypto.data_encryption import (
+        DataEncryptionError,
+    )
 
     tokens = re.findall(r"\b[A-Z][a-z]{1,}\b", user_query or "")
     if not tokens:
@@ -120,7 +123,10 @@ def _search_entity_context(kb, user_query: str) -> list[str]:
         lines: list[str] = []
         seen_hashes: set[str] = set()
         for token in tokens:
-            lookup_hash = _compute_lookup_hash(token)
+            try:
+                lookup_hash = _compute_lookup_hash(token)
+            except DataEncryptionError:
+                return []
             if lookup_hash in seen_hashes:
                 continue
             seen_hashes.add(lookup_hash)

@@ -6,16 +6,8 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from extensions.auth.server.dependencies import require_auth
 from extensions.auth.server.limiter import limiter
-from projects.uwuchat_hosted.server.capsize_identity.client_keys_request import (
-    ClientKeysMigrateRequest,
-    ClientKeysRecoverRequest,
-    ClientKeysRewrapRequest,
-)
-from projects.uwuchat_hosted.server.capsize_identity.client_keys_service import (
-    client_keys_status,
-    migrate_client_keys,
-    recover_client_keys,
-    rewrap_client_keys,
+from projects.uwuchat.server.routes.client_keys_routes import (
+    router as client_keys_router,
 )
 from projects.uwuchat_hosted.server.capsize_identity.identity_service import (
     identity_status,
@@ -34,9 +26,6 @@ from projects.uwuchat_hosted.server.capsize_identity.persona_routes import (
 )
 from projects.uwuchat_hosted.server.capsize_identity.token_request import (
     CapsizeTokenRequest,
-)
-from projects.uwuchat_hosted.server.capsize_identity.unlock_service import (
-    unlock_encryption,
 )
 
 router = APIRouter()
@@ -123,84 +112,7 @@ async def capsize_identity_login(
     return login_with_identity(body.access_token.get_secret_value())
 
 
-@router.post("/unlock")
-@limiter.limit("10/minute")
-async def capsize_identity_unlock(
-    request: Request,
-    response: Response,
-    body: CurrentPasswordRequest,
-    account_id: int = Depends(require_auth),
-) -> dict:
-    """Require the UwU password before encrypted chat is available."""
-    response.headers["Cache-Control"] = "no-store"
-    return unlock_encryption(
-        account_id, body.current_password.get_secret_value()
-    )
-
-
-@router.get("/client-keys/status")
-async def capsize_client_keys_status(
-    response: Response,
-    account_id: int = Depends(require_auth),
-) -> dict:
-    """Report A3 migration state (Local Node only)."""
-    response.headers["Cache-Control"] = "no-store"
-    return client_keys_status(account_id)
-
-
-@router.post("/client-keys/migrate")
-@limiter.limit("5/minute")
-async def capsize_client_keys_migrate(
-    request: Request,
-    response: Response,
-    body: ClientKeysMigrateRequest,
-    account_id: int = Depends(require_auth),
-) -> dict:
-    """Migrate the password wrap to client-held wraps (§7)."""
-    response.headers["Cache-Control"] = "no-store"
-    return migrate_client_keys(
-        account_id,
-        body.current_password.get_secret_value(),
-        body.unlock_secret.get_secret_value(),
-        body.recovery_secret.get_secret_value(),
-    )
-
-
-@router.post("/client-keys/rewrap")
-@limiter.limit("5/minute")
-async def capsize_client_keys_rewrap(
-    request: Request,
-    response: Response,
-    body: ClientKeysRewrapRequest,
-    account_id: int = Depends(require_auth),
-) -> dict:
-    """Re-wrap the same DEK under fresh client secrets."""
-    response.headers["Cache-Control"] = "no-store"
-    return rewrap_client_keys(
-        account_id,
-        body.current_unlock_secret.get_secret_value(),
-        body.unlock_secret.get_secret_value(),
-        body.recovery_secret.get_secret_value(),
-    )
-
-
-@router.post("/client-keys/recover")
-@limiter.limit("5/minute")
-async def capsize_client_keys_recover(
-    request: Request,
-    response: Response,
-    body: ClientKeysRecoverRequest,
-    account_id: int = Depends(require_auth),
-) -> dict:
-    """Recover via the recovery secret; set a new unlock secret."""
-    response.headers["Cache-Control"] = "no-store"
-    return recover_client_keys(
-        account_id,
-        body.recovery_secret.get_secret_value(),
-        body.unlock_secret.get_secret_value(),
-    )
-
-
+router.include_router(client_keys_router)
 router.include_router(persona_router)
 
 

@@ -45,6 +45,9 @@ from projects.uwuchat.local_node.llm_backend import (
 from projects.uwuchat.local_node.model_routes import (
     router as model_router,
 )
+from projects.uwuchat.server.routes.client_keys_routes import (
+    router as client_keys_router,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +90,11 @@ def _include_before_catch_all(app: FastAPI) -> None:
         model_router,
         prefix="/api/v1/uwuchat/local-model",
         tags=["local-model"],
+    )
+    app.include_router(
+        client_keys_router,
+        prefix="/api/v1/auth/capsize",
+        tags=["client-keys"],
     )
     added = routes[before:]
     mount_at = next(

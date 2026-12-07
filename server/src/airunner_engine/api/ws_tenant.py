@@ -24,6 +24,7 @@ proceed without a valid JWT.
 from __future__ import annotations
 
 import contextlib
+import time
 from typing import Optional, Tuple
 
 from fastapi import WebSocket
@@ -59,81 +60,119 @@ def _decode_ws_token(token: str) -> Optional[dict]:
         return None
 
 
+_WS_SUBPROTOCOL_PREFIX = "bearer."
+_WS_STATUS_RECHECK_SECONDS = 30.0
+
+
+def _extract_subprotocol_token(websocket: WebSocket) -> Optional[str]:
+    """Return a JWT passed via ``Sec-WebSocket-Protocol: bearer.<jwt>``."""
+    raw = websocket.headers.get("sec-websocket-protocol", "")
+    if not raw:
+        return None
+    for part in raw.split(","):
+        proto = part.strip()
+        if proto.startswith(_WS_SUBPROTOCOL_PREFIX):
+            candidate = proto[len(_WS_SUBPROTOCOL_PREFIX):].strip()
+            if candidate:
+                return candidate
+    return None
+
+
+def ws_selected_subprotocol(websocket: WebSocket) -> Optional[str]:
+    """Return the subprotocol to echo on accept for bearer subprotocol auth."""
+    token = _extract_subprotocol_token(websocket)
+    if token:
+        return f"{_WS_SUBPROTOCOL_PREFIX}{token}"
+    return None
+
+
 def _extract_token(websocket: WebSocket) -> Optional[str]:
-    """Return the bearer token from the WS query string or header."""
+    """Return the bearer token from subprotocol, header, or query string."""
+    subproto = _extract_subprotocol_token(websocket)
+    if subproto:
+        return subproto
+    auth = websocket.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        candidate = auth[7:].strip()
+        if candidate:
+            return candidate
     token = websocket.query_params.get("token")
     if token:
         return token
-    auth = websocket.headers.get("authorization", "")
-    if auth.lower().startswith("bearer "):
-        return auth[7:].strip()
     return None
+
+
+def _check_ws_account_active(account_id: int, token_ver: int) -> bool:
+    """Return True when *account_id* is active and *token_ver* is current."""
+    try:
+        from extensions.auth.server.middleware import _check_account_status
+
+        _status, _db_ver = _check_account_status(account_id)
+    except RuntimeError:
+        logger.error(
+            "WS rejected: DB unreachable during status check for account %d",
+            account_id,
+        )
+        return False
+    if _status is not None or token_ver < _db_ver:
+        logger.info(
+            "WS rejected: account %d status=%s ver=%d db_ver=%d",
+            account_id,
+            _status,
+            token_ver,
+            _db_ver,
+        )
+        return False
+    return True
+
+
+def verify_ws_session_active(
+    websocket: WebSocket,
+    *,
+    recheck_seconds: float = _WS_STATUS_RECHECK_SECONDS,
+) -> bool:
+    """Verify the socket's JWT is still unexpired and unrevoked mid-session."""
+    token = _extract_token(websocket)
+    if not token:
+        return False
+    payload = _decode_ws_token(token)
+    if not payload or not bool(payload.get("dek_unlocked", True)):
+        return False
+    try:
+        account_id = int(payload["sub"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    now = time.monotonic()
+    last_check = float(getattr(websocket.state, "ws_last_status_check", 0.0))
+    if now - last_check < recheck_seconds:
+        return True
+    ok = _check_ws_account_active(account_id, int(payload.get("ver", 0)))
+    if ok:
+        websocket.state.ws_last_status_check = now
+    return ok
 
 
 def resolve_ws_tenant(
     websocket: WebSocket,
 ) -> Tuple[Optional[str], Optional[int]]:
-    """Return ``(raw_tenant_key, account_id)`` for an authenticated socket.
-
-    Both values are ``None`` when the socket is unauthenticated or when
-    the account is banned, suspended, or deleted.  This ensures the WS
-    path enforces the same account-status checks as the HTTP middleware.
-    """
+    """Return ``(raw_tenant_key, account_id)`` for an authenticated socket."""
     token = _extract_token(websocket)
     if not token:
         return None, None
     payload = _decode_ws_token(token)
     if not payload:
         return None, None
-    websocket.state.dek_unlocked = bool(
-        payload.get("dek_unlocked", True)
-    )
+    websocket.state.dek_unlocked = bool(payload.get("dek_unlocked", True))
     if not websocket.state.dek_unlocked:
         return None, None
     tenant_key = tenant_key_from_schema(payload.get("tenant", ""))
-    account_id: Optional[int] = None
     try:
         account_id = int(payload["sub"])
     except (KeyError, TypeError, ValueError):
-        account_id = None
-
-    # ---- Account status check (ban/suspend/delete) ----
-    if account_id is not None:
-        try:
-            from extensions.auth.server.middleware import (
-                _check_account_status,
-            )
-            _status, _db_ver = _check_account_status(account_id)
-            if _status is not None:
-                logger.info(
-                    "WS connection rejected: account %d status=%s",
-                    account_id,
-                    _status,
-                )
-                return None, None
-            # Reject access tokens whose ``ver`` claim is older than
-            # the account's current ``token_version`` (bumped on logout
-            # and password-change), matching the HTTP middleware check.
-            _token_ver = int(payload.get("ver", 0))
-            if _token_ver < _db_ver:
-                logger.info(
-                    "WS connection rejected: account %d token "
-                    "revoked (ver=%d < db_ver=%d)",
-                    account_id,
-                    _token_ver,
-                    _db_ver,
-                )
-                return None, None
-        except RuntimeError:
-            # Fail closed — DB unreachable, reject the connection.
-            logger.error(
-                "WS connection rejected: DB unreachable during "
-                "status check for account %d",
-                account_id,
-            )
-            return None, None
-    # ---- end account status check ----
-
+        return tenant_key, None
+    if not _check_ws_account_active(account_id, int(payload.get("ver", 0))):
+        return None, None
+    websocket.state.ws_last_status_check = time.monotonic()
     return tenant_key, account_id
 
 
@@ -196,4 +235,10 @@ def ws_dek_scope(
         yield
 
 
-__all__ = ["resolve_ws_tenant", "ws_dek_scope", "ws_tenant_scope"]
+__all__ = [
+    "resolve_ws_tenant",
+    "verify_ws_session_active",
+    "ws_dek_scope",
+    "ws_selected_subprotocol",
+    "ws_tenant_scope",
+]

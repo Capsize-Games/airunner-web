@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from enum import Enum
 
-from sqlalchemy import Column, Date, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, Date, ForeignKey, Integer, String
 
 from airunner_engine.database.base import BaseModel
+from airunner_engine.utils.crypto import UserEncryptedText
 
 
 class GoalStatus(str, Enum):
@@ -30,7 +31,9 @@ class Goal(BaseModel):
         Integer, ForeignKey("users.id"), nullable=False, index=True
     )
     title = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
+    description = Column(
+        UserEncryptedText("goals.description"), nullable=True
+    )
     target_date = Column(Date, nullable=True)
     status = Column(
         String(32), nullable=False, default=GoalStatus.ACTIVE.value

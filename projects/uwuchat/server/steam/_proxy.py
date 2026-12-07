@@ -29,6 +29,7 @@ def _steam_state_jwt(
         return None
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
+        "type": "steam_state",
         "user_id": account_id,
         "mode": mode,
         "iat": now,
@@ -52,6 +53,8 @@ def _decode_state_jwt(
         payload = jwt.decode(
             state, _JWT_SECRET, algorithms=[_JWT_ALGORITHM],
         )
+        if payload.get("type") != "steam_state":
+            return None, "link", ""
         return (
             int(payload["user_id"]),
             payload.get("mode", "link"),

@@ -28,12 +28,15 @@ class TestEntityResolverCrossTenant:
     """Entity resolver must not leak entity IDs across tenant schemas."""
 
     def test_cache_entries_are_tenant_scoped(
-        self, two_tenants: TwoTenants,
+        self, two_tenants: TwoTenants, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Resolve the same entity name + chatbot_id under both tenants
         and confirm the cache stores separate entries keyed by
         tenant_key — i.e. tenant B's lookup does not reuse tenant A's
         cached row."""
+        monkeypatch.setenv(
+            "AIRUNNER_ENTITY_LOOKUP_KEY", "test-entity-lookup-key-32-bytes!"
+        )
         from airunner_engine.entity_resolver import (
             _resolved_cache,
             _compute_lookup_hash,
@@ -93,11 +96,14 @@ class TestEntityResolverCrossTenant:
         )
 
     def test_poisoned_tenant_less_cache_entry_is_ignored(
-        self, two_tenants: TwoTenants,
+        self, two_tenants: TwoTenants, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Inject a cache entry keyed WITHOUT tenant_key (simulating a
         rollback of the fix) and prove the real tenant-keyed lookup
         ignores it — i.e. the test *can* detect a broken fix."""
+        monkeypatch.setenv(
+            "AIRUNNER_ENTITY_LOOKUP_KEY", "test-entity-lookup-key-32-bytes!"
+        )
         from airunner_engine.entity_resolver import (
             _resolved_cache,
             _cache_lock,
@@ -143,11 +149,14 @@ class TestEntityResolverCrossTenant:
             _resolved_cache.pop(broken_key, None)
 
     def test_resolve_same_entity_twice_is_idempotent(
-        self, two_tenants: TwoTenants,
+        self, two_tenants: TwoTenants, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Entity.deleted.is_(False) regression: resolving the same
         entity name twice returns the same Entity.id, proving the
         lookup filter is not collapsing to WHERE false."""
+        monkeypatch.setenv(
+            "AIRUNNER_ENTITY_LOOKUP_KEY", "test-entity-lookup-key-32-bytes!"
+        )
         from airunner_engine.entity_resolver import (
             _resolved_cache,
             resolve_entity,

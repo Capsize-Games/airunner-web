@@ -26,53 +26,59 @@ logger = logging.getLogger(__name__)
 
 
 def wrap_dek_for_relay(dek: bytes) -> str:
-    """Wrap *dek* for relay storage using the per-user KEK-wrap primitive.
-
-    Reuses ``wrap_dek`` from ``user_envelope.py`` (the same primitive
-    used for at-rest DEK storage in Postgres).  The wrapping key is
-    derived from the global keyring: the encrypt key is decoded from
-    its Fernet url-safe-b64 form to raw bytes, then passed as the KEK
-    to ``wrap_dek``.
-    """
-    import base64
-
+    """Wrap *dek* for relay storage with HKDF + AES-256-GCM."""
+    from airunner_engine.utils.crypto.aead import (
+        PURPOSE_DEK_RELAY,
+        aead_encrypt,
+    )
     from airunner_engine.utils.crypto.data_encryption import (
         get_keyring,
-    )
-    from airunner_engine.utils.crypto.user_envelope import (
-        wrap_dek,
     )
 
     keyring = get_keyring()
     assert keyring is not None, "Global keyring is required for DEK relay"
-    # keyring.encrypt_key is the Fernet key string encoded as UTF-8.
-    # wrap_dek expects raw 32-byte key material.  Decode from url-safe
-    # base64 to get the raw bytes.
-    raw_kek = base64.urlsafe_b64decode(keyring.encrypt_key)
-    return wrap_dek(dek, raw_kek)
+    token = aead_encrypt(
+        dek, keyring.encrypt_key, PURPOSE_DEK_RELAY,
+        aad=b"airunner:dek-relay:v2",
+    )
+    return token.decode("ascii")
 
 
 def unwrap_dek_from_relay(wrapped: str) -> bytes:
-    """Unwrap a relayed DEK ciphertext using the per-user KEK-wrap
-    primitive.
-
-    Reuses ``unwrap_dek`` from ``user_envelope.py``.  The wrapping key
-    is decoded from the global keyring's Fernet key the same way
-    ``wrap_dek_for_relay`` encodes it.
-    """
+    """Unwrap a relayed DEK across all keyring decrypt keys."""
     import base64
 
+    from airunner_engine.utils.crypto.aead import (
+        PURPOSE_DEK_RELAY,
+        aead_decrypt,
+        is_aead_v2,
+    )
     from airunner_engine.utils.crypto.data_encryption import (
         get_keyring,
     )
     from airunner_engine.utils.crypto.user_envelope import (
+        EnvelopeError,
         unwrap_dek,
     )
 
     keyring = get_keyring()
     assert keyring is not None, "Global keyring is required for DEK relay"
-    raw_kek = base64.urlsafe_b64decode(keyring.encrypt_key)
-    return unwrap_dek(wrapped, raw_kek)
+    raw = wrapped.encode("ascii")
+    for key in keyring.decrypt_keys:
+        if is_aead_v2(raw):
+            try:
+                return aead_decrypt(
+                    raw, key, PURPOSE_DEK_RELAY,
+                    aad=b"airunner:dek-relay:v2",
+                )
+            except ValueError:
+                continue
+        try:
+            raw_kek = base64.urlsafe_b64decode(key)
+            return unwrap_dek(wrapped, raw_kek)
+        except (EnvelopeError, ValueError):
+            continue
+    raise EnvelopeError("Failed to unwrap relayed DEK with keyring")
 
 
 def _cache_current_dek(account_id: int) -> None:

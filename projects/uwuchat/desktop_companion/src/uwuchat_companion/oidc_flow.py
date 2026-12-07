@@ -158,10 +158,15 @@ def _verify_identity(metadata: dict, token: str, nonce: str) -> dict:
 
 
 def _signing_key(metadata: dict, kid: str):
+    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
+
     result = request_data(str(metadata["jwks_uri"]))
     for key_data in result.get("keys", []):
         if key_data.get("kid") == kid and key_data.get("kty") == "RSA":
-            return jwt.PyJWK.from_dict(key_data, algorithm="RS256").key
+            key = jwt.PyJWK.from_dict(key_data, algorithm="RS256").key
+            if not isinstance(key, RSAPublicKey) or key.key_size < 2048:
+                raise RuntimeError("Capsize signing key is too weak")
+            return key
     raise RuntimeError("Capsize signing key was not found")
 
 

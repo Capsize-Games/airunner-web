@@ -17,6 +17,9 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+from projects.uwuchat.local_node.backup_crypto import (
+    encrypt_backup_bytes,
+)
 from projects.uwuchat.local_node.backup_manifest import (
     MANIFEST_FILENAME,
     build_manifest,
@@ -79,15 +82,13 @@ def _write_archive(
     manifest: dict[str, object],
     snapshot: Path,
     jwt_secret: Path | None,
+    passphrase: str | None = None,
 ) -> None:
-    """Write the tar archive at *out* with mode 0600."""
+    """Write the tar (or AEAD-encrypted tar) archive at *out* mode 0600."""
     import io
 
-    handle = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with (
-        os.fdopen(handle, "wb") as stream,
-        tarfile.open(fileobj=stream, mode="w") as archive,
-    ):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as archive:
         raw = dump_manifest(manifest)
         info = tarfile.TarInfo(MANIFEST_FILENAME)
         info.size = len(raw)
@@ -96,6 +97,14 @@ def _write_archive(
         _add_member(archive, snapshot, DATABASE_FILENAME)
         if jwt_secret is not None:
             _add_member(archive, jwt_secret, JWT_SECRET_FILENAME)
+    payload = buf.getvalue()
+    if passphrase is not None:
+        payload = encrypt_backup_bytes(payload, passphrase)
+    handle = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(handle, "wb") as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def _prepare_output(out: Path) -> None:
@@ -109,10 +118,15 @@ def _prepare_output(out: Path) -> None:
 
 
 def create_backup(
-    config: LocalNodeConfig, out: Path
+    config: LocalNodeConfig,
+    out: Path,
+    *,
+    passphrase: str | None = None,
 ) -> dict[str, object]:
     """Back up the node at *config* into the archive *out*.
 
+    When *passphrase* is supplied, the archive is encrypted with
+    Argon2id + HKDF-SHA256 + AES-256-GCM (``AIRBKP1``).
     Returns the manifest written into the archive.
     """
     require_sqlite_file(config.db_path)
@@ -123,7 +137,7 @@ def create_backup(
     os.close(fd)
     snapshot = Path(temp_name)
     try:
-        manifest = _build_backup(config, out, snapshot)
+        manifest = _build_backup(config, out, snapshot, passphrase)
     finally:
         snapshot.unlink(missing_ok=True)
     os.chmod(out, 0o600)
@@ -131,7 +145,10 @@ def create_backup(
 
 
 def _build_backup(
-    config: LocalNodeConfig, out: Path, snapshot: Path
+    config: LocalNodeConfig,
+    out: Path,
+    snapshot: Path,
+    passphrase: str | None = None,
 ) -> dict[str, object]:
     """Snapshot, verify, and archive; clean up on failure."""
     try:
@@ -140,7 +157,11 @@ def _build_backup(
         jwt = config.jwt_secret_path
         manifest = build_manifest(count, jwt.is_file())
         _write_archive(
-            out, manifest, snapshot, jwt if jwt.is_file() else None
+            out,
+            manifest,
+            snapshot,
+            jwt if jwt.is_file() else None,
+            passphrase=passphrase,
         )
     except BaseException:
         out.unlink(missing_ok=True)

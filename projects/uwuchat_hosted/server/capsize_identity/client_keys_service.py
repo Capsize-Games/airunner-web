@@ -24,7 +24,9 @@ from airunner_engine.utils.crypto.dek_cache import cache_set
 from airunner_engine.utils.crypto.user_envelope import EnvelopeError
 from fastapi import HTTPException
 
+from extensions.auth.server.key_lifecycle import evict_account_key_caches
 from extensions.auth.server.models import Account
+from extensions.auth.server.password_policy import validate_password_strength
 from extensions.auth.server.passwords import verify_password
 from extensions.auth.server.storage import public_session
 from projects.uwuchat_hosted.server.capsize_identity.client_keys_store import (
@@ -117,6 +119,13 @@ def _migrate_dek(
         raise HTTPException(400, _BAD_SECRET) from None
 
 
+def _require_strong_secret(secret: str, label: str) -> None:
+    """Enforce shared password-strength policy on client-held secrets."""
+    result = validate_password_strength(secret)
+    if not result.is_valid:
+        raise HTTPException(400, f"{label}: {result.reason}")
+
+
 def migrate_client_keys(
     account_id: int,
     current_password: str,
@@ -125,6 +134,8 @@ def migrate_client_keys(
 ) -> dict:
     """Run the one-time A3 migration for one local account."""
     require_local_node()
+    _require_strong_secret(unlock_secret, "Unlock secret")
+    _require_strong_secret(recovery_secret, "Recovery secret")
     with public_session() as session:
         account = locked_account(session, account_id)
         _require_unmigrated(session, account_id)
@@ -133,7 +144,9 @@ def migrate_client_keys(
         )
         create_envelope_row(session, account_id, envelope)
         delete_password_wraps(account)
+        account.token_version = (account.token_version or 0) + 1
         tokens = unlocked_tokens(account)
+    evict_account_key_caches(account_id)
     cache_set(account_id, dek)
     return {"migrated": True, **tokens}
 
@@ -146,6 +159,8 @@ def rewrap_client_keys(
 ) -> dict:
     """Re-wrap the unchanged DEK under fresh client secrets."""
     require_local_node()
+    _require_strong_secret(unlock_secret, "Unlock secret")
+    _require_strong_secret(recovery_secret, "Recovery secret")
     with public_session() as session:
         account = locked_account(session, account_id)
         row = migrated_row(session, account_id)
@@ -153,6 +168,7 @@ def rewrap_client_keys(
         envelope = _create_or_reject(dek, unlock_secret, recovery_secret)
         store_copies(row, envelope)
         tokens = unlocked_tokens(account)
+    evict_account_key_caches(account_id)
     cache_set(account_id, dek)
     return {"migrated": True, **tokens}
 
@@ -162,6 +178,7 @@ def recover_client_keys(
 ) -> dict:
     """Recover via the recovery secret; set a new unlock secret."""
     require_local_node()
+    _require_strong_secret(unlock_secret, "Unlock secret")
     with public_session() as session:
         account = locked_account(session, account_id)
         row = migrated_row(session, account_id)
@@ -174,7 +191,9 @@ def recover_client_keys(
         row.unlock_wrapped_dek = new_copy.wrapped_dek
         row.unlock_kdf_salt = new_copy.kdf_salt
         row.unlock_kdf_params = dict(new_copy.kdf_params)
+        account.token_version = (account.token_version or 0) + 1
         tokens = unlocked_tokens(account)
+    evict_account_key_caches(account_id)
     cache_set(account_id, dek)
     return {"migrated": True, **tokens}
 

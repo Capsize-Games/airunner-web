@@ -123,7 +123,7 @@ export async function exchangeOAuthCode(code: string): Promise<{
 
 export async function refreshAccessToken(
   refreshToken: string,
-): Promise<{ access_token: string }> {
+): Promise<{ access_token: string; refresh_token?: string }> {
   const res = await fetch(`${AUTH_PREFIX}/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

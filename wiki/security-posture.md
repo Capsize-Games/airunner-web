@@ -1,6 +1,6 @@
 # Security Posture
 
-> **Last updated:** 2026-10-10
+> **Last updated:** 2026-12-07
 > This document records the current security controls, compliance mode,
 > and rate-limit/guard configuration for audit reference.
 
@@ -39,22 +39,54 @@
 
 ### Database-Level
 
-- **Column-level encryption** via Fernet (see
+- **Column-level authenticated encryption** via **HKDF-SHA256 + AES-256-GCM**
+  (`air2:` wire format with per-column AAD `<table>.<column>` and
+  fail-closed plaintext downgrade protection; legacy Fernet `gAAAAA` reads
+  remain supported during backfill — see
   [`wiki/encryption-architecture.md`](encryption-architecture.md)):
-  - `AgentMemory.summary` — **encrypted**
-  - `Conversation.value` — **encrypted** (via `UserEncryptedText`)
-  - `Conversation.summary` — **encrypted**
-  - `KnowledgeFact.fact_text` — **encrypted** (via `UserEncryptedText`)
+  - **Per-user DEK (`UserEncryptedText`)**: `Conversation.value`,
+    `Conversation.summary`, `ConversationTurn.content`,
+    `AgentMemory.summary`, `KnowledgeFact.fact_text`,
+    `ChatSession.{episodic_summary,rolling_summary,key_topics}`,
+    `CuriosityQuestion.{entity,missing,question}`, `MoodHistory.reason`,
+    `Relationship.private_thoughts`, `BotDirectMessageThread.messages`,
+    `Post.{content,context_snapshot}`,
+    `EmailMessage.{from_address,from_name,to,cc,subject}`,
+    `EmailContact.display_name`, `Entity.{display_name_ct,aliases_ct}`,
+    `JournalEntry.body`, `Task.description`, `Goal.description`, and
+    `CalendarEvent.description`.
+  - **Server/daemon AEAD (`EncryptedText` / `data_encryption`)**:
+    `LLMGeneratorSettings.api_key`,
+    `ApplicationSettings.{hf,civit,openai}_api_key`,
+    `PushSubscription.auth`, and
+    `DiscordGatewayMessageLog.{incoming_text,reply_text}`.
+- **Post-quantum sealed embeddings**: `KnowledgeFact.embedding_enc`,
+  `ConversationTurn.embedding_enc`, and `EmailBodyChunk.embedding_enc`
+  use **ML-KEM-1024 (NIST FIPS 203) + HKDF-SHA256 + AES-256-GCM**
+  (IND-CCA2), with backward-compatible read support for legacy TenSEAL
+  CKKS ciphertexts.
+- **Per-DEK entity blind index**: `entity_resolver.py` derives 128-bit
+  HMAC-SHA256 lookup keys per user from the active DEK
+  (`PURPOSE_ENTITY_INDEX`), with optional explicit
+  `AIRUNNER_ENTITY_LOOKUP_KEY` fallback (never the JWT secret).
+- **Post-quantum portable sync signatures**: Portable snapshots
+  (`projects/uwuchat/server/portable/`) default to **ML-DSA-87 (NIST
+  FIPS 204)** (`schema_version=2`, `algorithm="ml-dsa-87"`), retaining
+  read-only v1 Ed25519 verification and rejecting algorithm downgrades.
+- **Local Node secrets & backups**: Local Node stores OpenRouter API keys
+  in the OS keyring or `air2:` AEAD under an owner-only (`0o600`)
+  `.local-secret.key`, and supports passphrase-encrypted backups
+  (`AIRBKP1`: Argon2id + HKDF-SHA256 + AES-256-GCM).
 - **DB-at-rest disk encryption**: The cloud VM provider's instances use
   the provider's default volume encryption.  The PostgreSQL data directory
-  is on an encrypted block device.  This is **not** documented in any
-  early-onboarding wiki page as of this writing.
+  is on an encrypted block device.
 
 ### Transport (TLS)
 
-- **Client → Server**: TLS terminated at the CDN/edge + cloud load
-  balancer.  The FastAPI application itself listens on plain HTTP
-  inside the Docker network.
+- **Client → Server**: TLS 1.3 terminated at the CDN/edge + cloud load
+  balancer (`X25519MLKEM768` hybrid post-quantum key exchange,
+  `TLS_AES_256_GCM_SHA384`).  The FastAPI application itself listens on
+  plain HTTP inside the Docker network.
 - **Server → PostgreSQL**: TLS is **not** enabled for the app-to-DB
   connection within the Docker network.  The database is on the same
   Docker overlay network, so traffic does not leave the host.  For
@@ -63,12 +95,18 @@
 
 ### Data Encryption Key (DEK) Management
 
-- Per-user DEKs are derived from the account password via PBKDF2 and
-  stored in a process-local LRU cache (see
-  [`wiki/encryption-architecture.md`](encryption-architecture.md)).
-- DEK cache has a configurable TTL (sliding expiry); the WS message
-  loop re-resolves the DEK per-message via `ws_dek_scope` so cache
-  expiry does not silently break decryption.
+- Each account receives a random 256-bit DEK wrapped with an **Argon2id**
+  KEK (`time_cost=3, memory_cost=65536 KiB, parallelism=4`) using
+  HKDF-SHA256 + AES-256-GCM (`air2:`), or wrapped client-side under the
+  A3 client-keys scheme (`/api/v1/auth/capsize/{unlock,client-keys/*}`,
+  mounted on both hosted and Local Node).  See
+  [`wiki/encryption-architecture.md`](encryption-architecture.md).
+- Active DEKs and unwrapped PQ/FHE secret contexts live in process-local
+  LRU caches with sliding TTL; the WS message loop re-resolves the DEK
+  per-message via `ws_dek_scope`.
+- Logout, password reset, A3 key migration/recovery, refresh-token replay
+  detection, and account deletion evict the DEK cache, PQ/FHE context
+  cache, and Redis relay DEK cache.
 
 ---
 
@@ -115,9 +153,10 @@ sliding-window counter in
   loading the conversation list on page load), but 2 calls/second is a
   generous ceiling.
 
-Both limiters are keyed on `account_id` (resolved from the JWT in the
-WebSocket query string), not IP address, so shared-NAT users are not
-penalised and a single account cannot bypass the limit by cycling IPs.
+Both limiters are keyed on `account_id` (resolved from the WebSocket JWT
+in `Sec-WebSocket-Protocol: bearer.<jwt>` or legacy `?token=`), not IP
+address, so shared-NAT users are not penalised and a single account
+cannot bypass the limit by cycling IPs.
 
 **Caveat:** The sliding-window counters live in an in-process ``dict``
 (``ws_rate_limiter.py``).  They reset on server restart and do **not**
@@ -155,12 +194,32 @@ internal-only configuration.
 
 ### Authentication
 
-- JWT-based: access token + refresh token (see
+- JWT-based: 15-minute access token + 7-day rotating refresh token (see
   [`extensions/auth/server/jwt.py`](../extensions/auth/server/jwt.py)).
-- Token carries `sub` (account ID), `tenant` (fully-qualified schema
-  name), and `type` (`"access"` or `"refresh"`).
-- WS connections authenticate via `?token=` query parameter (browsers
-  cannot set custom headers on WebSocket upgrade).
+  `AIRUNNER_JWT_SECRET` must be at least 32 bytes unless
+  `AIRUNNER_ALLOW_DEV_JWT_SECRET=1` is set for local dev.
+- Tokens carry `jti`, `sub` (account ID), `tenant` (fully-qualified
+  schema name), `ver` (`token_version`), `type` (`"access"` or
+  `"refresh"`), and `dek_unlocked`.
+- **Single-use refresh rotation**: `/refresh` consumes the presented
+  refresh `jti` and returns a newly rotated `refresh_token`.  Replay of
+  a previously consumed refresh token immediately bumps `token_version`
+  and evicts cached keys.
+- **Single-use OAuth tokens & type binding**: OAuth `state` and
+  `oauth_handoff` JWTs carry single-use JTIs, and third-party provider
+  state tokens enforce explicit `type` claims (`twitch_state`,
+  `steam_state`, `itch_state`).
+- **Pre-DEK session validation**: Auth middleware verifies account
+  status, `token_version`, and `dek_unlocked` before loading or touching
+  any cached DEK.
+- **WebSocket authentication**: WS connections accept
+  `Sec-WebSocket-Protocol: bearer.<jwt>` (preferred; avoids token
+  exposure in proxy logs and browser history) with legacy `?token=`
+  fallback, and enforce mid-socket expiry and periodic `token_version` /
+  account-status re-checks (`verify_ws_session_active`).
+- **OIDC RSA key strength**: Capsize ID token verifiers (server, web
+  client, and desktop companion) require RSA public key moduli of at
+  least 2048 bits (logging a warning below 3072 bits).
 
 ### Authorization
 

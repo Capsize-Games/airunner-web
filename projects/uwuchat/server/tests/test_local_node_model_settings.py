@@ -103,6 +103,8 @@ def test_settings_survive_reload_and_stay_owner_only(
     )
     save_settings(tmp_path, saved)
     assert load_settings(tmp_path) == saved
+    on_disk = settings_path(tmp_path).read_text(encoding="utf-8")
+    assert _SECRET not in on_disk
     mode = stat.S_IMODE(settings_path(tmp_path).stat().st_mode)
     assert mode == 0o600
 

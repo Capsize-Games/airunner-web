@@ -15,6 +15,20 @@ function tokenParts(token: string): [string, string, string] {
   return [parts[0], parts[1], parts[2]];
 }
 
+const MIN_RSA_MODULUS_BITS = 2048;
+
+function rsaModulusBits(modulusB64Url: string | undefined): number {
+  if (!modulusB64Url) return 0;
+  const normalized = modulusB64Url.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+  let offset = 0;
+  while (offset < bytes.length && bytes[offset] === 0) offset += 1;
+  if (offset >= bytes.length) return 0;
+  const leadingBits = 32 - Math.clz32(bytes[offset]);
+  return (bytes.length - offset - 1) * 8 + leadingBits;
+}
+
 async function signingKey(uri: string, kid: string): Promise<CryptoKey> {
   const response = await fetch(uri, { cache: "no-store", redirect: "error" });
   if (!response.ok) throw new Error("Capsize signing keys are unavailable");
@@ -22,6 +36,7 @@ async function signingKey(uri: string, kid: string): Promise<CryptoKey> {
   const jwk = body.keys?.find((item) => item.kid === kid);
   if (
     !jwk || jwk.kty !== "RSA"
+    || rsaModulusBits(jwk.n) < MIN_RSA_MODULUS_BITS
     || (jwk.use !== undefined && jwk.use !== "sig")
     || (jwk.alg !== undefined && jwk.alg !== "RS256")
   ) {

@@ -50,6 +50,7 @@ def _itch_state_jwt(account_id: int) -> str | None:
         return None
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
+        "type": "itch_state",
         "account_id": account_id,
         "iat": now,
         "exp": now + datetime.timedelta(seconds=_JWT_TTL_SECONDS),
@@ -63,6 +64,8 @@ def _decode_itch_state(state: str) -> int | None:
         payload = jwt.decode(
             state, _JWT_SECRET, algorithms=[_JWT_ALGORITHM],
         )
+        if payload.get("type") != "itch_state":
+            return None
         return int(payload["account_id"])
     except Exception:
         return None

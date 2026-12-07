@@ -8,6 +8,7 @@ One row per message the gateway saw in an opted-in channel, and what
 from __future__ import annotations
 
 from airunner_engine.database.base import Base
+from airunner_engine.utils.crypto import EncryptedText
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.sql import func
 
@@ -37,9 +38,15 @@ class DiscordGatewayMessageLog(Base):
     )
     channel_id = Column(String(32), nullable=False)
     author = Column(String(120), nullable=False)
-    incoming_text = Column(String(2000), nullable=False)
+    incoming_text = Column(
+        EncryptedText("discord_gateway_message_logs.incoming_text"),
+        nullable=False,
+    )
     status = Column(String(16), nullable=False)
-    reply_text = Column(String(2000), nullable=True)
+    reply_text = Column(
+        EncryptedText("discord_gateway_message_logs.reply_text"),
+        nullable=True,
+    )
     safety_score = Column(Float, nullable=True)
     attempts = Column(Integer, nullable=False, default=0)
     created_at = Column(

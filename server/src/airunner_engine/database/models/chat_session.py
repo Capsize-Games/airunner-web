@@ -20,11 +20,10 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
-    Text,
 )
 
 from airunner_engine.database.base import BaseModel
-from airunner_engine.database.db.dialect_types import json_variant
+from airunner_engine.utils.crypto import UserEncryptedText
 
 SESSION_GAP_HOURS = 4
 
@@ -46,10 +45,16 @@ class ChatSession(BaseModel):
     last_message_at = Column(
         DateTime, nullable=False, default=datetime.datetime.utcnow
     )
-    episodic_summary = Column(Text, nullable=True)
-    rolling_summary = Column(Text, nullable=True)
+    episodic_summary = Column(
+        UserEncryptedText("chat_sessions.episodic_summary"), nullable=True
+    )
+    rolling_summary = Column(
+        UserEncryptedText("chat_sessions.rolling_summary"), nullable=True
+    )
     emotional_weight = Column(Float, nullable=True)
-    key_topics = Column(json_variant(), nullable=True)
+    key_topics = Column(
+        UserEncryptedText("chat_sessions.key_topics"), nullable=True
+    )
     summary_ready = Column(Boolean, default=False, nullable=False)
 
 

@@ -9,23 +9,35 @@ from __future__ import annotations
 
 import datetime
 import os
+import secrets
 
 import jwt
 
 _DEV_FALLBACK_SECRET = "dev-jwt-secret-do-not-use-in-production"
+_MIN_SECRET_BYTES = 32
 
 _raw_secret = os.environ.get("AIRUNNER_JWT_SECRET", "").strip()
-if not _raw_secret or _raw_secret == _DEV_FALLBACK_SECRET:
-    if os.environ.get("AIRUNNER_ALLOW_DEV_JWT_SECRET", "") != "1":
+_allow_dev = os.environ.get("AIRUNNER_ALLOW_DEV_JWT_SECRET", "") == "1"
+if (
+    not _raw_secret
+    or _raw_secret == _DEV_FALLBACK_SECRET
+    or (
+        not _allow_dev
+        and len(_raw_secret.encode("utf-8")) < _MIN_SECRET_BYTES
+    )
+):
+    if not _allow_dev:
         raise RuntimeError(
-            "AIRUNNER_JWT_SECRET is unset or equals the hardcoded dev "
-            "fallback.  Set AIRUNNER_JWT_SECRET to a strong random "
-            "secret, or set AIRUNNER_ALLOW_DEV_JWT_SECRET=1 to "
-            "explicitly opt into the dev fallback (local development "
-            "only — never in production).  Generate a secret with: "
+            "AIRUNNER_JWT_SECRET is unset, shorter than 32 bytes, or "
+            "equals the hardcoded dev fallback.  Set AIRUNNER_JWT_SECRET "
+            "to a strong random secret (>= 32 bytes), or set "
+            "AIRUNNER_ALLOW_DEV_JWT_SECRET=1 to explicitly opt into the "
+            "dev fallback (local development only — never in production). "
+            "Generate a secret with: "
             "python -c \"import secrets; print(secrets.token_hex(32))\""
         )
-    _raw_secret = _DEV_FALLBACK_SECRET
+    if not _raw_secret:
+        _raw_secret = _DEV_FALLBACK_SECRET
 
 _JWT_SECRET = _raw_secret
 _JWT_ALGORITHM = "HS256"
@@ -50,6 +62,7 @@ def create_access_token(
     """Return a short-lived JWT access token."""
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
+        "jti": secrets.token_urlsafe(16),
         "sub": str(account_id),
         "tenant": tenant_schema,
         "ver": int(token_version),
@@ -67,9 +80,10 @@ def create_refresh_token(
     *,
     dek_unlocked: bool = True,
 ) -> str:
-    """Return a longer-lived JWT refresh token."""
+    """Return a longer-lived JWT refresh token with a unique JTI."""
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
+        "jti": secrets.token_urlsafe(16),
         "sub": str(account_id),
         "ver": int(token_version),
         "iat": now,
@@ -98,15 +112,15 @@ def create_oauth_state_token(extra: dict | None = None) -> str:
     merged into the payload so they round-trip through the OAuth provider
     and are available again in the callback.
     """
-    import secrets as _secrets
-
     now = datetime.datetime.now(datetime.timezone.utc)
+    # Apply caller-provided extra claims *before* reserved security claims
+    # so callers can never overwrite type, exp, iat, or jti.
     payload = {
-        "jti": _secrets.token_urlsafe(16),
+        **(extra or {}),
+        "jti": secrets.token_urlsafe(16),
         "iat": now,
         "exp": now + datetime.timedelta(seconds=_OAUTH_STATE_TTL),
         "type": "oauth_state",
-        **(extra or {}),
     }
     return jwt.encode(payload, _JWT_SECRET, algorithm=_JWT_ALGORITHM)
 
@@ -120,6 +134,7 @@ def create_oauth_handoff_token(account_id: int) -> str:
     """
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
+        "jti": secrets.token_urlsafe(16),
         "sub": str(account_id),
         "iat": now,
         "exp": now + datetime.timedelta(seconds=_OAUTH_HANDOFF_TTL),

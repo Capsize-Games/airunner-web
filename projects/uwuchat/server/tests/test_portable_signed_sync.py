@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PrivateKey
 from pydantic import ValidationError
 
 from projects.uwuchat.server.portable import peer_trust, sync_cli
@@ -110,15 +111,40 @@ def test_token_file_rejects_unbound_legacy_token(tmp_path) -> None:
 
 
 def test_instance_key_is_stable_and_private(tmp_path, monkeypatch) -> None:
-    """The local signing key persists without exposing group-readable bytes."""
+    """The local ML-DSA-87 signing key persists with owner-only mode."""
     from airunner_engine import settings
 
     monkeypatch.setattr(settings, "AIRUNNER_BASE_PATH", str(tmp_path))
     first = load_private_key()
     second = load_private_key()
+    assert isinstance(first, MLDSA87PrivateKey)
     assert public_key_bytes(first) == public_key_bytes(second)
-    key_file = tmp_path / "uwuchat-portable-sync" / "instance-ed25519.key"
+    assert len(public_key_bytes(first)) == 2592
+    key_file = tmp_path / "uwuchat-portable-sync" / "instance-mldsa87.key"
     assert key_file.stat().st_mode & 0o077 == 0
+
+
+def test_mldsa87_signature_verifies_and_rejects_tamper_and_downgrade() -> None:
+    """ML-DSA-87 (FIPS 204) signs v2 envelopes and resists tamper/downgrade."""
+    signer = MLDSA87PrivateKey.generate()
+    other = MLDSA87PrivateKey.generate()
+    envelope = sign_snapshot(_bundle(), signer)
+    public = public_key_bytes(signer)
+    assert envelope.schema_version == 2
+    assert envelope.algorithm == "ml-dsa-87"
+    assert verify_snapshot(envelope, public)
+    assert not verify_snapshot(envelope, public_key_bytes(other))
+    downgraded = envelope.model_copy(update={"schema_version": 1})
+    assert not verify_snapshot(downgraded, public)
+    wrong_alg = envelope.model_copy(update={"algorithm": "ed25519"})
+    assert not verify_snapshot(wrong_alg, public)
+
+
+def test_cli_sync_with_mldsa87_peer(tmp_path, monkeypatch) -> None:
+    """Full CLI sync works with ML-DSA-87 pinned peer keys."""
+    signer = MLDSA87PrivateKey.generate()
+    result, _calls, _src, _dst = _run_pair_sync(tmp_path, monkeypatch, signer)
+    assert result == 0
 
 
 def test_cli_sync_uses_distinct_origin_bound_owners(
@@ -177,17 +203,15 @@ def test_sync_payload_size_is_bounded(monkeypatch) -> None:
 def _configure_pair(tmp_path, monkeypatch, public: bytes):
     """Create isolated trust and owner token fixtures for two origins."""
     monkeypatch.setattr(peer_trust, "AIRUNNER_BASE_PATH", str(tmp_path))
-    origin = "https://source.example"
+    origin, target = "https://source.example", "https://destination.example"
     sync_cli._write_peers([{
         "origin": origin, "key_id": key_id(public),
         "public_key": base64.b64encode(public).decode("ascii"),
     }])
-    target = "https://destination.example"
-    source_file = tmp_path / "source.json"
-    target_file = tmp_path / "destination.json"
-    _token_file(source_file, origin, "source-owner-token")
-    _token_file(target_file, target, "destination-owner-token")
-    return origin, target, source_file, target_file
+    src, dst = tmp_path / "source.json", tmp_path / "destination.json"
+    _token_file(src, origin, "source-owner-token")
+    _token_file(dst, target, "destination-owner-token")
+    return origin, target, src, dst
 
 
 def _token_file(path, origin: str, token: str) -> None:
@@ -198,39 +222,24 @@ def _token_file(path, origin: str, token: str) -> None:
 
 def _stub_peer_requests(monkeypatch, public: bytes, envelope):
     """Simulate only the HTTP boundary between two synthetic origins."""
+    import httpx
+
     calls = []
-    public_response = {
+    pub_resp = {
         "key_id": key_id(public),
         "public_key": base64.b64encode(public).decode("ascii"),
     }
-    monkeypatch.setattr(
-        sync_cli, "_request", _request_stub(calls, public_response, envelope)
-    )
-    return calls
-
-
-def _request_stub(calls, public_response, envelope):
-    """Build a safe in-memory HTTP response function for the pair test."""
-    import httpx
 
     def request(origin, token, method, path, body=None):
         calls.append((origin, token, method, path, body))
-        value = _response_payload(path, public_response, envelope)
-        return _fake_response(httpx, origin, method, value)
+        req = httpx.Request(method, origin)
+        if method == "POST":
+            return httpx.Response(200, json={"created": False}, request=req)
+        payload = (
+            pub_resp if path == "instance-key"
+            else envelope.model_dump(mode="json")
+        )
+        return httpx.Response(200, json=payload, request=req)
 
-    return request
-
-
-def _response_payload(path, public_response, envelope):
-    """Select only protocol fixture data for a synthetic HTTP call."""
-    if path == "instance-key":
-        return public_response
-    return envelope.model_dump(mode="json")
-
-
-def _fake_response(httpx, origin: str, method: str, value):
-    """Return the expected fixture response for an API operation."""
-    request = httpx.Request(method, origin)
-    if method == "POST":
-        return httpx.Response(200, json={"created": False}, request=request)
-    return httpx.Response(200, json=value, request=request)
+    monkeypatch.setattr(sync_cli, "_request", request)
+    return calls

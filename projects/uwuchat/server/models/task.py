@@ -11,10 +11,10 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
-    Text,
 )
 
 from airunner_engine.database.base import BaseModel
+from airunner_engine.utils.crypto import UserEncryptedText
 
 
 class TaskStatus(str, Enum):
@@ -44,7 +44,9 @@ class Task(BaseModel):
         Integer, ForeignKey("chatbots.id"), nullable=True
     )
     title = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
+    description = Column(
+        UserEncryptedText("tasks.description"), nullable=True
+    )
     due_date = Column(Date, nullable=True)
     status = Column(
         String(32), nullable=False, default=TaskStatus.OPEN.value

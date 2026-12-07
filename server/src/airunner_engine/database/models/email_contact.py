@@ -22,7 +22,9 @@ class EmailContact(BaseModel):
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     email_address = Column(String(255), nullable=False, index=True)
-    display_name = Column(String(255), nullable=True)
+    display_name = Column(
+        UserEncryptedText("email_contacts.display_name"), nullable=True
+    )
     first_seen_at = Column(DateTime, nullable=True)
     last_seen_at = Column(DateTime, nullable=True)
     message_count_from = Column(Integer, nullable=False, default=0)

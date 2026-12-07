@@ -28,7 +28,7 @@ from urllib.parse import urlencode
 
 from airunner_engine.conf import settings
 from airunner_engine.contract_enums import ModelService
-from airunner_engine.utils.crypto.dek_cache import cache_evict, cache_set
+from airunner_engine.utils.crypto.dek_cache import cache_set
 from airunner_engine.utils.crypto.user_envelope import (
     DEFAULT_KDF_PARAMS,
     EnvelopeError,
@@ -52,14 +52,21 @@ from extensions.auth.server.email import (
     send_verification_email,
 )
 from extensions.auth.server.jwt import (
+    _OAUTH_HANDOFF_TTL,
+    _REFRESH_TOKEN_TTL,
     create_access_token,
     create_oauth_handoff_token,
     create_refresh_token,
     create_verification_token,
     decode_token,
 )
+from extensions.auth.server.key_lifecycle import (
+    backfill_user_encryption,
+    evict_account_key_caches,
+)
 from extensions.auth.server.limiter import limiter
 from extensions.auth.server.models import Account
+from extensions.auth.server.token_jti import consume_jti
 from extensions.auth.server.oauth import (
     decode_oauth_state,
     exchange_code,
@@ -710,8 +717,10 @@ async def login(request: Request, body: LoginRequest) -> TokenResponse:
         # ── User-controlled key envelope ──────────────────────────
         # Derive the KEK from the plaintext password (held only for
         # the duration of this request) and cache the unwrapped DEK.
-        password = body.password
-        _envelope_login_setup(session, account, password)
+        dek, uses_client_keys = _envelope_login_setup(
+            session, account, body.password
+        )
+        dek_unlocked = not uses_client_keys
 
         # Update last login
         account.last_login = datetime.datetime.now(datetime.timezone.utc)
@@ -720,28 +729,31 @@ async def login(request: Request, body: LoginRequest) -> TokenResponse:
 
         token_version = account.token_version or 0
         access_token = create_access_token(
-            account.id, account.tenant_schema, token_version
+            account.id,
+            account.tenant_schema,
+            token_version,
+            dek_unlocked=dek_unlocked,
         )
-        refresh_token = create_refresh_token(account.id, token_version)
+        refresh_token = create_refresh_token(
+            account.id,
+            token_version,
+            dek_unlocked=dek_unlocked,
+        )
         tenant_schema = account.tenant_schema
         account_id = account.id
 
     # Schedule lazy re-encryption of legacy rows as a background task
-    # so login stays fast.  This is fire-and-forget — failures are
-    # logged but must not prevent login.
-    _ = asyncio.ensure_future(
-        asyncio.to_thread(
-            _backfill_user_encryption, account_id, password
+    # using the already-unwrapped DEK (never the plaintext password).
+    if dek is not None:
+        _ = asyncio.ensure_future(
+            asyncio.to_thread(
+                _backfill_user_encryption, account_id, dek
+            )
         )
-    )
 
     # Notify project-specific handlers (e.g. email indexing recovery)
-    # that login completed.  SignalMediator dispatch is synchronous and
-    # local (in-process, no serialization), so passing the plaintext
-    # password is safe — same trust boundary as the function-call it
-    # replaces.  A handler that needs to do slow work must dispatch
-    # to its own background thread.  Wrap in try/except so a broken
-    # signal handler cannot affect login.
+    # that login completed, passing the unwrapped DEK rather than the
+    # user's plaintext password.
     from airunner_engine.contract_enums import SignalCode
     from airunner_engine.utils.application.signal_mediator import (
         SignalMediator,
@@ -756,7 +768,7 @@ async def login(request: Request, body: LoginRequest) -> TokenResponse:
             SignalCode.USER_LOGIN_COMPLETE,
             {
                 "account_id": account_id,
-                "password": password,
+                "dek": dek,
                 "tenant_key": tenant_key_from_schema(tenant_schema),
             },
         )
@@ -799,13 +811,14 @@ def _uses_client_keys(session, account_id: int) -> bool:
     )
 
 
-def _envelope_login_setup(session, account, password: str) -> None:
+def _envelope_login_setup(
+    session, account, password: str
+) -> tuple[bytes | None, bool]:
     """Derive KEK from password, unwrap (or backfill) the DEK, cache it.
 
-    Called inside the public-schema session during login, after password
-    verification succeeds but before tokens are issued.  The plaintext
-    *password* is never persisted and never leaves this function's scope
-    beyond the KEK derivation.
+    Returns ``(dek, uses_client_keys)``.  For A3-migrated Local Node
+    accounts, login proves identity only and returns ``(None, True)``
+    so the caller mints a locked session (``dek_unlocked=False``).
     """
     import logging as _logging
 
@@ -831,7 +844,7 @@ def _envelope_login_setup(session, account, password: str) -> None:
             "to the client-held unlock secret",
             account.id,
         )
-        return
+        return None, True
 
     if account.wrapped_dek is None:
         # ── Lazy backfill: first login after migration ───────────
@@ -853,242 +866,32 @@ def _envelope_login_setup(session, account, password: str) -> None:
             "DEK backfilled for account %d (first envelope login)",
             account.id,
         )
-    else:
-        # ── Normal unwrap ────────────────────────────────────────
-        try:
-            salt = decode_salt(account.dek_kdf_salt)
-            params = account.dek_kdf_params or dict(DEFAULT_KDF_PARAMS)
-            kek = derive_kek(password, salt, params=params)
-            dek = unwrap_dek(account.wrapped_dek, kek)
-            cache_set(int(account.id), dek)
-        except Exception:
-            _log.exception(
-                "DEK unwrap failed for account %d — wrong password or "
-                "corrupted wrapped key",
-                account.id,
-            )
-            # Don't block login — the user's session still works, but
-            # encryption/decryption of per-user columns will fail.
+        return dek, False
 
-
-def _backfill_user_encryption(account_id: int, password: str) -> None:
-    """Re-encrypt legacy rows from global key → user's DEK.
-
-    Runs as a background task after login (fire-and-forget).  Walks the
-    user's tenant schema and re-encrypts any rows in
-    ``agent_memories``, ``conversation_turns``, ``knowledge_facts``,
-    ``conversations``, and ``summaries`` that are still encrypted with
-    the global key.
-
-    This is a best-effort operation — failures are logged and retried
-    on the next login.
-    """
-    import logging as _logging
-
-    _log = _logging.getLogger("airunner.auth.backfill")
-
+    # ── Normal unwrap ────────────────────────────────────────────
     try:
-        from extensions.auth.server.models import Account
-        from extensions.auth.server.storage import public_session
-
-        # Look up the tenant schema for this account and capture
-        # envelope fields before the session closes (DetachedInstanceError).
-        with public_session() as pub_session:
-            account = (
-                pub_session.query(Account)
-                .filter(Account.id == account_id)
-                .first()
-            )
-            if account is None or account.wrapped_dek is None:
-                _log.warning(
-                    "Backfill skipped for account %d: no envelope",
-                    account_id,
-                )
-                return
-            tenant_schema = account.tenant_schema
-            dek_kdf_salt = account.dek_kdf_salt
-            dek_kdf_params = account.dek_kdf_params
-            wrapped_dek = account.wrapped_dek
-
-        from airunner_engine.utils.crypto.dek_cache import cache_set
-        from airunner_engine.utils.crypto.user_envelope import (
-            decode_salt,
-            derive_kek,
-            unwrap_dek,
-        )
-
-        # Derive the DEK for re-encryption.
-        salt = decode_salt(dek_kdf_salt)
-        kek = derive_kek(password, salt, params=dek_kdf_params)
-        dek = unwrap_dek(wrapped_dek, kek)
-        cache_set(account_id, dek)
-
-        from airunner_engine.utils.crypto.data_encryption import (
-            get_keyring,
-        )
-
-        keyring = get_keyring(required=False)
-        if keyring is None:
-            _log.info("No global keyring — backfill not needed")
-            return
-
-        from extensions.auth.server.storage import (
-            key_for_schema as tenant_key_from_schema,
-        )
-        from extensions.auth.server.storage import (
-            reset_tenant,
-            set_tenant,
-        )
-
-        tenant_key = tenant_key_from_schema(tenant_schema)
-        tenant_token = set_tenant(tenant_key)
-
-        try:
-            from extensions.auth.server.storage import (
-                tenant_session as tenant_session_scope,
-            )
-
-            with tenant_session_scope() as ts:
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "agent_memories",
-                    "summary",
-                    keyring,
-                    dek,
-                )
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "conversation_turns",
-                    "content",
-                    keyring,
-                    dek,
-                )
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "knowledge_facts",
-                    "fact_text",
-                    keyring,
-                    dek,
-                )
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "conversations",
-                    "summary",
-                    keyring,
-                    dek,
-                )
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "conversations",
-                    "value",
-                    keyring,
-                    dek,
-                )
-                _backfill_table(
-                    ts,
-                    _log,
-                    account_id,
-                    "summaries",
-                    "content",
-                    keyring,
-                    dek,
-                )
-        finally:
-            reset_tenant(tenant_token)
-
-        _log.info(
-            "Backfill complete for account %d",
-            account_id,
-        )
+        salt = decode_salt(account.dek_kdf_salt)
+        params = account.dek_kdf_params or dict(DEFAULT_KDF_PARAMS)
+        kek = derive_kek(password, salt, params=params)
+        dek = unwrap_dek(account.wrapped_dek, kek)
+        cache_set(int(account.id), dek)
+        return dek, False
     except Exception:
         _log.exception(
-            "Backfill failed for account %d",
-            account_id,
+            "DEK unwrap failed for account %d — wrong password or "
+            "corrupted wrapped key",
+            account.id,
         )
+        # Don't block login — the user's session still works, but
+        # encryption/decryption of per-user columns will fail.
+        return None, False
 
 
-def _backfill_table(
-    ts,
-    log,
-    account_id: int,
-    table_name: str,
-    column_name: str,
-    keyring,
-    dek: bytes,
+def _backfill_user_encryption(
+    account_id: int, dek_or_password: bytes | str
 ) -> None:
-    """Re-encrypt *column_name* in *table_name* with the user's DEK."""
-    from cryptography.fernet import Fernet
-    from sqlalchemy import text
-
-    # dek is already a base64-urlsafe-encoded Fernet key (it comes
-    # straight from Fernet.generate_key() — see generate_dek()), so it
-    # must be passed to Fernet() directly. Re-encoding it here produced
-    # a 44-byte "key" instead of the required 32, which is why this
-    # backfill was silently failing for every account.
-    user_fernet = Fernet(dek)
-    global_fernets = [Fernet(k) for k in keyring.decrypt_keys]
-
-    # Fetch rows that still look encrypted (Fernet prefix).
-    # table_name/column_name are hardcoded literals from the 6 call
-    # sites above -- never request-derived -- so this identifier
-    # interpolation is safe (identifiers can't be bind params).
-    rows = ts.execute(
-        text(
-            f"SELECT id, {column_name} FROM {table_name} "  # nosec B608
-            f"WHERE {column_name} LIKE 'gAAAAA%'"
-        )
-    ).fetchall()
-
-    if not rows:
-        return
-
-    re_encrypted = 0
-    for row_id, ciphertext in rows:
-        if ciphertext is None:
-            continue
-        raw = ciphertext.encode("utf-8")
-        # Try global keys
-        plaintext = None
-        for f in global_fernets:
-            try:
-                plaintext = f.decrypt(raw)
-                break
-            except Exception:
-                continue
-        if plaintext is None:
-            continue
-        # Re-encrypt with user's DEK
-        new_ciphertext = user_fernet.encrypt(plaintext).decode("utf-8")
-        # table_name/column_name are hardcoded literals (see above).
-        ts.execute(
-            text(
-                f"UPDATE {table_name} SET {column_name} = :val "  # nosec B608
-                f"WHERE id = :rid"
-            ),
-            {"val": new_ciphertext, "rid": row_id},
-        )
-        re_encrypted += 1
-        if re_encrypted % 100 == 0:
-            ts.flush()
-
-    ts.flush()
-    log.info(
-        "Backfill %s.%s: %d rows re-encrypted for account %d",
-        table_name,
-        column_name,
-        re_encrypted,
-        account_id,
-    )
+    """Upgrade legacy Fernet rows to HKDF + AES-256-GCM under user's DEK."""
+    backfill_user_encryption(account_id, dek_or_password)
 
 
 # ── Token refresh ───────────────────────────────────────────────────
@@ -1136,6 +939,18 @@ async def refresh(body: RefreshRequest) -> dict:
                 detail="Refresh token has been revoked",
             )
 
+        # Single-use refresh-token rotation + replay detection.
+        jti = payload.get("jti")
+        if jti and not consume_jti("refresh", str(jti), _REFRESH_TOKEN_TTL):
+            account.token_version = (account.token_version or 0) + 1
+            session.add(account)
+            session.flush()
+            evict_account_key_caches(account_id)
+            raise HTTPException(
+                status_code=401,
+                detail="Refresh token reuse detected — session revoked",
+            )
+
         token_version = account.token_version or 0
         dek_unlocked = bool(payload.get("dek_unlocked", True))
         new_access = create_access_token(
@@ -1144,9 +959,15 @@ async def refresh(body: RefreshRequest) -> dict:
             token_version,
             dek_unlocked=dek_unlocked,
         )
+        new_refresh = create_refresh_token(
+            account.id,
+            token_version,
+            dek_unlocked=dek_unlocked,
+        )
 
     return {
         "access_token": new_access,
+        "refresh_token": new_refresh,
         "token_type": "bearer",
     }
 
@@ -1209,9 +1030,8 @@ async def logout(account_id: int = Depends(require_auth)) -> dict:
         account.token_version = (account.token_version or 0) + 1
         session.add(account)
 
-    # Evict the DEK from the process-local cache immediately so a
-    # stolen access token can't decrypt user data indefinitely.
-    cache_evict(account_id)
+    # Evict DEK, FHE/PQ context, and Redis relay entries immediately.
+    evict_account_key_caches(account_id)
 
     return {"message": "Logged out"}
 
@@ -1581,7 +1401,8 @@ async def password_reset_confirm(
             account.dek_kdf_salt = encoded_salt
             account.dek_kdf_params = dict(DEFAULT_KDF_PARAMS)
             account.dek_version = (account.dek_version or 1) + 1
-            cache_evict(int(token_row.account_id))
+
+        evict_account_key_caches(int(token_row.account_id))
 
         # The email reset cannot preserve a recovery wrapper when it
         # changes (or lacks) the account's DEK envelope.
@@ -1819,14 +1640,8 @@ async def delete_me(
     # tenant session can use its own connection.
     _drop_tenant_schema(tenant_schema)
 
-    # Evict DEK from cache
-    try:
-        from airunner_engine.utils.crypto.dek_cache import (
-            cache_evict,
-        )
-        cache_evict(account_id)
-    except Exception:
-        pass
+    # Evict DEK, FHE/PQ context, and relay entries from caches.
+    evict_account_key_caches(account_id)
 
     return {
         "message": (
@@ -2060,23 +1875,45 @@ async def oauth_exchange(
             status_code=400,
             detail="Invalid or expired OAuth code",
         )
+    jti = payload.get("jti")
+    if not jti or not consume_jti(
+        "oauth_handoff", str(jti), _OAUTH_HANDOFF_TTL
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="OAuth code already used or invalid",
+        )
 
     account_id = int(payload["sub"])
     with public_session() as session:
         account = session.query(Account).filter(
             Account.id == account_id
         ).first()
-        if account is None or not account.is_active:
+        if account is None or not account.is_active or account.deleted:
             raise HTTPException(
                 status_code=401,
                 detail="Account not found or disabled",
             )
+        if account.is_banned:
+            raise HTTPException(status_code=403, detail="Account is banned")
+        if account.is_suspended:
+            raise HTTPException(
+                status_code=403, detail="Account is suspended",
+            )
 
         token_version = account.token_version or 0
+        dek_unlocked = not _uses_client_keys(session, int(account.id))
         access_token = create_access_token(
-            account.id, account.tenant_schema, token_version
+            account.id,
+            account.tenant_schema,
+            token_version,
+            dek_unlocked=dek_unlocked,
         )
-        refresh_token = create_refresh_token(account.id, token_version)
+        refresh_token = create_refresh_token(
+            account.id,
+            token_version,
+            dek_unlocked=dek_unlocked,
+        )
         tenant_schema = account.tenant_schema
 
     return TokenResponse(

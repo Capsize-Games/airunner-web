@@ -24,6 +24,7 @@ from projects.uwuchat.server.portable.signed_snapshot import (
     verify_snapshot,
 )
 from projects.uwuchat.server.portable.signing_keys import (
+    algorithm_for_key,
     key_id,
     load_private_key,
     public_key_bytes,
@@ -90,9 +91,11 @@ async def portable_instance_key(
 ) -> dict:
     """Return this instance's public key to an authenticated owner."""
     del account_id
-    public_key = public_key_bytes(load_private_key())
+    private_key = load_private_key()
+    public_key = public_key_bytes(private_key)
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "algorithm": algorithm_for_key(private_key),
         "key_id": key_id(public_key),
         "public_key": base64.b64encode(public_key).decode("ascii"),
     }

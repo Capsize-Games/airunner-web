@@ -1,9 +1,9 @@
-"""Shared, table-agnostic FHE candidate scoring.
+"""Shared, table-agnostic encrypted embedding candidate scoring.
 
-Extracted from ``knowledge_rag.py::_fhe_score_candidates`` so that
-every table with FHE-encrypted embeddings (``KnowledgeFact``,
-``ConversationTurn``, ``EmailBodyChunk``) uses the same loop — one
-bug fix in one copy cannot silently leave the others broken.
+Supports both post-quantum ML-KEM-1024 + AES-256-GCM sealed embeddings
+(fast exact dot product in RAM) and legacy TenSEAL CKKS ciphertexts.
+Populates the in-process secret-context cache on miss so repeated queries
+avoid repeated DB lookups and unwraps, while logout/reset/delete evict it.
 """
 
 from __future__ import annotations
@@ -13,17 +13,73 @@ from typing import Any, Callable
 
 import numpy as np
 
+from airunner_engine.utils.crypto.pq_embeddings import (
+    PqEmbeddingContext,
+    is_pq_vector_bytes,
+)
+
 logger = logging.getLogger(__name__)
 
-
-# Maximum candidates scored with FHE before returning top-k.
-# Homomorphic dot products are orders of magnitude slower than the
-# pgvector operator they replace, and there is no ciphertext equivalent
-# of an ANN index (HNSW/IVF).  Cost scales linearly with candidate
-# count, so we conservatively cap at 100 and order by recency as a
-# cheap pre-ranking signal.
+# Keep FHE_CANDIDATE_CAP = 100 for backward-compatible callers/tests;
+# PQ sealed scoring supports much larger candidate pools cleanly.
 FHE_CANDIDATE_CAP: int = 100
-"""Maximum number of candidates scored with FHE per search query."""
+PQ_EMBEDDING_CANDIDATE_CAP: int = 1000
+
+
+def _resolve_secret_context(account_id: int):
+    """Fetch cached secret context or unwrap from DB and populate cache."""
+    from airunner_engine.database.models.fhe_key_material import FheKeyMaterial
+    from airunner_engine.utils.crypto.dek_cache import get_user_dek
+    from airunner_engine.utils.crypto.fhe_cache import (
+        fhe_cache_get,
+        fhe_cache_set,
+    )
+    from airunner_engine.utils.crypto.fhe_key_wrap import unwrap_secret_context
+
+    secret_ctx = fhe_cache_get(account_id)
+    if secret_ctx is not None:
+        return secret_ctx
+    row = (
+        FheKeyMaterial.objects.query()
+        .filter(FheKeyMaterial.account_id == account_id)
+        .first()
+    )
+    if row is None:
+        logger.warning(
+            "No FHE/PQ key material for account %d — skipping search",
+            account_id,
+        )
+        return None
+    dek = get_user_dek()
+    if dek is None:
+        logger.warning(
+            "No DEK available for account %d — skipping encrypted search",
+            account_id,
+        )
+        return None
+    secret_ctx = unwrap_secret_context(row.secret_key_wrapped, dek)
+    fhe_cache_set(account_id, secret_ctx)
+    return secret_ctx
+
+
+def _score_candidate(
+    ciphertext: bytes, secret_ctx, query_arr: np.ndarray
+) -> float:
+    """Score one encrypted embedding vector against *query_arr*."""
+    if isinstance(secret_ctx, PqEmbeddingContext) and is_pq_vector_bytes(
+        ciphertext
+    ):
+        vec = secret_ctx.open_vector(ciphertext)
+        return float(np.dot(vec, query_arr))
+    from airunner_engine.utils.crypto.fhe_helpers import (
+        compute_encrypted_dot_product,
+        decrypt_scalar,
+        deserialize_ciphertext,
+    )
+
+    ct_vec = deserialize_ciphertext(ciphertext, secret_ctx)
+    enc_scalar = compute_encrypted_dot_product(ct_vec, query_arr)
+    return decrypt_scalar(enc_scalar, secret_ctx)
 
 
 def fhe_similarity_rank(
@@ -33,66 +89,12 @@ def fhe_similarity_rank(
     normalized_query: list[float],
     top_k: int,
 ) -> list[tuple[Any, float]]:
-    """Score *candidates* via FHE dot-product, return top-k sorted.
-
-    Args:
-        candidates: Pre-filtered rows with non-NULL embedding_enc.
-        get_ciphertext: Callable extracting ``embedding_enc`` bytes
-            from a single row (``row → bytes | None``).
-        account_id: Account ID for FHE secret-context resolution.
-        normalized_query: L2-normalized query vector (plaintext).
-        top_k: Max results to return. The full list is scored but
-            only the top *top_k* are returned.
-
-    Returns:
-        List of ``(row, score)`` sorted by score descending,
-        at most *top_k* entries.
-    """
-    from airunner_engine.utils.crypto.fhe_helpers import (
-        compute_encrypted_dot_product,
-        decrypt_scalar,
-        deserialize_ciphertext,
-    )
-    from airunner_engine.utils.crypto.fhe_cache import (
-        fhe_cache_get,
-    )
-    from airunner_engine.utils.crypto.fhe_key_wrap import (
-        unwrap_secret_context,
-    )
-    from airunner_engine.database.models.fhe_key_material import (
-        FheKeyMaterial,
-    )
-    from airunner_engine.utils.crypto.dek_cache import (
-        get_user_dek,
-    )
-
+    """Score *candidates* via encrypted dot-product, return top-k sorted."""
     if top_k <= 0:
         return []
-
-    # Get the secret context (cached or unwrap from DB).
-    secret_ctx = fhe_cache_get(account_id)
+    secret_ctx = _resolve_secret_context(account_id)
     if secret_ctx is None:
-        row = FheKeyMaterial.objects.query().filter(
-            FheKeyMaterial.account_id == account_id,
-        ).first()
-        if row is None:
-            logger.warning(
-                "No FHE key material for account %d — "
-                "skipping FHE search",
-                account_id,
-            )
-            return []
-        dek = get_user_dek()
-        if dek is None:
-            logger.warning(
-                "No DEK available for account %d — "
-                "skipping FHE search",
-                account_id,
-            )
-            return []
-        secret_ctx = unwrap_secret_context(
-            row.secret_key_wrapped, dek,
-        )
+        return []
 
     query_arr = np.array(normalized_query, dtype=np.float64)
     scored: list[tuple[Any, float]] = []
@@ -101,16 +103,10 @@ def fhe_similarity_rank(
         if ciphertext is None:
             continue
         try:
-            ct_vec = deserialize_ciphertext(ciphertext, secret_ctx)
-            enc_scalar = compute_encrypted_dot_product(
-                ct_vec, query_arr,
-            )
-            score = decrypt_scalar(enc_scalar, secret_ctx)
+            score = _score_candidate(ciphertext, secret_ctx, query_arr)
             scored.append((candidate, score))
         except Exception as exc:
-            logger.error(
-                "FHE scoring failed for candidate: %s", exc,
-            )
+            logger.error("Encrypted embedding scoring failed: %s", exc)
             continue
     scored.sort(key=lambda x: x[1], reverse=True)
     return scored[:top_k]
@@ -118,5 +114,6 @@ def fhe_similarity_rank(
 
 __all__ = [
     "FHE_CANDIDATE_CAP",
+    "PQ_EMBEDDING_CANDIDATE_CAP",
     "fhe_similarity_rank",
 ]

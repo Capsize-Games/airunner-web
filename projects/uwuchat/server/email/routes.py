@@ -232,7 +232,7 @@ def _do_disconnect(user_id: int) -> dict:
             session.query(EmailAccount).filter(
                 EmailAccount.id.in_(account_ids),
             ).update(
-                {"deleted": True},
+                {"deleted": True, "credential_ciphertext": ""},
                 synchronize_session=False,
             )
         session.commit()

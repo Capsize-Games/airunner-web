@@ -215,3 +215,30 @@ def test_restored_node_boots_and_login_works(
         node.close()
         if saved is not None:
             os.environ["AIRUNNER_JWT_SECRET"] = saved
+
+
+def test_encrypted_backup_round_trip_and_wrong_passphrase_rejected(
+    source: SimpleNamespace, tmp_path: Path,
+) -> None:
+    """Passphrase-encrypted backups resist tampering and wrong keys."""
+    enc_path = tmp_path / "node.tar.enc"
+    create_backup(source.config, enc_path, passphrase="backup-passphrase-42!")
+    raw = enc_path.read_bytes()
+    assert raw.startswith(b"AIRBKP1\x00")
+    assert source.config.jwt_secret_path.read_bytes() not in raw
+
+    target_fail = tmp_path / "fail-target"
+    with pytest.raises(LocalNodeOperatorError):
+        restore_backup(_config(target_fail), enc_path, force=False)
+    with pytest.raises(LocalNodeOperatorError):
+        restore_backup(
+            _config(target_fail), enc_path, force=False, passphrase="wrong"
+        )
+    assert not (target_fail / "airunner.db").exists()
+
+    target_ok = tmp_path / "ok-target"
+    restore_backup(
+        _config(target_ok), enc_path, force=False,
+        passphrase="backup-passphrase-42!",
+    )
+    assert (target_ok / "airunner.db").is_file()

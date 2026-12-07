@@ -10,11 +10,10 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
-    Text,
 )
 
 from airunner_engine.database.base import BaseModel
-from airunner_engine.database.db.dialect_types import json_variant
+from airunner_engine.utils.crypto import UserEncryptedText
 
 
 class Post(BaseModel):
@@ -26,8 +25,10 @@ class Post(BaseModel):
     chatbot_id = Column(
         Integer, ForeignKey("chatbots.id"), nullable=False, index=True
     )
-    content = Column(Text, nullable=True)
-    context_snapshot = Column(json_variant(), nullable=True)
+    content = Column(UserEncryptedText("posts.content"), nullable=True)
+    context_snapshot = Column(
+        UserEncryptedText("posts.context_snapshot"), nullable=True
+    )
     visibility = Column(String(16), nullable=False, default="public")
     created_at = Column(
         DateTime, nullable=False, default=datetime.datetime.utcnow

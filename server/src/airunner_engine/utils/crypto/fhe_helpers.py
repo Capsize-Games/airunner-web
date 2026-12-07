@@ -1,98 +1,52 @@
-"""CKKS homomorphic encryption helpers for embedding vectors.
+"""Encrypted embedding vector helpers (ML-KEM-1024 default + legacy CKKS).
 
-Uses TenSEAL (wraps Microsoft SEAL) to provide CPU-only CKKS
-operations. The module handles:
-
-* Context generation sized for EMBEDDING_DIM (1024) with CKKS
-  parameters that support one ciphertext×plaintext dot-product.
-* L2 normalization of embedding vectors before encryption.
-* Encryption of plaintext vectors into serialized ciphertext bytes.
-* Deserialization and dot-product of ciphertext with plaintext query.
-* Scalar decryption of dot-product results.
-
-Parameter rationale
---------------------
-
-:data:`POLY_MODULUS_DEGREE` = 8192
-    Gives 4096 CKKS slots.  1024-dimensional embeddings fit
-    comfortably with room for the internal rescaling that occurs
-    during dot-product accumulation (the ciphertext rotates and
-    adds across slots, which benefits from extra slot headroom).
-
-:data:`COEFF_MOD_BIT_SIZES` = [60, 40, 40, 60]
-    Provides ~200 bits of total modulus, supporting one
-    ciphertext×plaintext multiplication followed by the ~log₂(N)
-    rotations needed to sum slots into a scalar.  The 60-bit
-    "special primes" at the ends provide noise margin; the two
-    40-bit middle primes are consumed by the multiply.
-
-:data:`GLOBAL_SCALE` = 2**40
-    Matches the 40-bit middle primes.  After one multiply the
-    scale squares to 2⁸⁰, then rescaling (mod-switch down by one
-    40-bit prime) brings it back to 2⁴⁰ for output.
-
-These parameters were chosen following TenSEAL's recommended
-defaults for CKKS.  For 1024-slot vectors with a single
-ciphertext×plaintext dot-product, 8192/200-bit is conservative
-and works reliably on CPU-only deployments.
-
+New accounts use NIST FIPS 203 ML-KEM-1024 + HKDF-SHA256 + AES-256-GCM
+(IND-CCA2, CNSA 2.0) via :class:`PqEmbeddingContext`.  Legacy TenSEAL
+CKKS contexts and ciphertexts remain fully readable so existing tenant
+rows keep working transparently during migration.
 """
+
 from __future__ import annotations
 
+import logging
 from typing import Optional
+
 import numpy as np
 
-
-# TenSEAL is imported lazily in the helper functions below so that
-# module-level imports succeed even before the package is installed.
-# The first call to any public function will trigger the import.
-
-
-# ── CKKS parameters (see module docstring for rationale) ─────────
+from airunner_engine.utils.crypto.pq_embeddings import (
+    PqEmbeddingContext,
+    is_pq_public_bytes,
+    is_pq_scalar_bytes,
+    is_pq_secret_bytes,
+    is_pq_vector_bytes,
+    seal_pq_scalar,
+)
 
 POLY_MODULUS_DEGREE: int = 8192
-"""Polynomial modulus degree — must be a power of 2."""
-
 COEFF_MOD_BIT_SIZES: list[int] = [60, 40, 40, 60]
-"""Bit sizes for the coefficient modulus chain."""
-
 GLOBAL_SCALE: int = 2**40
-"""Default scale for encoding floating-point values into CKKS."""
-
 EMBEDDING_DIM: int = 1024
-"""Expected embedding vector dimension.  Must match
-``document_chunk.EMBEDDING_DIM``."""
-
-
-# ── Lazy import ──────────────────────────────────────────────────
 
 _ts = None
 
 
 def _tenseal():
-    """Return the ``tenseal`` module, importing it on first access."""
+    """Return the ``tenseal`` module, importing it lazily for legacy rows."""
     global _ts
     if _ts is None:
         import tenseal as ts
+
         _ts = ts
     return _ts
 
 
-# ── Context ──────────────────────────────────────────────────────
+def generate_fhe_context() -> tuple[PqEmbeddingContext, PqEmbeddingContext]:
+    """Create a fresh post-quantum ML-KEM-1024 embedding key pair."""
+    return PqEmbeddingContext.generate_pair()
 
 
-def generate_fhe_context() -> tuple:
-    """Create a fresh TenSEAL CKKS context pair.
-
-    Returns:
-        ``(public_context, secret_context)`` where *public_context*
-        is serializable (contains Galois + relin keys but NOT the
-        secret key) and *secret_context* holds the full secret key.
-
-    The public context is **not sensitive** — it can be stored in
-    the database.  The secret context must be wrapped with the
-    account DEK before storage (see :mod:`.fhe_key_wrap`).
-    """
+def generate_legacy_ckks_context() -> tuple:
+    """Create a legacy TenSEAL CKKS context pair (compatibility/tests)."""
     ts = _tenseal()
     context = ts.context(
         ts.SCHEME_TYPE.CKKS,
@@ -102,44 +56,27 @@ def generate_fhe_context() -> tuple:
     context.global_scale = GLOBAL_SCALE
     context.generate_galois_keys()
     context.generate_relin_keys()
-
-    # Make the context public (strip secret key) for the
-    # serializable version we store in the DB.
     public_context = context.copy()
     public_context.make_context_public()
-
     return public_context, context
 
 
 def public_context_from_bytes(data: bytes):
-    """Deserialize a public (secret-key-free) TenSEAL context."""
-    ts = _tenseal()
-    return ts.context_from(data)
+    """Deserialize a PQ public context or legacy TenSEAL public context."""
+    if is_pq_public_bytes(data):
+        return PqEmbeddingContext.from_public_bytes(data)
+    return _tenseal().context_from(data)
 
 
 def secret_context_from_bytes(data: bytes):
-    """Deserialize a full TenSEAL context including the secret key.
-
-    This should only be used after unwrapping the stored secret
-    context with the account DEK.
-    """
-    ts = _tenseal()
-    return ts.context_from(data)
-
-
-# ── Vector helpers ───────────────────────────────────────────────
+    """Deserialize a PQ secret context or legacy TenSEAL secret context."""
+    if is_pq_secret_bytes(data):
+        return PqEmbeddingContext.from_secret_bytes(data)
+    return _tenseal().context_from(data)
 
 
 def l2_normalize(vec: list[float]) -> np.ndarray:
-    """L2-normalize *vec* in-place (returns a new numpy array).
-
-    Cosine similarity of two unit vectors equals their dot product,
-    so a plain dot product on normalized vectors is a correct
-    drop-in replacement for pgvector ``cosine_distance``.
-
-    Returns a zero vector when the input norm is zero (empty embedding
-    or all-zeros — should not happen in practice but handled safely).
-    """
+    """Return an L2-normalized float64 numpy array (or zero vector)."""
     arr = np.array(vec, dtype=np.float64)
     norm = np.linalg.norm(arr)
     if norm < 1e-12:
@@ -147,160 +84,104 @@ def l2_normalize(vec: list[float]) -> np.ndarray:
     return arr / norm
 
 
-# ── Encryption ───────────────────────────────────────────────────
-
-
 def encrypt_embedding(
     normalized_vector: np.ndarray,
     public_context,
 ) -> bytes:
-    """Encrypt an L2-normalized embedding vector into ciphertext bytes.
-
-    Args:
-        normalized_vector: Already L2-normalized numpy array of
-            shape ``(EMBEDDING_DIM,)``.
-        public_context: A TenSEAL context with the secret key
-            stripped (as returned by :func:`generate_fhe_context`).
-
-    Returns:
-        Serialized ``CKKSVector`` ciphertext bytes suitable for
-        storage in ``KnowledgeFact.embedding_enc``.
-    """
+    """Encrypt an L2-normalized embedding vector into ciphertext bytes."""
+    if isinstance(public_context, PqEmbeddingContext):
+        return public_context.seal_vector(normalized_vector)
     ts = _tenseal()
-    # TenSEAL CKKSVector encrypts the input as a single ciphertext.
-    ckks_vec = ts.CKKSVector(
-        public_context,
-        normalized_vector.tolist(),
-    )
+    ckks_vec = ts.CKKSVector(public_context, normalized_vector.tolist())
     return ckks_vec.serialize()
 
 
-def deserialize_ciphertext(
-    data: bytes,
-    secret_context,
-):
-    """Deserialize ciphertext bytes back into a CKKSVector.
-
-    Args:
-        data: Raw bytes from ``KnowledgeFact.embedding_enc``.
-        secret_context: Full TenSEAL context (with secret key),
-            obtained from the FHE cache after DEK unwrap.
-
-    Returns:
-        A ``tenseal.CKKSVector`` ready for dot-product operations.
-    """
-    ts = _tenseal()
-    return ts.CKKSVector.load(secret_context, data)
-
-
-# ── Search operations ────────────────────────────────────────────
+def deserialize_ciphertext(data: bytes, secret_context):
+    """Deserialize a PQ sealed vector or legacy TenSEAL CKKSVector."""
+    if isinstance(secret_context, PqEmbeddingContext) or is_pq_vector_bytes(
+        data
+    ):
+        if not isinstance(secret_context, PqEmbeddingContext):
+            raise ValueError("PQ ciphertext requires a PQ secret context")
+        return (secret_context.open_vector(data), secret_context.scalar_key())
+    return _tenseal().CKKSVector.load(secret_context, data)
 
 
 def compute_encrypted_dot_product(
     ciphertext_vec,
     normalized_query: np.ndarray,
 ) -> bytes:
-    """Compute dot(ciphertext, plaintext) → encrypted scalar.
-
-    Uses TenSEAL's ``CKKSVector.dot()`` which performs
-    ciphertext×plaintext element-wise multiplication followed by
-    summing across slots.  The query vector is plaintext (never
-    persisted, freshly computed per request).
-
-    Args:
-        ciphertext_vec: Deserialized ``CKKSVector``.
-        normalized_query: L2-normalized numpy query vector.
-
-    Returns:
-        Encrypted scalar as bytes — decrypt with
-        :func:`decrypt_scalar`.
-    """
-    # TenSEAL CKKSVector.dot takes a plaintext list and returns
-    # a new CKKSVector containing the encrypted scalar in each slot.
+    """Compute dot(vector, query) and return a serialized scalar result."""
+    if isinstance(ciphertext_vec, tuple) and len(ciphertext_vec) == 2:
+        vec, scalar_key = ciphertext_vec
+        score = float(np.dot(vec, normalized_query))
+        return seal_pq_scalar(score, scalar_key)
     result = ciphertext_vec.dot(normalized_query.tolist())
     return result.serialize()
 
 
 def decrypt_scalar(encrypted_scalar: bytes, secret_context) -> float:
-    """Decrypt a dot-product result back to a Python float.
-
-    Args:
-        encrypted_scalar: Serialized CKKSVector containing the
-            encrypted dot-product scalar.
-        secret_context: Full TenSEAL context with secret key.
-
-    Returns:
-        The decrypted cosine-similarity score as a float.
-    """
-    ts = _tenseal()
-    vec = ts.CKKSVector.load(secret_context, encrypted_scalar)
-    # The decrypted result is a list with the scalar replicated
-    # across all slots.  Return the first element.
+    """Decrypt a dot-product scalar result back to a Python float."""
+    if is_pq_scalar_bytes(encrypted_scalar):
+        if not isinstance(secret_context, PqEmbeddingContext):
+            raise ValueError("PQ scalar requires a PQ secret context")
+        return secret_context.open_scalar(encrypted_scalar)
+    vec = _tenseal().CKKSVector.load(secret_context, encrypted_scalar)
     decrypted = vec.decrypt()
-    if decrypted is None:
-        return 0.0
-    return float(decrypted[0])
+    return 0.0 if decrypted is None else float(decrypted[0])
 
 
 def decrypt_embedding(
     data: bytes,
     secret_context,
 ) -> Optional[list[float]]:
-    """Decrypt an embedding ciphertext back to a plaintext vector.
-
-    Used only for benchmarks and tests — never in the production
-    search path.
-
-    Args:
-        data: Serialized CKKSVector ciphertext.
-        secret_context: Full TenSEAL context with secret key.
-
-    Returns:
-        Decrypted vector as list[float], or None on failure.
-    """
-    ts = _tenseal()
-    try:
-        vec = ts.CKKSVector.load(secret_context, data)
-        result = vec.decrypt()
-        if result is None:
+    """Decrypt an embedding ciphertext back to a plaintext vector."""
+    if isinstance(secret_context, PqEmbeddingContext) or is_pq_vector_bytes(
+        data
+    ):
+        if not isinstance(secret_context, PqEmbeddingContext):
             return None
-        return [float(x) for x in result]
+        try:
+            return [float(x) for x in secret_context.open_vector(data)]
+        except Exception:
+            return None
+    try:
+        vec = _tenseal().CKKSVector.load(secret_context, data)
+        result = vec.decrypt()
+        return None if result is None else [float(x) for x in result]
     except Exception:
         return None
 
 
 def check_fhe_available() -> None:
-    """Verify TenSEAL is importable at startup; log CRITICAL if not.
+    """Verify ML-KEM-1024 and legacy TenSEAL availability at startup."""
+    log = logging.getLogger(__name__)
+    try:
+        from cryptography.hazmat.primitives.asymmetric.mlkem import (
+            MLKEM1024PrivateKey,
+        )
 
-    FHE encrypted-embedding search is core architecture — embedding_enc
-    columns are written unconditionally whenever FHE key material exists,
-    with no feature-flag gate.  A missing TenSEAL library means every
-    ``embedding_enc`` column is empty and every FHE search path silently
-    falls back to plaintext scoring.  This check makes that
-    misconfiguration impossible to miss in logs/monitoring.
-
-    The server is NOT prevented from booting — the FHE ranking path has
-    a safe degrade (skip FHE and fall back to plaintext scoring).
-
-    Call this once at application startup, after logging is configured.
-    """
-    import logging as _logging
-
+        _ = MLKEM1024PrivateKey
+        log.info(
+            "ML-KEM-1024 (FIPS 203) loaded — post-quantum sealed embedding "
+            "search is active"
+        )
+    except ImportError:
+        log.critical(
+            "ML-KEM-1024 unavailable in cryptography — post-quantum sealed "
+            "embeddings cannot be created."
+        )
     try:
         import tenseal
     except ImportError:
-        _logging.getLogger(__name__).critical(
+        log.critical(
             "The TenSEAL library is not installed in this environment. "
-            "FHE encrypted-embedding search is non-functional — all "
-            "embedding_enc columns are empty and every FHE search path "
-            "will silently fall back to plaintext scoring. Rebuild the "
-            "server image (docker/Dockerfile) to include the tenseal "
-            "dependency declared in server/package_metadata.py."
+            "Legacy CKKS FHE encrypted-embedding search is unavailable."
         )
         return
-
-    _logging.getLogger(__name__).info(
-        "TenSEAL %s loaded — FHE encrypted-embedding search is available",
+    log.info(
+        "TenSEAL %s loaded — legacy FHE encrypted-embedding compatibility "
+        "is available",
         tenseal.__version__,
     )
 
@@ -317,6 +198,7 @@ __all__ = [
     "deserialize_ciphertext",
     "encrypt_embedding",
     "generate_fhe_context",
+    "generate_legacy_ckks_context",
     "l2_normalize",
     "public_context_from_bytes",
     "secret_context_from_bytes",

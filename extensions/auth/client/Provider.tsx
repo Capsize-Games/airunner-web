@@ -187,8 +187,13 @@ export const Provider: FC<{ children: ReactNode }> = ({ children }) => {
       const storedRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
       if (!storedRefresh) return;
       try {
-        const { access_token } = await refreshAccessToken(storedRefresh);
+        const { access_token, refresh_token } = await refreshAccessToken(
+          storedRefresh,
+        );
         localStorage.setItem(ACCESS_TOKEN_KEY, access_token);
+        if (refresh_token) {
+          localStorage.setItem(REFRESH_TOKEN_KEY, refresh_token);
+        }
         setAccessToken(access_token);
         scheduleTokenRefresh(access_token);
       } catch {
@@ -220,10 +225,13 @@ export const Provider: FC<{ children: ReactNode }> = ({ children }) => {
 
     import("./sessionRestore")
       .then(({ restoreSession }) => restoreSession(token, refresh))
-      .then(({ accessToken, profile }) => {
+      .then(({ accessToken, refreshToken: rotatedRefresh, profile }) => {
         if (accessToken !== token) {
           localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
           setAccessToken(accessToken);
+        }
+        if (rotatedRefresh) {
+          localStorage.setItem(REFRESH_TOKEN_KEY, rotatedRefresh);
         }
         setUser(profile);
         setIsCheckingAuth(false);

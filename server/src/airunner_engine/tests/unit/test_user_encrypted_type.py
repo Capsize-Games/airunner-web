@@ -60,10 +60,23 @@ class TestProcessResultValueRoundTrip:
         ):
             col.process_bind_param(original, None)
 
-    def test_decrypt_fallback_deserializes_marker_plaintext(
-        self,
+    def test_unencrypted_value_fails_closed_by_default(self) -> None:
+        """Unencrypted values are refused by default (downgrade defense)."""
+        original = [{"role": "assistant", "content": "Hi"}]
+        marker_text = serialized_list(original)
+        col = make_type()
+        with patched_keys(
+            dek=b"not-a-valid-dek-value", keyring=None
+        ), pytest.raises(
+            DataEncryptionError, match="refusing plaintext downgrade"
+        ):
+            col.process_result_value(marker_text, None)
+
+    def test_legacy_plaintext_opt_in_deserializes_marker(
+        self, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        """Marker plaintext is deserialized after failed decrypt."""
+        """Marker plaintext reads only when legacy opt-in flag is set."""
+        monkeypatch.setenv("AIRUNNER_ALLOW_LEGACY_PLAINTEXT_READ", "1")
         original = [{"role": "assistant", "content": "Hi"}]
         marker_text = serialized_list(original)
         col = make_type()
@@ -71,10 +84,7 @@ class TestProcessResultValueRoundTrip:
             dek=b"not-a-valid-dek-value", keyring=None
         ):
             read_back = col.process_result_value(marker_text, None)
-        assert read_back == original, (
-            "Marker-prefixed plaintext must deserialize "
-            "back to the original list"
-        )
+        assert read_back == original
 
 
 class TestDeserializeSafety:

@@ -24,20 +24,19 @@ from typing import Optional
 
 from airunner_engine.database.models.entity import Entity
 from airunner_engine.database.session import session_scope
+from airunner_engine.utils.crypto.aead import (
+    PURPOSE_ENTITY_INDEX,
+    derive_subkey,
+    derive_subkey_from_bytes,
+)
 from airunner_engine.utils.crypto.data_encryption import (
     DataEncryptionError,
 )
+from airunner_engine.utils.crypto.dek_cache import get_user_dek
 
 logger = logging.getLogger(__name__)
 
-# Server-side key for the HMAC blind index.  Falls back to
-# AIRUNNER_JWT_SECRET for dev; production must set a dedicated
-# AIRUNNER_ENTITY_LOOKUP_KEY to avoid reusing JWT signing materials
-# for an unrelated cryptographic purpose.
-_LOOKUP_KEY = (
-    os.environ.get("AIRUNNER_ENTITY_LOOKUP_KEY", "")
-    or os.environ.get("AIRUNNER_JWT_SECRET", "")
-).encode()[:32]
+_LOOKUP_HASH_HEX_LEN = 32
 
 _RECOGNIZED_TYPES = frozenset({
     "person", "place", "thing", "concept", "organization", "event",
@@ -95,7 +94,13 @@ def resolve_entity(
     if entity_type not in _RECOGNIZED_TYPES:
         entity_type = "person"
 
-    lookup_hash = _compute_lookup_hash(name)
+    try:
+        lookup_hash = _compute_lookup_hash(name)
+    except DataEncryptionError:
+        logger.warning(
+            "Entity resolution skipped: no DEK or lookup key available"
+        )
+        return None
     tenant_key = _resolve_tenant_key()
     cache_key = (tenant_key, chatbot_id, lookup_hash)
     with _cache_lock:
@@ -113,6 +118,37 @@ def resolve_entity(
                 _resolved_cache.clear()
             _resolved_cache[cache_key] = entity_id
     return entity_id
+
+
+def _create_entity_row(
+    session,
+    name: str,
+    chatbot_id: int,
+    lookup_hash: str,
+    entity_type: str,
+    source_type: str,
+    source_ref_table: str | None,
+    source_ref_id: int | None,
+) -> Optional[int]:
+    """Insert a new Entity row and return its ID, or None on failure."""
+    try:
+        row = Entity(
+            entity_type=entity_type,
+            chatbot_id=chatbot_id,
+            display_name_ct=name,
+            name_lookup_hash=lookup_hash,
+            source_type=source_type,
+            source_ref_table=source_ref_table,
+            source_ref_id=source_ref_id,
+        )
+        session.add(row)
+        session.flush()
+        return row.id
+    except Exception as exc:
+        logger.warning(
+            "Failed to create Entity for name hash=%s: %s", lookup_hash, exc,
+        )
+        return None
 
 
 def _resolve_entity_uncached(
@@ -137,12 +173,6 @@ def _resolve_entity_uncached(
                 .first()
             )
         except DataEncryptionError:
-            # A legacy row encrypted under a since-rotated/expired DEK
-            # can't be decrypted here — same fail-open philosophy as
-            # the create path below (prefer a duplicate entity over
-            # crashing the whole sync). Without this, one stale row
-            # silently kills the entire task with no further progress
-            # or completion ever written.
             logger.warning(
                 "Entity lookup hit undecryptable row for hash=%s — "
                 "treating as not-found",
@@ -151,26 +181,10 @@ def _resolve_entity_uncached(
             existing = None
         if existing is not None:
             return existing.id
-
-        try:
-            row = Entity(
-                entity_type=entity_type,
-                chatbot_id=chatbot_id,
-                display_name_ct=name,
-                name_lookup_hash=lookup_hash,
-                source_type=source_type,
-                source_ref_table=source_ref_table,
-                source_ref_id=source_ref_id,
-            )
-            session.add(row)
-            session.flush()
-            return row.id
-        except Exception as exc:
-            logger.warning(
-                "Failed to create Entity for name hash=%s: %s",
-                lookup_hash, exc,
-            )
-            return None
+        return _create_entity_row(
+            session, name, chatbot_id, lookup_hash, entity_type,
+            source_type, source_ref_table, source_ref_id,
+        )
 
 
 def _normalize_name(name: str) -> str:
@@ -178,14 +192,39 @@ def _normalize_name(name: str) -> str:
     return re.sub(r"\s+", " ", name.strip().lower())
 
 
+def _resolve_lookup_key() -> bytes:
+    """Resolve the HKDF-derived HMAC key for entity blind indexing.
+
+    Prefers a domain-separated subkey of the active per-user DEK so
+    identical entity names produce distinct hashes across tenants.
+    Falls back only to an explicit ``AIRUNNER_ENTITY_LOOKUP_KEY``
+    environment variable (never ``AIRUNNER_JWT_SECRET`` and never an
+    empty key).
+    """
+    dek = get_user_dek()
+    if dek is not None:
+        return derive_subkey(dek, PURPOSE_ENTITY_INDEX)
+    env_secret = os.environ.get("AIRUNNER_ENTITY_LOOKUP_KEY", "").strip()
+    if env_secret:
+        return derive_subkey_from_bytes(
+            env_secret.encode("utf-8"),
+            PURPOSE_ENTITY_INDEX,
+        )
+    raise DataEncryptionError(
+        "Entity blind index requires an active user DEK or "
+        "AIRUNNER_ENTITY_LOOKUP_KEY"
+    )
+
+
 def _compute_lookup_hash(name: str) -> str:
     """HMAC-SHA256 blind index of the normalized name.
 
-    Uses the first 32 bytes of the lookup key as the HMAC secret.
-    Returns the first 16 hex characters of the digest — sufficient
-    for exact-match dedup, not reversible to the original name.
+    Uses a 32-byte HKDF-derived key (per-user DEK subkey when a user
+    session is active) and returns 32 hex characters (128 bits) —
+    collision-resistant while fitting in ``Entity.name_lookup_hash``.
     """
     normalized = _normalize_name(name)
+    key = _resolve_lookup_key()
     return hmac.new(
-        _LOOKUP_KEY, normalized.encode(), hashlib.sha256,
-    ).hexdigest()[:16]
+        key, normalized.encode("utf-8"), hashlib.sha256,
+    ).hexdigest()[:_LOOKUP_HASH_HEX_LEN]

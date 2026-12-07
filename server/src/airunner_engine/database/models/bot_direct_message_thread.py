@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from sqlalchemy import Column, ForeignKey, Integer, JSON, DateTime
+from sqlalchemy import Column, DateTime, ForeignKey, Integer
 
 from airunner_engine.database.base import BaseModel
+from airunner_engine.utils.crypto import UserEncryptedText
 
 
 class BotDirectMessageThread(BaseModel):
@@ -28,7 +29,11 @@ class BotDirectMessageThread(BaseModel):
     chatbot_b_id = Column(
         Integer, ForeignKey("chatbots.id"), nullable=False, index=True
     )
-    messages = Column(JSON, nullable=False, default=list)
+    messages = Column(
+        UserEncryptedText("bot_dm_threads.messages"),
+        nullable=False,
+        default=list,
+    )
     last_message_at = Column(DateTime, nullable=True)
 
 

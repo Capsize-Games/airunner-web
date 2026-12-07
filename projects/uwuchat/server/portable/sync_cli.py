@@ -15,10 +15,26 @@ import httpx
 from projects.uwuchat.server.portable.peer_trust import load_peers, trust_path
 from projects.uwuchat.server.portable.signed_schema import SignedSnapshot
 from projects.uwuchat.server.portable.signed_snapshot import verify_snapshot
-from projects.uwuchat.server.portable.signing_keys import key_id
+from projects.uwuchat.server.portable.signing_keys import (
+    algorithm_for_public_bytes,
+    key_id,
+)
 
 _MAX_BYTES = 20 * 1024 * 1024
 _TIMEOUT = httpx.Timeout(30.0, connect=10.0)
+
+
+def _check_origin_parts(parts, host: str) -> None:
+    """Validate URL scheme, host, path, and forbidden URL components."""
+    loopback = host in {"localhost", "127.0.0.1", "::1"}
+    if parts.scheme != "https" and not (parts.scheme == "http" and loopback):
+        raise ValueError("Origins require HTTPS; HTTP is loopback-only")
+    if not host or parts.username or parts.password:
+        raise ValueError("Origin contains invalid URL components")
+    if parts.query or parts.fragment:
+        raise ValueError("Origin contains invalid URL components")
+    if parts.path not in {"", "/"}:
+        raise ValueError("Origin must not contain an API path")
 
 
 def normalize_origin(value: str) -> str:
@@ -27,13 +43,7 @@ def normalize_origin(value: str) -> str:
         raise TypeError("Origin must be text")
     parts = urlsplit(value)
     host = (parts.hostname or "").lower().rstrip(".")
-    loopback = host in {"localhost", "127.0.0.1", "::1"}
-    if parts.scheme != "https" and not (parts.scheme == "http" and loopback):
-        raise ValueError("Origins require HTTPS; HTTP is loopback-only")
-    if not host or parts.username or parts.password or parts.query or parts.fragment:
-        raise ValueError("Origin contains invalid URL components")
-    if parts.path not in {"", "/"}:
-        raise ValueError("Origin must not contain an API path")
+    _check_origin_parts(parts, host)
     port = parts.port
     if port is not None and not 1 <= port <= 65535:
         raise ValueError("Origin contains an invalid port")
@@ -134,16 +144,23 @@ def trust(args: argparse.Namespace) -> int:
     origin = normalize_origin(args.origin)
     payload = json.loads(Path(args.key_file).read_text(encoding="utf-8"))
     public = base64.b64decode(payload["public_key"], validate=True)
+    alg = algorithm_for_public_bytes(public)
+    if alg is None:
+        raise ValueError("Unsupported public key length")
     identifier = key_id(public)
     if identifier != payload["key_id"]:
         raise ValueError("Public key fingerprint does not match key ID")
     peers = [p for p in load_peers() if not (
         p["origin"] == origin and p["key_id"] == identifier
     )]
-    peers.append({"origin": origin, "key_id": identifier,
-                  "public_key": base64.b64encode(public).decode("ascii")})
+    peers.append({
+        "origin": origin,
+        "algorithm": alg,
+        "key_id": identifier,
+        "public_key": base64.b64encode(public).decode("ascii"),
+    })
     _write_peers(peers)
-    print(f"Trusted {origin} key {identifier}")
+    print(f"Trusted {origin} ({alg}) key {identifier}")
     return 0
 
 

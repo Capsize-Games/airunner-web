@@ -184,7 +184,12 @@ def _retry_pending_indexing(tenant_key: str, account_id: int) -> None:
 _INDEXING_RECOVERY_COOLDOWN_MINUTES = 30
 
 
-def recover_pending_email_indexing(account_id: int, password: str) -> None:
+def recover_pending_email_indexing(
+    account_id: int,
+    password: str = "",
+    *,
+    dek: bytes | None = None,
+) -> None:
     """Fire-and-forget recovery: re-derive DEK, write to relay, retry
     pending indexing.
 
@@ -236,7 +241,8 @@ def recover_pending_email_indexing(account_id: int, password: str) -> None:
                 .filter(Account.id == account_id)
                 .first()
             )
-            if account is None or account.wrapped_dek is None:
+            no_key = dek is None and account.wrapped_dek is None
+            if account is None or no_key:
                 _log.warning(
                     "Indexing recovery skipped for account %d: "
                     "no envelope",
@@ -297,23 +303,24 @@ def recover_pending_email_indexing(account_id: int, password: str) -> None:
                     )
                     return
 
-            # Step 3: Re-derive the DEK from the captured envelope +
-            # password *before* touching any full EmailAccount row —
-            # that model's credential_ciphertext column is
-            # UserEncryptedText and gets decrypted eagerly on
-            # row-fetch, so every full-entity query below needs an
-            # active dek_scope, not just the relay write at the end.
-            from airunner_engine.utils.crypto.user_envelope import (
-                decode_salt,
-                derive_kek,
-                unwrap_dek,
-            )
+            # Step 3: Use the DEK supplied by login directly when present;
+            # fall back to KDF unwrap only for legacy callers passing a
+            # password directly.
+            resolved_dek = dek
+            if resolved_dek is None:
+                if not password:
+                    return
+                from airunner_engine.utils.crypto.user_envelope import (
+                    decode_salt,
+                    derive_kek,
+                    unwrap_dek,
+                )
 
-            salt = decode_salt(dek_kdf_salt)
-            kek = derive_kek(password, salt, params=dek_kdf_params)
-            dek = unwrap_dek(wrapped_dek, kek)
+                salt = decode_salt(dek_kdf_salt)
+                kek = derive_kek(password, salt, params=dek_kdf_params)
+                resolved_dek = unwrap_dek(wrapped_dek, kek)
 
-            with dek_scope(dek):
+            with dek_scope(resolved_dek):
                 # Step 4: Debounce — check cooldown for all accounts.
                 # Column-only: (a) avoids ever touching
                 # credential_ciphertext for accounts that don't need
@@ -464,7 +471,7 @@ def recover_pending_email_indexing(account_id: int, password: str) -> None:
                     dek_relay_store,
                 )
 
-                wrapped = wrap_dek_for_relay(dek)
+                wrapped = wrap_dek_for_relay(resolved_dek)
                 dek_relay_store(account_id, wrapped)
 
                 # Step 7: Retry pending indexing.
@@ -495,8 +502,9 @@ def _on_user_login_complete(data: dict) -> None:
     via ``asyncio.to_thread`` so it never blocks the login response.
     """
     account_id = data.get("account_id")
+    dek = data.get("dek")
     password = data.get("password", "")
-    if not account_id:
+    if not account_id or (dek is None and not password):
         return
 
     import asyncio
@@ -506,6 +514,7 @@ def _on_user_login_complete(data: dict) -> None:
             recover_pending_email_indexing,
             account_id,
             password,
+            dek=dek,
         ),
     )
 

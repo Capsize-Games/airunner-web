@@ -92,7 +92,11 @@ class TestLegacyRowsBehindGate:
 
     @pytest.mark.usefixtures("_local_gate")
     def test_legacy_edge_row_reads_then_reencrypts(self) -> None:
-        """An edge-key row reads (logged) and re-writes under DEK."""
+        """A legacy Fernet edge row reads and re-writes under v2 DEK."""
+        from airunner_engine.utils.crypto.user_encrypted_codec import (
+            decrypt_with_key,
+        )
+
         edge_key = Fernet.generate_key()
         stored = Fernet(edge_key).encrypt(b"legacy local row")
         col = make_type()
@@ -106,8 +110,9 @@ class TestLegacyRowsBehindGate:
             assert value == "legacy local row"
             rewritten = col.process_bind_param(value, None)
         assert rewritten is not None
-        assert Fernet(dek).decrypt(
-            rewritten.encode("utf-8")
+        assert rewritten.startswith("air2:")
+        assert decrypt_with_key(
+            rewritten.encode("utf-8"), dek
         ) == b"legacy local row"
 
 
@@ -116,7 +121,11 @@ class TestHostedParity:
 
     @pytest.mark.usefixtures("_hosted")
     def test_edge_write_still_available_off_gate(self) -> None:
-        """Desktop/single-tenant edge writes still work hosted."""
+        """Desktop/single-tenant edge writes use v2 AES-256-GCM."""
+        from airunner_engine.utils.crypto.user_encrypted_codec import (
+            decrypt_with_key,
+        )
+
         edge_key = Fernet.generate_key()
         col = make_type()
         with patched_keys(
@@ -124,5 +133,6 @@ class TestHostedParity:
         ):
             stored = col.process_bind_param("desktop secret", None)
         assert stored is not None
-        plain = Fernet(edge_key).decrypt(stored.encode("utf-8"))
+        assert stored.startswith("air2:")
+        plain = decrypt_with_key(stored.encode("utf-8"), edge_key)
         assert plain == b"desktop secret"

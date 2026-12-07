@@ -42,11 +42,21 @@ def test_extract_token_from_authorization_header():
     assert _extract_token(ws) == "header-token"
 
 
-def test_extract_token_query_param_preferred():
-    """Query parameter takes precedence over header."""
+def test_extract_token_header_preferred_over_query_param():
+    """Non-URL Authorization header takes precedence over legacy ?token=."""
     ws = _mock_websocket({"token": "query-token"})
     ws.headers = {"authorization": "Bearer header-token"}
-    assert _extract_token(ws) == "query-token"
+    assert _extract_token(ws) == "header-token"
+
+
+def test_extract_token_subprotocol_preferred_over_header():
+    """Sec-WebSocket-Protocol bearer token takes precedence over all others."""
+    ws = _mock_websocket({"token": "query-token"})
+    ws.headers = {
+        "sec-websocket-protocol": "bearer.subproto-token",
+        "authorization": "Bearer header-token",
+    }
+    assert _extract_token(ws) == "subproto-token"
 
 
 def test_extract_token_none_when_missing():

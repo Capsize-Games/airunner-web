@@ -161,91 +161,20 @@ def register(app: FastAPI) -> None:
         dek_unlocked = bool(payload.get("dek_unlocked", True))
         request.state.dek_unlocked = dek_unlocked
 
-        # Set the per-request DEK contextvar if a DEK is cached for
-        # this account.  This allows UserEncryptedText columns to
-        # encrypt/decrypt without re-deriving the KEK on every query.
-        # Sliding-expiry touch keeps the cache alive for active users.
+        # Enforce account status, token version, and unlock gate *before*
+        # touching the DEK cache so revoked/banned/suspended/deleted/locked
+        # tokens can never load a DEK or extend its sliding TTL.
+        rejection = _enforce_account_and_lock_state(
+            account_id, payload, path, dek_unlocked
+        )
+        if rejection is not None:
+            reset_tenant(token)
+            return rejection
+
         dek = cache_get(account_id) if dek_unlocked else None
         dek_token = set_user_dek(dek) if dek is not None else None
         if dek is not None:
             cache_touch(account_id)
-
-        # Enforce deleted / suspended status.  A single-row-by-PK query on
-        # the accounts table is negligible overhead and means the server
-        # reacts instantly when an admin suspends or deletes an account —
-        # no token-version bump required.
-        #
-        # Deleted accounts get 401 (same as an invalid token).
-        # Suspended accounts may only hit the handful of auth endpoints
-        # needed to read their status, refresh tokens, or sign out.
-        try:
-            _status, _db_ver = _check_account_status(
-                int(payload["sub"]),
-            )
-        except RuntimeError:
-            if dek_token is not None:
-                reset_user_dek(dek_token)
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=503,
-                content={
-                    "error": "Service temporarily unavailable — "
-                    "please try again shortly."
-                },
-            )
-        if _status == "deleted":
-            if dek_token is not None:
-                reset_user_dek(dek_token)
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=401,
-                content={"error": "Account not found"},
-            )
-        if _status == "banned":
-            if dek_token is not None:
-                reset_user_dek(dek_token)
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=403,
-                content={"error": "Account banned"},
-            )
-        if _status == "suspended" and not _is_suspended_safe_path(
-            request.url.path
-        ):
-            if dek_token is not None:
-                reset_user_dek(dek_token)
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=403,
-                content={
-                    "error": "Your account has been suspended. "
-                    "Please contact support."
-                },
-            )
-
-        # Reject access tokens whose ``ver`` claim is older than the
-        # account's current ``token_version`` (bumped on logout and
-        # password-change).  This closes the window where a stolen
-        # access token remains valid until its TTL expires.
-        _token_ver = int(payload.get("ver", 0))
-        if _token_ver < _db_ver:
-            if dek_token is not None:
-                reset_user_dek(dek_token)
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=401,
-                content={
-                    "error": "Token has been revoked "
-                    "(logout or password change)"
-                },
-            )
-
-        if not dek_unlocked and not _locked_session_allowed(path):
-            reset_tenant(token)
-            return JSONResponse(
-                status_code=423,
-                content={"error": "encryption_unlock_required"},
-            )
 
         try:
             return await call_next(request)
@@ -255,6 +184,54 @@ def register(app: FastAPI) -> None:
             if dek_token is not None:
                 reset_user_dek(dek_token)
             reset_tenant(token)
+
+
+def _enforce_account_and_lock_state(
+    account_id: int,
+    payload: dict,
+    path: str,
+    dek_unlocked: bool,
+) -> JSONResponse | None:
+    """Return an error response when account/token/lock state denies access."""
+    try:
+        _status, _db_ver = _check_account_status(account_id)
+    except RuntimeError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "Service temporarily unavailable — "
+                "please try again shortly."
+            },
+        )
+    if _status == "deleted":
+        return JSONResponse(
+            status_code=401, content={"error": "Account not found"},
+        )
+    if _status == "banned":
+        return JSONResponse(
+            status_code=403, content={"error": "Account banned"},
+        )
+    if _status == "suspended" and not _is_suspended_safe_path(path):
+        return JSONResponse(
+            status_code=403,
+            content={
+                "error": "Your account has been suspended. "
+                "Please contact support."
+            },
+        )
+    if int(payload.get("ver", 0)) < _db_ver:
+        return JSONResponse(
+            status_code=401,
+            content={
+                "error": "Token has been revoked (logout or password change)"
+            },
+        )
+    if not dek_unlocked and not _locked_session_allowed(path):
+        return JSONResponse(
+            status_code=423,
+            content={"error": "encryption_unlock_required"},
+        )
+    return None
 
 
 _SUSPENDED_SAFE_PREFIXES = (

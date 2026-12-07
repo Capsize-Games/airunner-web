@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from functools import lru_cache
 
 import jwt
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from fastapi import HTTPException
+
+logger = logging.getLogger(__name__)
+_MIN_RSA_KEY_BITS = 2048
+_RECOMMENDED_RSA_KEY_BITS = 3072
 
 
 def _settings() -> tuple[str, str, str]:
@@ -43,12 +49,27 @@ def verify_capsize_access_token(token: str, required_scope: str) -> dict:
     return claims
 
 
+def _validate_rsa_key(key) -> None:
+    """Reject weak RSA keys (< 2048 bits) and warn below 3072 bits."""
+    if not isinstance(key, RSAPublicKey):
+        raise jwt.InvalidTokenError("Expected an RSA signing key")
+    if key.key_size < _MIN_RSA_KEY_BITS:
+        raise jwt.InvalidTokenError("RSA signing key is too weak")
+    if key.key_size < _RECOMMENDED_RSA_KEY_BITS:
+        logger.warning(
+            "Capsize OIDC issuer uses %d-bit RSA; migrate to >= 3072-bit "
+            "or post-quantum signatures",
+            key.key_size,
+        )
+
+
 def _decode_signed_token(
     token: str, issuer: str, jwks_url: str, audience: str
 ) -> dict:
     """Verify a signed JWT using the static trusted JWKS endpoint."""
     _validate_header(token)
     key = _jwk_client(jwks_url).get_signing_key_from_jwt(token).key
+    _validate_rsa_key(key)
     claims = _decode_claims(token, key, issuer, audience)
     _validate_claims(claims, audience)
     return claims

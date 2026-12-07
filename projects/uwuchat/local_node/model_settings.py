@@ -1,10 +1,9 @@
 """Persisted Local Node AI model choice (settings UI state).
 
-The choice lives in ``model-settings.json`` (owner-only,
-mode 0600) inside the node data directory so it survives a
-restart. Environment variables stay an override: this file
-is only the fallback (see ``llm_backend``). The saved key
-is never returned by :func:`public_view` and never logged.
+The choice lives in ``model-settings.json`` (owner-only, mode 0600)
+inside the node data directory so it survives a restart.  API keys are
+stored in the OS keyring when available or sealed via HKDF-SHA256 +
+AES-256-GCM (``secret_store``) — never written in plaintext JSON.
 """
 
 from __future__ import annotations
@@ -14,6 +13,11 @@ import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+
+from projects.uwuchat.local_node.secret_store import (
+    load_api_key,
+    store_api_key,
+)
 
 MODEL_SETTINGS_FILENAME = "model-settings.json"
 PROVIDER_OLLAMA = "ollama"
@@ -49,46 +53,58 @@ def settings_path(data_dir: Path | str) -> Path:
     return Path(data_dir) / MODEL_SETTINGS_FILENAME
 
 
-def _clean(raw: object) -> ModelSettings:
+def _clean(raw: object, data_dir: Path) -> ModelSettings:
     """Return validated settings from decoded JSON data."""
     if not isinstance(raw, dict):
         return ModelSettings()
     provider = str(raw.get("provider") or "").strip()
     if provider not in PROVIDERS:
         provider = PROVIDER_NONE
+    api_key = load_api_key(
+        data_dir,
+        storage_mode=str(raw.get("api_key_storage") or "").strip(),
+        sealed_value=str(raw.get("api_key_enc") or "").strip(),
+        legacy_plaintext=str(raw.get("api_key") or "").strip(),
+    )
     return ModelSettings(
         provider=provider,
         model=str(raw.get("model") or "").strip(),
         base_url=str(raw.get("base_url") or "").strip(),
-        api_key=str(raw.get("api_key") or "").strip(),
+        api_key=api_key,
     )
 
 
 def load_settings(data_dir: Path | str) -> ModelSettings:
     """Load the saved choice; missing/damaged means unset."""
+    folder = Path(data_dir)
     try:
-        text = settings_path(data_dir).read_text(encoding="utf-8")
-        return _clean(json.loads(text))
+        text = settings_path(folder).read_text(encoding="utf-8")
+        return _clean(json.loads(text), folder)
     except (OSError, ValueError):
         return ModelSettings()
 
 
-def _payload(settings: ModelSettings) -> dict[str, str]:
-    """Return the on-disk JSON shape for *settings*."""
-    return {
+def _payload(folder: Path, settings: ModelSettings) -> dict[str, str]:
+    """Return the on-disk JSON shape (never containing plaintext keys)."""
+    storage_mode, sealed = store_api_key(folder, settings.api_key)
+    data: dict[str, str] = {
         "provider": settings.provider,
         "model": settings.model,
         "base_url": settings.base_url,
-        "api_key": settings.api_key,
+        "api_key_storage": storage_mode,
     }
+    if sealed:
+        data["api_key_enc"] = sealed
+    return data
 
 
 def _write_tmp(folder: Path, settings: ModelSettings) -> str:
     """Write *settings* to an owner-only temp file; return it."""
+    body = _payload(folder, settings)
     handle, tmp_name = tempfile.mkstemp(dir=folder, suffix=".tmp")
     os.fchmod(handle, 0o600)
     with os.fdopen(handle, "w", encoding="utf-8") as stream:
-        json.dump(_payload(settings), stream, indent=2)
+        json.dump(body, stream, indent=2)
     return tmp_name
 
 

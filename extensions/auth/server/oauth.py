@@ -79,30 +79,22 @@ def generate_state(extra: Optional[dict] = None) -> str:
 
 
 def consume_state(state: str) -> bool:
-    """Validate a CSRF state parameter.
-
-    Returns ``True`` if the state is a valid, unexpired ``oauth_state``
-    token, ``False`` otherwise.
-    """
-    from extensions.auth.server.jwt import decode_token
-
-    payload = decode_token(state, expected_type="oauth_state")
-    return bool(payload)
+    """Validate and consume a single-use CSRF state parameter."""
+    return decode_oauth_state(state) is not None
 
 
 def decode_oauth_state(state: str) -> Optional[dict]:
-    """Validate and decode a CSRF state parameter.
-
-    Returns the full payload when the state is a valid, unexpired
-    ``oauth_state``
-    token, ``None`` otherwise.
-    """
-    from extensions.auth.server.jwt import decode_token
+    """Validate and atomically consume a single-use CSRF state parameter."""
+    from extensions.auth.server.jwt import _OAUTH_STATE_TTL, decode_token
+    from extensions.auth.server.token_jti import consume_jti
 
     payload = decode_token(state, expected_type="oauth_state")
-    if payload:
-        return payload
-    return None
+    if not payload:
+        return None
+    jti = payload.get("jti")
+    if not jti or not consume_jti("oauth_state", str(jti), _OAUTH_STATE_TTL):
+        return None
+    return payload
 
 
 # ── URLs ─────────────────────────────────────────────────────────────

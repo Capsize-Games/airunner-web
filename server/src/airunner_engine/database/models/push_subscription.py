@@ -7,6 +7,7 @@ import datetime
 from sqlalchemy import Column, DateTime, Integer, Text
 
 from airunner_engine.database.base import BaseModel
+from airunner_engine.utils.crypto import EncryptedText
 
 
 class PushSubscription(BaseModel):
@@ -18,7 +19,7 @@ class PushSubscription(BaseModel):
     account_id = Column(Integer, nullable=False, index=True)
     endpoint = Column(Text, nullable=False, unique=True)
     p256dh = Column(Text, nullable=False)
-    auth = Column(Text, nullable=False)
+    auth = Column(EncryptedText("push_subscriptions.auth"), nullable=False)
     created_at = Column(
         DateTime, nullable=False, default=datetime.datetime.utcnow
     )

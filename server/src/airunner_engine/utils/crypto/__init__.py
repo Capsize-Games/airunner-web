@@ -1,6 +1,13 @@
 """Service-owned encryption helpers."""
 from __future__ import annotations
 
+from airunner_engine.utils.crypto.aead import (
+    AEAD_V2_PREFIX,
+    aead_decrypt,
+    aead_encrypt,
+    derive_subkey,
+    is_aead_v2,
+)
 from airunner_engine.utils.crypto.data_encryption import (
     DataEncryptionError,
 )
@@ -19,6 +26,9 @@ from airunner_engine.utils.crypto.dek_cache import (
     get_user_dek,
     reset_user_dek,
     set_user_dek,
+)
+from airunner_engine.utils.crypto.encrypted_text import (
+    EncryptedText,
 )
 from airunner_engine.utils.crypto.user_encrypted_type import (
     UserEncryptedText,
@@ -59,11 +69,15 @@ from airunner_engine.utils.crypto.fhe_account_context import (
 )
 
 __all__ = [
+    "AEAD_V2_PREFIX",
     "DataEncryptionError",
+    "EncryptedText",
     "EnvelopeError",
     "FHE_CANDIDATE_CAP",
     "Keyring",
     "UserEncryptedText",
+    "aead_decrypt",
+    "aead_encrypt",
     "cache_evict",
     "cache_get",
     "cache_set",
@@ -71,6 +85,7 @@ __all__ = [
     "decode_salt",
     "decrypt_bytes",
     "derive_kek",
+    "derive_subkey",
     "encode_salt",
     "encrypt_bytes",
     "encrypt_embedding",
@@ -87,6 +102,7 @@ __all__ = [
     "get_keyring",
     "get_or_create_public_context",
     "get_user_dek",
+    "is_aead_v2",
     "l2_normalize",
     "reset_user_dek",
     "set_fhe_context",

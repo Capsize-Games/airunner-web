@@ -19,6 +19,7 @@ export interface RestoredProfile {
 
 export interface RestoredSession {
   accessToken: string;
+  refreshToken?: string;
   profile: RestoredProfile;
 }
 
@@ -37,7 +38,11 @@ export async function restoreSession(
   if (!refreshToken) {
     throw new Error("No refresh token available");
   }
-  const { access_token } = await refreshAccessToken(refreshToken);
+  const { access_token, refresh_token } = await refreshAccessToken(refreshToken);
   const profile = await getMe(access_token);
-  return { accessToken: access_token, profile };
+  return {
+    accessToken: access_token,
+    refreshToken: refresh_token,
+    profile,
+  };
 }

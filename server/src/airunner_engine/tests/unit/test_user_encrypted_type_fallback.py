@@ -59,7 +59,11 @@ class TestEdgeKeyWriteWarns:
     """Edge-key writes stay possible but warn every time."""
 
     def test_edge_key_write_warns_and_encrypts(self) -> None:
-        """Edge write encrypts and logs an edge-key warning."""
+        """Edge write encrypts with v2 AES-256-GCM and logs warning."""
+        from airunner_engine.utils.crypto.user_encrypted_codec import (
+            decrypt_with_key,
+        )
+
         edge_key = Fernet.generate_key()
         col = make_type()
         with patched_keys(
@@ -69,8 +73,8 @@ class TestEdgeKeyWriteWarns:
         ), patch(f"{TYPE_MODULE}.logger") as mock_logger:
             stored = col.process_bind_param("desktop secret", None)
         assert stored is not None
-        assert stored.startswith("gAAAAA")
-        plain = Fernet(edge_key).decrypt(stored.encode("utf-8"))
+        assert stored.startswith("air2:")
+        plain = decrypt_with_key(stored.encode("utf-8"), edge_key)
         assert plain == b"desktop secret"
         calls = mock_logger.warning.call_args_list
         warnings = [str(call) for call in calls]
@@ -86,7 +90,7 @@ class TestDekEnvelopeRoundTrip:
         with patched_keys(dek=Fernet.generate_key()):
             stored = col.process_bind_param("hello world", None)
             assert stored is not None
-            assert stored.startswith("gAAAAA")
+            assert stored.startswith("air2:")
             read_back = col.process_result_value(stored, None)
             assert read_back == "hello world"
 

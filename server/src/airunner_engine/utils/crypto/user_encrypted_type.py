@@ -1,25 +1,19 @@
-"""SQLAlchemy TypeDecorator for per-user-key encryption.
+"""SQLAlchemy TypeDecorator for per-user-key AEAD encryption.
 
 Columns declared with ``UserEncryptedText`` store data encrypted
-with the user's Data Encryption Key (DEK), managed by
-:mod:`airunner_engine.utils.crypto.user_envelope`. Serialization
-and Fernet primitives live in ``user_encrypted_codec``.
+with an HKDF-SHA256-derived AES-256-GCM subkey from the user's DEK
+(``air2:`` prefix), optionally bound to a column ``aad_context``.
 
-Writes never use the global keyring: with a global keyring
-configured (multi-tenant) a write without a DEK fails closed.
-The only non-DEK write path is the persistent edge key, used
-solely when no global keyring is configured (single-tenant
-desktop); every such write is logged. Behind the Local Node
-gate (A3) even that path is removed: a write without a DEK
-fails closed, so a locked node never stores account data
-under the global or edge key. Reads fall back to the global
-keyring, then the edge key, for legacy rows not yet
-re-encrypted; every legacy read is logged, and the row is
-re-encrypted under the DEK on its next write.
+Writes fail closed without a DEK whenever a global keyring or the
+Local Node offline gate is active. Reads accept v2 AES-256-GCM and
+legacy Fernet tokens (DEK first, then logged legacy global/edge
+fallback). Non-empty unencrypted values fail closed by default unless
+``AIRUNNER_ALLOW_LEGACY_PLAINTEXT_READ=1`` is explicitly opted in.
 """
 
 from __future__ import annotations
 
+import os
 from typing import NoReturn
 
 from sqlalchemy import Text
@@ -37,6 +31,7 @@ from airunner_engine.utils.crypto.data_encryption import (
 )
 from airunner_engine.utils.crypto.dek_cache import get_user_dek
 from airunner_engine.utils.crypto.user_encrypted_codec import (
+    AEAD_V2_PREFIX,
     _FERNET_PREFIX,
     _JSON_MARKER,
     _deserialize,
@@ -48,43 +43,39 @@ from airunner_engine.utils.crypto.user_encrypted_codec import (
 
 logger = get_logger(__name__, AIRUNNER_LOG_LEVEL)
 
+_LEGACY_PLAINTEXT_ENV = "AIRUNNER_ALLOW_LEGACY_PLAINTEXT_READ"
+
 _NO_DEK_GLOBAL_MSG = (
-    "UserEncryptedText: no per-user DEK in context; "
-    "refusing to write with the global keyring. The "
-    "caller must ensure a DEK is active (via dek_scope "
-    "or ws_dek_scope) before writing to an encrypted "
-    "column."
-)
-
-_NO_DEK_LOCAL_MSG = (
-    "UserEncryptedText: local node is locked — no per-user "
-    "DEK in context; refusing to write. The local node has "
-    "no global-key or edge-key fallback for account data; "
-    "unlock with the client-held unlock secret first."
-)
-
-_NO_KEY_MSG = (
-    "UserEncryptedText: no per-user DEK, no global keyring, "
-    "and no persistent edge key — cannot encrypt. The "
-    "caller must ensure a DEK is active (via dek_scope or "
+    "UserEncryptedText: no per-user DEK in context; refusing to write "
+    "with the global keyring. Ensure a DEK is active (dek_scope / "
     "ws_dek_scope) before writing to an encrypted column."
 )
+_NO_DEK_LOCAL_MSG = (
+    "UserEncryptedText: local node is locked — no per-user DEK in "
+    "context; refusing to write. Unlock with the client-held secret."
+)
+_NO_KEY_MSG = (
+    "UserEncryptedText: no per-user DEK, no global keyring, and no "
+    "persistent edge key — cannot encrypt."
+)
+
+
+def _legacy_plaintext_allowed() -> bool:
+    """Return True only when legacy plaintext reads are opted in."""
+    raw = os.environ.get(_LEGACY_PLAINTEXT_ENV, "").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
 
 
 class UserEncryptedText(TypeDecorator):
-    """Transparent per-user-key encrypted Text column.
-
-    On write: per-request DEK only, failing closed when a global
-    keyring is configured and no DEK is active, and always on
-    the Local Node gate; edge key only when no global keyring
-    exists and the gate is off. On read: DEK first, then the
-    logged legacy path (global keyring, then edge key); confirmed
-    ciphertext no key can decrypt raises instead of returning
-    raw ciphertext as if it were valid data.
-    """
+    """Transparent per-user-key AEAD-encrypted Text column."""
 
     impl = Text
     cache_ok = True
+
+    def __init__(self, aad_context: str = "") -> None:
+        super().__init__()
+        self._aad_context = aad_context
+        self._aad = aad_context.encode("utf-8") if aad_context else b""
 
     def process_bind_param(
         self, value: object, dialect: object
@@ -105,7 +96,7 @@ class UserEncryptedText(TypeDecorator):
     ) -> str:
         """Encrypt with *key*; log and re-raise on failure."""
         try:
-            token = encrypt_with_key(plaintext, key)
+            token = encrypt_with_key(plaintext, key, aad=self._aad)
             return token.decode("utf-8")
         except DataEncryptionError:
             logger.exception(
@@ -114,13 +105,7 @@ class UserEncryptedText(TypeDecorator):
             raise
 
     def _write_without_dek(self, plaintext: bytes) -> str:
-        """Write with no DEK: fail closed, or use the edge key.
-
-        A configured global keyring marks a multi-tenant
-        deployment, where user data must never be stored under
-        the shared key (nor fall through to the edge key). With
-        the Local Node gate engaged, locked writes fail closed.
-        """
+        """Write with no DEK: fail closed, or use the edge key."""
         if is_offline_mode():
             raise DataEncryptionError(_NO_DEK_LOCAL_MSG)
         if get_keyring(required=False) is not None:
@@ -138,9 +123,8 @@ class UserEncryptedText(TypeDecorator):
             plaintext, edge_keyring.encrypt_key, "edge key"
         )
         logger.warning(
-            "UserEncryptedText: wrote with the single-tenant "
-            "edge key (no per-user DEK, no global keyring); "
-            "row is not encrypted under a per-user DEK"
+            "UserEncryptedText: wrote with single-tenant edge key "
+            "(no per-user DEK, no global keyring)"
         )
         return stored
 
@@ -148,17 +132,36 @@ class UserEncryptedText(TypeDecorator):
         self, value: str | None, dialect: object
     ) -> object:
         """Decrypt after reading from DB; fail closed."""
-        if value is None:
-            return None
+        if value is None or value == "":
+            return value
         raw = value.encode("utf-8")
         if not _looks_encrypted(raw):
-            return _deserialize(value)
+            return self._handle_plaintext_read(value)
         decrypted = self._try_dek_decrypt(raw)
         if decrypted is None:
             decrypted = self._legacy_decrypt(raw)
         if decrypted is not None:
             return _deserialize(decrypted)
-        return self._raise_undecryptable(raw)
+        return self._raise_undecryptable(len(raw))
+
+    def _handle_plaintext_read(self, value: str) -> object:
+        """Reject unencrypted values unless migration opt-in is set."""
+        if _legacy_plaintext_allowed():
+            logger.warning(
+                "UserEncryptedText: legacy plaintext read allowed "
+                "via %s (aad=%s)",
+                _LEGACY_PLAINTEXT_ENV,
+                self._aad_context or "default",
+            )
+            return _deserialize(value)
+        logger.error(
+            "UserEncryptedText: refused unencrypted value (len=%d)",
+            len(value),
+        )
+        raise DataEncryptionError(
+            "UserEncryptedText: stored value is not encrypted "
+            "(refusing plaintext downgrade)"
+        )
 
     def _try_dek_decrypt(self, raw: bytes) -> str | None:
         """Decrypt with the per-request DEK, or return None."""
@@ -166,20 +169,17 @@ class UserEncryptedText(TypeDecorator):
         if dek is None:
             return None
         try:
-            return decrypt_with_key(raw, dek).decode("utf-8")
+            return decrypt_with_key(
+                raw, dek, aad=self._aad
+            ).decode("utf-8")
         except DataEncryptionError:
-            # Not encrypted with this DEK; try the legacy path.
             return None
 
-    def _raise_undecryptable(self, raw: bytes) -> NoReturn:
-        """Log and raise for ciphertext no key can decrypt."""
+    def _raise_undecryptable(self, length: int) -> NoReturn:
+        """Log state/length only and raise for undecryptable rows."""
         logger.error(
-            "UserEncryptedText: confirmed ciphertext but no DEK, "
-            "no global keyring, and no edge key configured; "
-            "raising DataEncryptionError "
-            "(value length=%d, prefix=%s)",
-            len(raw),
-            raw[:20],
+            "UserEncryptedText: unable to decrypt ciphertext (len=%d)",
+            length,
         )
         raise DataEncryptionError(
             "UserEncryptedText: unable to decrypt stored value — "
@@ -188,11 +188,7 @@ class UserEncryptedText(TypeDecorator):
         )
 
     def _legacy_decrypt(self, raw: bytes) -> str | None:
-        """Decrypt a legacy row: global keyring, then edge key.
-
-        Read-only migration path; every successful legacy read
-        is logged so un-migrated rows stay visible.
-        """
+        """Decrypt a legacy row: global keyring, then edge key."""
         decrypted = self._try_global_decrypt(raw)
         if decrypted is not None:
             return decrypted
@@ -203,13 +199,13 @@ class UserEncryptedText(TypeDecorator):
         if get_keyring(required=False) is None:
             return None
         try:
-            decrypted = decrypt_bytes(raw).decode("utf-8")
+            decrypted = decrypt_bytes(
+                raw, aad=self._aad
+            ).decode("utf-8")
         except DataEncryptionError:
             return None
         logger.warning(
-            "UserEncryptedText: legacy read via global "
-            "keyring; row is not encrypted under a "
-            "per-user DEK"
+            "UserEncryptedText: legacy read via global keyring"
         )
         return decrypted
 
@@ -219,28 +215,32 @@ class UserEncryptedText(TypeDecorator):
         if edge_keyring is None:
             return None
         try:
-            token = decrypt_with_key(raw, edge_keyring.encrypt_key)
+            token = decrypt_with_key(
+                raw, edge_keyring.encrypt_key, aad=self._aad
+            )
             decrypted = token.decode("utf-8")
         except DataEncryptionError:
             return None
-        logger.warning(
-            "UserEncryptedText: legacy read via edge key; "
-            "row is not encrypted under a per-user DEK"
-        )
+        logger.warning("UserEncryptedText: legacy read via edge key")
         return decrypted
 
     @staticmethod
-    def _encrypt_with_key(plaintext: bytes, key: bytes) -> bytes:
-        """Encrypt with a Fernet key (see codec module)."""
-        return encrypt_with_key(plaintext, key)
+    def _encrypt_with_key(
+        plaintext: bytes, key: bytes, aad: bytes = b""
+    ) -> bytes:
+        """Encrypt with a DEK (see codec module)."""
+        return encrypt_with_key(plaintext, key, aad=aad)
 
     @staticmethod
-    def _decrypt_with_key(ciphertext: bytes, key: bytes) -> bytes:
-        """Decrypt with a Fernet key (see codec module)."""
-        return decrypt_with_key(ciphertext, key)
+    def _decrypt_with_key(
+        ciphertext: bytes, key: bytes, aad: bytes = b""
+    ) -> bytes:
+        """Decrypt with a DEK (see codec module)."""
+        return decrypt_with_key(ciphertext, key, aad=aad)
 
 
 __all__ = [
+    "AEAD_V2_PREFIX",
     "_FERNET_PREFIX",
     "_JSON_MARKER",
     "UserEncryptedText",

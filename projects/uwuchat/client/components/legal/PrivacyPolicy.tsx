@@ -188,8 +188,8 @@ a request.
 
 We use industry-standard security measures including:
 - Passwords hashed with Argon2id (OWASP-recommended)
-- TLS encryption in transit
-- Encryption at rest for conversation content and memory summaries
+- TLS 1.3 encryption in transit (with hybrid post-quantum key exchange at the edge)
+- Authenticated encryption at rest (HKDF-SHA256 + AES-256-GCM) for conversations, memories, journals, tasks, and post-quantum sealed semantic embeddings (ML-KEM-1024 + AES-256-GCM)
 - Uploaded knowledge-base documents are stored unencrypted to support search
 - JWT access tokens with short expiry (15 minutes) and refresh token rotation
 
