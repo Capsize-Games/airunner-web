@@ -2,9 +2,14 @@ import { CHARACTER_ACCENTS } from "./defaults";
 import type {
   LocalCharacter,
   LocalMessage,
-  LocalProviderConfig,
   LocalWorkspaceBackup,
 } from "./types";
+
+const MAX_IMPORT_CHARS = 5_000_000;
+const MAX_CHARACTERS = 200;
+const MAX_MESSAGES_PER_THREAD = 2000;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"]);
 
 function clampTemp(value: unknown): number {
   const num = typeof value === "number" ? value : Number(value);
@@ -12,26 +17,37 @@ function clampTemp(value: unknown): number {
   return Math.min(1.4, Math.max(0.1, num));
 }
 
+function safeId(raw: unknown, prefix: string, idx: number): string {
+  const candidate = typeof raw === "string" ? raw.trim() : "";
+  if (!candidate || RESERVED_IDS.has(candidate) || candidate.length > 96) {
+    return `${prefix}-${idx}-${Date.now()}`;
+  }
+  return candidate;
+}
+
 function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const item = raw as Record<string, unknown>;
   const name = typeof item.name === "string" ? item.name.trim() : "";
   if (!name) return null;
-  const id =
-    typeof item.id === "string" && item.id.trim()
-      ? item.id.trim()
-      : `imported-${idx}-${Date.now()}`;
+  const accent =
+    typeof item.accent === "string" && HEX_COLOR_RE.test(item.accent.trim())
+      ? item.accent.trim()
+      : CHARACTER_ACCENTS[idx % CHARACTER_ACCENTS.length];
   return {
-    id,
-    name,
+    id: safeId(item.id, "imported", idx),
+    name: name.slice(0, 80),
     tagline:
-      typeof item.tagline === "string" ? item.tagline : "Custom AI companion",
-    systemPrompt: typeof item.systemPrompt === "string" ? item.systemPrompt : "",
-    greeting: typeof item.greeting === "string" ? item.greeting : "",
-    accent:
-      typeof item.accent === "string" && item.accent.startsWith("#")
-        ? item.accent
-        : CHARACTER_ACCENTS[idx % CHARACTER_ACCENTS.length],
+      typeof item.tagline === "string"
+        ? item.tagline.slice(0, 160)
+        : "Custom AI companion",
+    systemPrompt:
+      typeof item.systemPrompt === "string"
+        ? item.systemPrompt.slice(0, 16_000)
+        : "",
+    greeting:
+      typeof item.greeting === "string" ? item.greeting.slice(0, 8000) : "",
+    accent,
     temperature: clampTemp(item.temperature),
     createdAt:
       typeof item.createdAt === "string" && item.createdAt
@@ -44,15 +60,12 @@ function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
 function sanitizeThreadList(raw: unknown, charId: string): LocalMessage[] {
   if (!Array.isArray(raw)) return [];
   const out: LocalMessage[] = [];
-  raw.forEach((entry, idx) => {
-    if (!entry || typeof entry !== "object") return;
+  raw.slice(0, MAX_MESSAGES_PER_THREAD).forEach((entry, idx) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
     const msg = entry as Record<string, unknown>;
     if (typeof msg.content !== "string") return;
     out.push({
-      id:
-        typeof msg.id === "string" && msg.id
-          ? msg.id
-          : `imp-${charId}-${idx}`,
+      id: safeId(msg.id, `imp-${charId}`, idx),
       role: msg.role === "user" ? "user" : "assistant",
       content: msg.content,
       createdAt:
@@ -69,9 +82,14 @@ export function buildInitialThreads(
   chars: LocalCharacter[],
   existing: Record<string, LocalMessage[]>,
 ): Record<string, LocalMessage[]> {
-  const out = { ...existing };
+  const out: Record<string, LocalMessage[]> = {};
+  for (const [k, v] of Object.entries(existing)) {
+    if (!RESERVED_IDS.has(k) && Array.isArray(v)) out[k] = v;
+  }
   for (const c of chars) {
-    if (!out[c.id] && typeof c.greeting === "string" && c.greeting.trim()) {
+    if (!Object.prototype.hasOwnProperty.call(out, c.id) &&
+        typeof c.greeting === "string" &&
+        c.greeting.trim()) {
       out[c.id] = [
         {
           id: `greet-${c.id}`,
@@ -88,8 +106,10 @@ export function buildInitialThreads(
 export function normalizeImportedWorkspace(raw: string): {
   characters: LocalCharacter[];
   threads: Record<string, LocalMessage[]>;
-  provider?: Partial<LocalProviderConfig>;
 } {
+  if (raw.length > MAX_IMPORT_CHARS) {
+    throw new Error("Backup file exceeds the 5 MB safety limit.");
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -104,6 +124,7 @@ export function normalizeImportedWorkspace(raw: string): {
     throw new Error("Backup file does not contain any UwUChat characters.");
   }
   const characters = obj.characters
+    .slice(0, MAX_CHARACTERS)
     .map((item, idx) => sanitizeCharacter(item, idx))
     .filter((item): item is LocalCharacter => item !== null);
   if (!characters.length) {
@@ -115,13 +136,12 @@ export function normalizeImportedWorkspace(raw: string): {
       : {};
   const threads: Record<string, LocalMessage[]> = {};
   for (const ch of characters) {
-    if (ch.id in rawThreads) {
+    if (Object.prototype.hasOwnProperty.call(rawThreads, ch.id)) {
       threads[ch.id] = sanitizeThreadList(rawThreads[ch.id], ch.id);
     }
   }
   return {
     characters,
     threads: buildInitialThreads(characters, threads),
-    provider: obj.provider,
   };
 }

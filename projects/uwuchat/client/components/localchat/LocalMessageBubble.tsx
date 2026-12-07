@@ -23,8 +23,21 @@ const MATH_SANITIZE_SCHEMA = {
   },
 };
 
-function SafeExternalLink(props: ComponentPropsWithoutRef<"a">) {
-  return <a {...props} target="_blank" rel="noopener noreferrer" />;
+const SAFE_LINK_RE = /^(https?:\/\/|mailto:)/i;
+
+function SafeExternalLink({
+  href,
+  children,
+  ...rest
+}: ComponentPropsWithoutRef<"a">) {
+  if (!href || !SAFE_LINK_RE.test(href.trim())) {
+    return <span>{children}</span>;
+  }
+  return (
+    <a {...rest} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
 }
 
 export default function LocalMessageBubble({ message, character }: Props) {

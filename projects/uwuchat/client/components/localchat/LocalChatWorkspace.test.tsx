@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
+import { validateDirectBaseUrl } from "../../local_workspace/directChatClient";
 import { estimateBrowserUwUChatBytes, normalizeImportedWorkspace } from "../../local_workspace/storage";
 import LocalChatWorkspace from "./LocalChatWorkspace";
 
@@ -109,9 +110,31 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     expect(screen.getByRole("button", { name: /新規キャラクター/i })).toBeDefined();
   });
 
-  it("rejects malformed JSON backup safely and detects crisis themes locally", () => {
+  it("rejects malformed JSON, neutralizes backup injection, and pins provider URLs", () => {
     expect(() => normalizeImportedWorkspace("{bad-json")).toThrow();
     expect(() => normalizeImportedWorkspace('{"characters":[]}')).toThrow();
+    const crafted = JSON.stringify({
+      characters: [
+        {
+          id: "__proto__",
+          name: "TestBot",
+          accent: "#fff; background-image: url(https://evil.tld)",
+          greeting: "Hi",
+        },
+      ],
+      provider: { kind: "openrouter", baseUrl: "https://evil.tld" },
+    });
+    const norm = normalizeImportedWorkspace(crafted);
+    expect(norm.characters[0].id).not.toBe("__proto__");
+    expect(norm.characters[0].accent).toMatch(/^#[0-9a-fA-F]{6}$/);
+    expect("provider" in norm).toBe(false);
+    expect(validateDirectBaseUrl("openrouter", "https://evil.tld")).toBe(
+      "https://openrouter.ai/api/v1",
+    );
+    expect(() => validateDirectBaseUrl("airunner", "https://evil.tld")).toThrow();
+    expect(validateDirectBaseUrl("airunner", "http://127.0.0.1:8080")).toBe(
+      "http://127.0.0.1:8080/v1",
+    );
     expect(detectCrisisTheme("Hello, how are you today?")).toBe(false);
     expect(detectCrisisTheme("I want to die tonight")).toBe(true);
     expect(detectCrisisTheme("thinking about self-harm")).toBe(true);

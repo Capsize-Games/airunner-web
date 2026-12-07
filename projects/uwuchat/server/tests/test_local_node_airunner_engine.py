@@ -17,7 +17,9 @@ from projects.uwuchat.local_node import model_routes
 from projects.uwuchat.local_node.airunner_probe import (
     airunner_v1_base,
     discover_loopback_token,
+    list_airunner_models,
 )
+from projects.uwuchat.local_node.model_probe import CODE_BAD_REPLY, ProbeError
 from projects.uwuchat.local_node.config import resolve_config
 from projects.uwuchat.local_node.llm_backend import resolve_llm_backend
 from projects.uwuchat.local_node.model_settings import (
@@ -36,6 +38,11 @@ class _AirunnerStubHandler(BaseHTTPRequestHandler):
     """Serve an authenticated OpenAI-compatible /v1/models endpoint."""
 
     def do_GET(self) -> None:
+        if self.path.startswith("/redirect"):
+            self.send_response(302)
+            self.send_header("Location", "http://169.254.169.254/latest")
+            self.end_headers()
+            return
         token = self.headers.get("X-AIRunner-Token", "")
         if token != _EXPECTED_TOKEN:
             self.send_response(401)
@@ -153,6 +160,13 @@ def test_save_airunner_choice_and_resolve_backend(
     assert backend.provider == "openai"
     assert backend.model == "airunner"
     assert backend.api_key == _EXPECTED_TOKEN
+
+
+def test_probe_airunner_rejects_redirects(airunner_url: str) -> None:
+    """Local AI Runner probe refuses HTTP redirects to prevent SSRF."""
+    with pytest.raises(ProbeError) as exc_info:
+        list_airunner_models(f"{airunner_url}/redirect/v1", api_key=_EXPECTED_TOKEN)
+    assert exc_info.value.code == CODE_BAD_REPLY
     assert ModelSettings(provider=PROVIDER_AIRUNNER).configured is True
 
 
@@ -190,3 +204,10 @@ def test_switching_from_openrouter_does_not_leak_key_to_airunner(
     backend = resolve_llm_backend({}, saved)
     assert backend is not None
     assert backend.api_key == _EXPECTED_TOKEN
+
+
+def test_probe_airunner_rejects_redirects(airunner_url: str) -> None:
+    """Local AI Runner probe refuses HTTP redirects to prevent SSRF."""
+    with pytest.raises(ProbeError) as exc_info:
+        list_airunner_models(f"{airunner_url}/redirect/v1", api_key=_EXPECTED_TOKEN)
+    assert exc_info.value.code == CODE_BAD_REPLY

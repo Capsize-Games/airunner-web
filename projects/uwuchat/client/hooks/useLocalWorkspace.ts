@@ -178,20 +178,11 @@ export function useLocalWorkspace() {
       setCharacters(normalized.characters);
       setThreads(normalized.threads);
       setActiveIdState(normalized.characters[0].id);
-      if (normalized.provider?.kind) {
-        const sameKind = normalized.provider.kind === provider.kind;
-        saveProvider({
-          ...provider,
-          ...normalized.provider,
-          apiKey:
-            normalized.provider.apiKey ?? (sameKind ? provider.apiKey : ""),
-        });
-      }
       return t("localChat.banners.imported_note", {
         count: normalized.characters.length,
       });
     },
-    [provider, saveProvider, t],
+    [t],
   );
 
   const wipeAllData = useCallback(() => {

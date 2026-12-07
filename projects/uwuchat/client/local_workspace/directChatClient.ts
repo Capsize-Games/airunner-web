@@ -1,4 +1,5 @@
-import { DEFAULT_ENDPOINTS, DEFAULT_MODELS } from "./defaults";
+import { DEFAULT_MODELS } from "./defaults";
+import { validateDirectBaseUrl } from "./urlValidation";
 import type {
   DirectProbeResult,
   LocalCharacter,
@@ -6,19 +7,15 @@ import type {
   LocalProviderConfig,
 } from "./types";
 
+export { validateDirectBaseUrl };
+
 interface OpenAIMessage {
   role: "system" | "user" | "assistant";
   content: string;
 }
 
 function normalizedBaseUrl(config: LocalProviderConfig): string {
-  const raw = (config.baseUrl || DEFAULT_ENDPOINTS[config.kind])
-    .trim()
-    .replace(/\/+$/, "");
-  if (config.kind === "openrouter") {
-    return raw || DEFAULT_ENDPOINTS.openrouter;
-  }
-  return raw.endsWith("/v1") ? raw : `${raw}/v1`;
+  return validateDirectBaseUrl(config.kind, config.baseUrl);
 }
 
 function buildHeaders(config: LocalProviderConfig): Record<string, string> {
@@ -123,12 +120,21 @@ async function readErrorBody(
 export async function probeDirectProvider(
   config: LocalProviderConfig,
 ): Promise<DirectProbeResult> {
-  const base = normalizedBaseUrl(config);
   if (config.kind === "openrouter" && !config.apiKey.trim()) {
     return {
       ok: false,
       models: [],
       message: "Paste your OpenRouter API key first.",
+    };
+  }
+  let base: string;
+  try {
+    base = normalizedBaseUrl(config);
+  } catch (err) {
+    return {
+      ok: false,
+      models: [],
+      message: err instanceof Error ? err.message : "Invalid provider URL.",
     };
   }
   try {
