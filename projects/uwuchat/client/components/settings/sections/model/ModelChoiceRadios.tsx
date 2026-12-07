@@ -2,6 +2,7 @@ import type { ModelChoiceId } from "../../../../api/modelSetup";
 import styles from "./ModelChoice.module.css";
 
 const CHOICES: [ModelChoiceId, string][] = [
+  ["airunner", "On this computer (AI Runner Engine)"],
   ["ollama", "On this computer (Ollama)"],
   ["openrouter", "Online (OpenRouter)"],
   ["none", "Not set up yet"],

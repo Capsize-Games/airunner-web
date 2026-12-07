@@ -20,12 +20,19 @@ from projects.uwuchat.local_node.secret_store import (
 )
 
 MODEL_SETTINGS_FILENAME = "model-settings.json"
+PROVIDER_AIRUNNER = "airunner"
 PROVIDER_OLLAMA = "ollama"
 PROVIDER_OPENROUTER = "openrouter"
 PROVIDER_NONE = "none"
 PROVIDERS = frozenset(
-    {PROVIDER_OLLAMA, PROVIDER_OPENROUTER, PROVIDER_NONE}
+    {
+        PROVIDER_AIRUNNER,
+        PROVIDER_OLLAMA,
+        PROVIDER_OPENROUTER,
+        PROVIDER_NONE,
+    }
 )
+DEFAULT_AIRUNNER_BASE_URL = "http://127.0.0.1:8080/v1"
 DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 
 
@@ -41,7 +48,7 @@ class ModelSettings:
     @property
     def configured(self) -> bool:
         """Return whether this choice can answer chat."""
-        if self.provider == PROVIDER_OLLAMA:
+        if self.provider in (PROVIDER_AIRUNNER, PROVIDER_OLLAMA):
             return True
         if self.provider == PROVIDER_OPENROUTER:
             return bool(self.api_key.strip())
@@ -143,9 +150,11 @@ def public_view(
 
 
 __all__ = [
+    "DEFAULT_AIRUNNER_BASE_URL",
     "DEFAULT_OLLAMA_BASE_URL",
     "MODEL_SETTINGS_FILENAME",
     "PROVIDERS",
+    "PROVIDER_AIRUNNER",
     "PROVIDER_NONE",
     "PROVIDER_OLLAMA",
     "PROVIDER_OPENROUTER",

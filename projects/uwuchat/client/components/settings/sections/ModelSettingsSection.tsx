@@ -1,5 +1,6 @@
 import { useModelSetup } from "../../../hooks/useModelSetup";
 import { useModelSave } from "../../../hooks/useModelSave";
+import AirunnerChoice from "./model/AirunnerChoice";
 import ModelChoiceRadios from "./model/ModelChoiceRadios";
 import ModelSaveRow from "./model/ModelSaveRow";
 import OllamaChoice from "./model/OllamaChoice";
@@ -29,6 +30,13 @@ export default function ModelSettingsSection() {
       )}
       <ModelChoiceRadios choice={s.choice}
         setChoice={s.setChoice} disabled={off} />
+      {s.choice === "airunner" && (
+        <AirunnerChoice baseUrl={s.baseUrl} setBaseUrl={s.setBaseUrl}
+          model={s.model} setModel={s.setModel}
+          apiKey={s.key} setApiKey={s.setKey}
+          models={s.models} found={s.found} probeCode={s.probeCode}
+          busy={s.busy} onCheck={s.checkEngine} />
+      )}
       {s.choice === "ollama" && (
         <OllamaChoice baseUrl={s.baseUrl} setBaseUrl={s.setBaseUrl}
           model={s.model} setModel={s.setModel} models={s.models}

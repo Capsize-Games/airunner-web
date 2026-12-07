@@ -1,6 +1,6 @@
 {
-  "title": "UwUChat",
-  "description": "UwUChat is local software for talking to AI characters you create. It runs on your computer. It is free.",
+  "title": "UwUChat — Private AI Companions (Browser & Local)",
+  "description": "Free, open-source AI companions. Chat privately in your browser with localStorage and your own OpenRouter key, or run 100% locally with Capsize-Games/airunner.",
   "url": "https://uwuchat.com",
   "siteName": "uwuchat.com",
   "image": "https://uwuchat.com/og-image.png",
@@ -12,7 +12,7 @@
   "pwa": {
     "manifest": "/manifest.webmanifest",
     "appleTouchIcon": "/uwuchat-icon-192.png",
-    "themeColor": "#16162a",
+    "themeColor": "#070913",
     "appTitle": "UwUChat"
   }
 }

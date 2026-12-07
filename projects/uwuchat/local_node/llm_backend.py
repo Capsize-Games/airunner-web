@@ -1,27 +1,12 @@
 """Local Node LLM backend resolution and registration.
 
-The node runs no inference and ships no key. A backend
-exists only when the user configures one in the process
-environment (v1 surface, documented in the package README):
+Resolves user-configured backends from env or saved settings:
+- ``UWUCHAT_LOCAL_NODE_AIRUNNER_BASE_URL`` — Capsize-Games/airunner engine
+- ``UWUCHAT_LOCAL_NODE_LLM_BASE_URL`` — OpenAI-compatible ``/v1`` endpoint
+- ``UWUCHAT_LOCAL_NODE_OPENROUTER_API_KEY`` — user's own OpenRouter key
+- ``UWUCHAT_LOCAL_NODE_OLLAMA_BASE_URL`` — user's Ollama endpoint
 
-- ``UWUCHAT_LOCAL_NODE_LLM_BASE_URL`` — a user-run
-  OpenAI-compatible ``/v1`` endpoint (Ollama, llama-server)
-  used exactly as typed, loopback or LAN.
-- ``UWUCHAT_LOCAL_NODE_OPENROUTER_API_KEY`` — the user's
-  own OpenRouter key (their key, their dime).
-- ``UWUCHAT_LOCAL_NODE_OLLAMA_BASE_URL`` — a user-run
-  Ollama-protocol endpoint (the framework's existing local
-  surface, via ``LLMSettings.ollama_base_url``).
-
-Registration swaps the booted app's LLM runtime client for
-a :class:`DirectLLMClient`, which reuses the framework's
-``LLMSettings``/``ChatModelFactory`` provider selection and
-the persisted ``LLMGeneratorSettings`` key/base row as
-fallbacks. With nothing configured the app keeps its
-existing client and the typed ``LLM runtime unavailable``
-surfaces from Wave 14. Keys are never logged and never
-copied anywhere; they live only in the process env the
-user supplied (or the existing encrypted settings column).
+Keys are never logged or sent back to the browser.
 """
 
 from __future__ import annotations
@@ -32,13 +17,23 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from projects.uwuchat.local_node.airunner_probe import (
+    DEFAULT_AIRUNNER_MODEL,
+    airunner_v1_base,
+    discover_loopback_token,
+)
 from projects.uwuchat.local_node.model_settings import (
+    DEFAULT_AIRUNNER_BASE_URL,
     DEFAULT_OLLAMA_BASE_URL,
+    PROVIDER_AIRUNNER,
     PROVIDER_OLLAMA,
     PROVIDER_OPENROUTER,
     ModelSettings,
 )
 
+AIRUNNER_BASE_URL_ENV = "UWUCHAT_LOCAL_NODE_AIRUNNER_BASE_URL"
+AIRUNNER_MODEL_ENV = "UWUCHAT_LOCAL_NODE_AIRUNNER_MODEL"
+AIRUNNER_TOKEN_ENV = "UWUCHAT_LOCAL_NODE_AIRUNNER_TOKEN"
 LLM_BASE_URL_ENV = "UWUCHAT_LOCAL_NODE_LLM_BASE_URL"
 LLM_MODEL_ENV = "UWUCHAT_LOCAL_NODE_LLM_MODEL"
 LLM_API_KEY_ENV = "UWUCHAT_LOCAL_NODE_LLM_API_KEY"
@@ -71,6 +66,15 @@ def _backend_from_settings(
     settings: ModelSettings,
 ) -> NodeLLMBackend | None:
     """Return the backend for one saved UI model choice."""
+    if settings.provider == PROVIDER_AIRUNNER:
+        return NodeLLMBackend(
+            provider="openai",
+            model=settings.model or DEFAULT_AIRUNNER_MODEL,
+            base_url=airunner_v1_base(
+                settings.base_url or DEFAULT_AIRUNNER_BASE_URL
+            ),
+            api_key=settings.api_key or discover_loopback_token(),
+        )
     if settings.provider == PROVIDER_OLLAMA:
         return NodeLLMBackend(
             provider="ollama",
@@ -85,6 +89,19 @@ def _backend_from_settings(
         provider="openrouter",
         model=settings.model or _DEFAULT_OPENROUTER_MODEL,
         base_url=settings.base_url, api_key=settings.api_key)
+
+
+def _from_airunner(env: Mapping[str, str]) -> NodeLLMBackend | None:
+    """Return the env AI Runner engine choice, if set."""
+    url = _env(env, AIRUNNER_BASE_URL_ENV)
+    if not url:
+        return None
+    return NodeLLMBackend(
+        provider="openai",
+        model=_env(env, AIRUNNER_MODEL_ENV) or DEFAULT_AIRUNNER_MODEL,
+        base_url=airunner_v1_base(url),
+        api_key=_env(env, AIRUNNER_TOKEN_ENV) or discover_loopback_token(),
+    )
 
 
 def _from_base_url(env: Mapping[str, str]) -> NodeLLMBackend | None:
@@ -131,7 +148,8 @@ def resolve_llm_backend(
     """Resolve from *environ*; saved *settings* are fallback."""
     env = os.environ if environ is None else environ
     picked = (
-        _from_base_url(env)
+        _from_airunner(env)
+        or _from_base_url(env)
         or _from_openrouter(env)
         or _from_ollama(env)
     )
@@ -207,6 +225,9 @@ def register_node_llm(
 
 
 __all__ = [
+    "AIRUNNER_BASE_URL_ENV",
+    "AIRUNNER_MODEL_ENV",
+    "AIRUNNER_TOKEN_ENV",
     "LLM_API_KEY_ENV",
     "LLM_BASE_URL_ENV",
     "LLM_MODEL_ENV",

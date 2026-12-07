@@ -1,0 +1,154 @@
+"""Tests for Capsize-Games/airunner engine setup on UwUChat Local Node."""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from extensions.auth.server.dependencies import require_auth
+from projects.uwuchat.local_node import model_routes
+from projects.uwuchat.local_node.airunner_probe import (
+    airunner_v1_base,
+    discover_loopback_token,
+)
+from projects.uwuchat.local_node.config import resolve_config
+from projects.uwuchat.local_node.llm_backend import resolve_llm_backend
+from projects.uwuchat.local_node.model_settings import (
+    PROVIDER_AIRUNNER,
+    ModelSettings,
+    load_settings,
+)
+
+_BASE = "/api/v1/uwuchat/local-model"
+_EXPECTED_TOKEN = "test-airunner-loopback-token"
+
+
+class _AirunnerStubHandler(BaseHTTPRequestHandler):
+    """Serve an authenticated OpenAI-compatible /v1/models endpoint."""
+
+    def do_GET(self) -> None:
+        token = self.headers.get("X-AIRunner-Token", "")
+        if token != _EXPECTED_TOKEN:
+            self.send_response(401)
+            self.end_headers()
+            return
+        body = json.dumps(
+            {"object": "list", "data": [{"id": "airunner"}]}
+        ).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args: object) -> None:
+        """Stay quiet during tests."""
+
+
+@pytest.fixture()
+def airunner_url() -> Iterator[str]:
+    """Run an authenticated AI Runner stub on an ephemeral loopback port."""
+    server = HTTPServer(("127.0.0.1", 0), _AirunnerStubHandler)
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+
+
+@pytest.fixture(autouse=True)
+def _offline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Engage offline gate and isolate AIRUNNER_BASE_PATH."""
+    monkeypatch.setenv("AIRUNNER_OFFLINE_MODE", "1")
+    monkeypatch.setenv("AIRUNNER_BASE_PATH", str(tmp_path / "ar-home"))
+    for name in (
+        "UWUCHAT_LOCAL_NODE_AIRUNNER_BASE_URL",
+        "UWUCHAT_LOCAL_NODE_LLM_BASE_URL",
+        "UWUCHAT_LOCAL_NODE_OPENROUTER_API_KEY",
+        "UWUCHAT_LOCAL_NODE_OLLAMA_BASE_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+
+def _client(tmp_path: Path) -> TestClient:
+    app = FastAPI()
+    app.include_router(model_routes.router, prefix=_BASE)
+    app.dependency_overrides[require_auth] = lambda: 1
+    app.state.local_node_config = resolve_config(
+        data_dir=tmp_path, environ={}
+    )
+    return TestClient(app)
+
+
+def test_probe_airunner_auto_discovers_loopback_token(
+    tmp_path: Path, airunner_url: str
+) -> None:
+    """Probing local AI Runner succeeds using the 0600 loopback token."""
+    tok_path = tmp_path / "ar-home" / "config" / "loopback_token"
+    tok_path.parent.mkdir(parents=True)
+    tok_path.write_text(_EXPECTED_TOKEN, encoding="utf-8")
+    assert discover_loopback_token() == _EXPECTED_TOKEN
+
+    client = _client(tmp_path)
+    resp = client.post(
+        f"{_BASE}/probe-airunner", json={"base_url": airunner_url}
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["ok"] is True
+    assert data["models"] == ["airunner"]
+    assert data["has_loopback_token"] is True
+
+
+def test_probe_airunner_reports_auth_required_without_token(
+    tmp_path: Path, airunner_url: str
+) -> None:
+    """Probing without a valid token returns typed auth_required code."""
+    client = _client(tmp_path)
+    resp = client.post(
+        f"{_BASE}/probe-airunner", json={"base_url": airunner_url}
+    )
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is False
+    assert resp.json()["code"] == "auth_required"
+
+
+def test_save_airunner_choice_and_resolve_backend(
+    tmp_path: Path, airunner_url: str
+) -> None:
+    """Saving airunner normalizes /v1, stores choice, and resolves OpenAI."""
+    client = _client(tmp_path)
+    resp = client.put(
+        _BASE,
+        json={
+            "provider": PROVIDER_AIRUNNER,
+            "model": "",
+            "base_url": airunner_url,
+            "api_key": _EXPECTED_TOKEN,
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["provider"] == PROVIDER_AIRUNNER
+    assert body["model"] == "airunner"
+    assert body["base_url"] == airunner_v1_base(airunner_url)
+    assert body["configured"] is True
+
+    saved = load_settings(tmp_path)
+    backend = resolve_llm_backend({}, saved)
+    assert backend is not None
+    assert backend.provider == "openai"
+    assert backend.model == "airunner"
+    assert backend.api_key == _EXPECTED_TOKEN
+    assert ModelSettings(provider=PROVIDER_AIRUNNER).configured is True

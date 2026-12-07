@@ -1,6 +1,6 @@
 import { request } from "@/api/client-base";
 
-export type ModelChoiceId = "ollama" | "openrouter" | "none";
+export type ModelChoiceId = "airunner" | "ollama" | "openrouter" | "none";
 
 export interface ModelSetup {
   provider: ModelChoiceId;
@@ -22,6 +22,7 @@ export interface OllamaCheck {
   ok: boolean;
   code: string;
   models: string[];
+  has_loopback_token?: boolean;
 }
 
 export function getModelSetup(): Promise<ModelSetup> {
@@ -41,5 +42,16 @@ export function checkOllama(baseUrl: string): Promise<OllamaCheck> {
     "POST",
     "/api/v1/uwuchat/local-model/probe-ollama",
     { base_url: baseUrl },
+  );
+}
+
+export function checkAirunner(
+  baseUrl: string,
+  apiKey = "",
+): Promise<OllamaCheck> {
+  return request<OllamaCheck>(
+    "POST",
+    "/api/v1/uwuchat/local-model/probe-airunner",
+    { base_url: baseUrl, api_key: apiKey },
   );
 }

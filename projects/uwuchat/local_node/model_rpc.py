@@ -16,6 +16,12 @@ from airunner_engine.api.routes.events_rpc import _rpc_register
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from projects.uwuchat.local_node.airunner_probe import (
+    DEFAULT_AIRUNNER_BASE_URL,
+    airunner_v1_base,
+    discover_loopback_token,
+    list_airunner_models,
+)
 from projects.uwuchat.local_node.config import LocalNodeConfig
 from projects.uwuchat.local_node.llm_backend import (
     apply_model_settings,
@@ -28,15 +34,18 @@ from projects.uwuchat.local_node.model_probe import (
 from projects.uwuchat.local_node.model_routes import (
     ModelChoiceIn,
     ProbeIn,
-    _local_probe_base,
     _merge,
-    _validate,
 )
 from projects.uwuchat.local_node.model_settings import (
+    DEFAULT_OLLAMA_BASE_URL,
     ModelSettings,
     load_settings,
     public_view,
     save_settings,
+)
+from projects.uwuchat.local_node.model_validation import (
+    local_probe_base,
+    validate_model_choice,
 )
 
 _BASE = "/api/v1/uwuchat/local-model"
@@ -109,7 +118,7 @@ def _parse_choice(
 ) -> ModelSettings | dict[str, Any]:
     """Return the checked choice, or an RPC failure dict."""
     try:
-        return _validate(
+        return validate_model_choice(
             _merge(
                 ModelChoiceIn.model_validate(body or {}),
                 load_settings(config.data_dir),
@@ -144,7 +153,8 @@ async def _rpc_probe(body: dict, **kw: Any) -> dict[str, Any]:
     if failed is not None:
         return failed
     try:
-        base = _local_probe_base(ProbeIn.model_validate(body or {}))
+        req = ProbeIn.model_validate(body or {})
+        base = local_probe_base(req.base_url, DEFAULT_OLLAMA_BASE_URL)
     except HTTPException as exc:
         return _http_err(exc)
     try:
@@ -154,6 +164,35 @@ async def _rpc_probe(body: dict, **kw: Any) -> dict[str, Any]:
         return {"status": 200, "body": result}
     result = {"ok": True, "code": "", "models": models}
     return {"status": 200, "body": result}
+
+
+@_rpc_register("POST", f"{_BASE}/probe-airunner")
+async def _rpc_probe_airunner(body: dict, **kw: Any) -> dict[str, Any]:
+    """Check one local Capsize-Games/airunner engine and list its models."""
+    _config, failed = _guard(kw)
+    if failed is not None:
+        return failed
+    try:
+        req = ProbeIn.model_validate(body or {})
+        base = airunner_v1_base(
+            local_probe_base(req.base_url, DEFAULT_AIRUNNER_BASE_URL)
+        )
+    except HTTPException as exc:
+        return _http_err(exc)
+    has_tok = bool(discover_loopback_token())
+    try:
+        models = list_airunner_models(base, api_key=req.api_key)
+    except ProbeError as exc:
+        res = {
+            "ok": False, "code": exc.code, "models": [],
+            "has_loopback_token": has_tok,
+        }
+        return {"status": 200, "body": res}
+    res = {
+        "ok": True, "code": "", "models": models,
+        "has_loopback_token": has_tok,
+    }
+    return {"status": 200, "body": res}
 
 
 __all__: list[str] = []

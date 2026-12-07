@@ -11,12 +11,14 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   save: vi.fn(),
   check: vi.fn(),
+  checkAr: vi.fn(),
 }));
 
 vi.mock("../../../api/modelSetup", () => ({
   getModelSetup: mocks.get,
   saveModelSetup: mocks.save,
   checkOllama: mocks.check,
+  checkAirunner: mocks.checkAr,
 }));
 
 import ModelSettingsSection from "./ModelSettingsSection";
@@ -34,15 +36,19 @@ describe("ModelSettingsSection", () => {
     mocks.check.mockResolvedValue({
       ok: true, code: "", models: ["llama3.2"],
     });
+    mocks.checkAr.mockResolvedValue({
+      ok: true, code: "", models: ["airunner"], has_loopback_token: true,
+    });
     mocks.save.mockResolvedValue({
       ...EMPTY, provider: "ollama", configured: true,
     });
   });
 
-  it("shows the three plain choices", async () => {
+  it("shows the plain local and online choices", async () => {
     render(<ModelSettingsSection />);
-    expect(await screen.findByText("On this computer (Ollama)"))
+    expect(await screen.findByText("On this computer (AI Runner Engine)"))
       .toBeTruthy();
+    expect(screen.getByText("On this computer (Ollama)")).toBeTruthy();
     expect(screen.getByText("Online (OpenRouter)")).toBeTruthy();
     expect(screen.getByText("Not set up yet")).toBeTruthy();
   });

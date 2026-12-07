@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  checkAirunner,
   checkOllama,
   getModelSetup,
   saveModelSetup,
@@ -18,6 +19,7 @@ export function useModelSetup() {
   const [key, setKey] = useState("");
   const [models, setModels] = useState<string[]>([]);
   const [found, setFound] = useState<boolean | null>(null);
+  const [probeCode, setProbeCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   useEffect(() => {
@@ -32,17 +34,26 @@ export function useModelSetup() {
     return () => { gone = true; };
   }, []);
   const check = useCallback(async (url: string) => {
-    setBusy(true); setNote("");
+    setBusy(true); setNote(""); setProbeCode("");
     try {
       const r = await checkOllama(url);
-      setFound(r.ok); setModels(r.models);
+      setFound(r.ok); setProbeCode(r.code); setModels(r.models);
+      if (r.ok && r.models.length > 0) setModel((m) => m || r.models[0]);
+    } catch { setFound(false); setModels([]); }
+    setBusy(false);
+  }, []);
+  const checkEngine = useCallback(async (url: string, token = "") => {
+    setBusy(true); setNote(""); setProbeCode("");
+    try {
+      const r = await checkAirunner(url, token);
+      setFound(r.ok); setProbeCode(r.code); setModels(r.models);
       if (r.ok && r.models.length > 0) setModel((m) => m || r.models[0]);
     } catch { setFound(false); setModels([]); }
     setBusy(false);
   }, []);
   return {
     load, saved, choice, setChoice, model, setModel, baseUrl,
-    setBaseUrl, key, setKey, models, found, busy, note, setNote,
-    check, saveModelSetup, setSaved, setBusy,
+    setBaseUrl, key, setKey, models, found, probeCode, busy, note,
+    setNote, check, checkEngine, saveModelSetup, setSaved, setBusy,
   };
 }

@@ -1,21 +1,28 @@
 /**
- * UwUchat — GDPR / Colorado CPA data request page (/data-request).
+ * UwUChat — Self-service data export & erasure page (/data-request).
  *
- * Two paths:
- *  - Logged in: one-click self-service account deletion via the API.
- *  - Not logged in: mailto link to submit a deletion request manually.
+ * Zero-retention first: any Browser Mode user can inspect, export, or
+ * permanently wipe all uwuchat_local_v1_* data right here in one click.
+ * Legacy authenticated server accounts retain self-service deletion too.
  */
 
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Download, HardDrive, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import {
+  clearAllBrowserUwUChatData,
+  estimateBrowserUwUChatBytes,
+  exportBrowserWorkspaceJson,
+} from "../../hooks/useLocalWorkspace";
 import { PublicShell } from "../layout/PublicShell";
+import styles from "./LegalPage.module.css";
 
 export default function DataRequest() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, isAuthenticated, deleteAccount, accessToken } = useAuth();
+  const [summary, setSummary] = useState(estimateBrowserUwUChatBytes);
+  const [localNotice, setLocalNotice] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -23,245 +30,217 @@ export default function DataRequest() {
   const [error, setError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  const handleExportRequest = async () => {
+  const handleLocalExport = () => {
+    const blob = new Blob([exportBrowserWorkspaceJson(false)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "uwuchat-browser-data-export.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setLocalNotice(
+      "Downloaded your browser-local data (API keys excluded for safety).",
+    );
+  };
+
+  const handleLocalWipe = () => {
+    clearAllBrowserUwUChatData();
+    setSummary(estimateBrowserUwUChatBytes());
+    setLocalNotice(
+      "All UwUChat browser localStorage & sessionStorage data has been permanently erased.",
+    );
+  };
+
+  const handleServerExport = async () => {
     setError(null);
     setIsExporting(true);
     try {
-      if (!accessToken) {
-        throw new Error("Not authenticated");
-      }
+      if (!accessToken) throw new Error("Not authenticated");
       const res = await fetch("/api/v1/auth/data-export", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(
-          err.detail || t("legal.data_request.export_error"),
-        );
-      }
+      if (!res.ok) throw new Error("Failed to export account data.");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "uwuchat-data-export.json";
-      document.body.appendChild(a);
+      a.download = "uwuchat-account-export.json";
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("legal.data_request.export_error"),
-      );
+      setError(err instanceof Error ? err.message : "Export failed.");
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleDeleteRequest = async () => {
+  const handleDeleteAccount = async () => {
     setError(null);
     setIsDeleting(true);
     try {
       await deleteAccount(password);
       setDeleted(true);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("legal.data_request.deleting"),
-      );
+      setError(err instanceof Error ? err.message : "Deletion failed.");
       setIsDeleting(false);
       setConfirming(false);
     }
   };
 
-  if (deleted) {
-    return (
-      <PublicShell>
-        <div className="legal-page">
-          <div className="legal-container">
-            <div className="legal-content">
-              <h1>{t("legal.data_request.account_deleted_title")}</h1>
-              <p>
-                {t("legal.data_request.deleted_desc")}{" "}
-                <a href="/privacy" className="auth-link">Privacy Policy</a>.
-              </p>
-              <p>
-                {t("legal.data_request.deleted_email_desc")}{" "}
-                <a href="mailto:privacy@uwuchat.com" className="auth-link">
-                  privacy@uwuchat.com
-                </a>
-                .
-              </p>
-              <button
-                className="btn btn-primary"
-                onClick={() => navigate("/login")}
-              >
-                {t("legal.data_request.return_login")}
-              </button>
-            </div>
-          </div>
-        </div>
-      </PublicShell>
-    );
-  }
+  const kb = (summary.bytes / 1024).toFixed(1);
 
   return (
-    <PublicShell>
-      <div className="legal-page">
-        <div className="legal-container">
-          <div className="legal-content">
-            <h1>{t("legal.data_request.title")}</h1>
+    <PublicShell stickyFooter={false}>
+      <div className={styles.page}>
+        <article className={`${styles.card} ${styles.prose}`}>
+          <h1>Your Data &amp; Privacy Controls</h1>
+          <p>
+            UwUChat is built for <strong>zero server-side chat retention</strong>.
+            In Browser Mode (<code>uwuchat.com/chat</code>), Capsize LLC does
+            not hold a copy of your chats, characters, or API keys — everything
+            lives exclusively inside your browser&apos;s storage.
+          </p>
 
+          <div className={styles.infoBox}>
+            <h2 style={{ marginTop: 0 }}>
+              <HardDrive size={18} style={{ verticalAlign: "-3px" }} />{" "}
+              Browser-Local Data on This Device
+            </h2>
             <p>
-              Under the GDPR (Article 17) and the Colorado Privacy Act, you have
-              the right to request deletion of your personal data ("right to
-              erasure").
+              Currently stored in this browser:{" "}
+              <strong>{summary.characterCount}</strong> character(s),{" "}
+              <strong>{summary.messageCount}</strong> message(s) (~
+              <strong>{kb} KB</strong>).
             </p>
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                onClick={handleLocalExport}
+              >
+                <Download size={15} /> Export Browser Data (.json)
+              </button>
+              <button
+                type="button"
+                className={styles.btnDanger}
+                onClick={handleLocalWipe}
+              >
+                <Trash2 size={15} /> Permanently Wipe Browser Data
+              </button>
+            </div>
+            {localNotice && <p role="status">{localNotice}</p>}
+          </div>
 
-            {isAuthenticated && user ? (
-              <>
-                <p>
-                  You are currently signed in as{" "}
-                  <strong>{user.email}</strong>.
-                </p>
+          <hr />
 
-                <p>
-                  {t("legal.data_request.export_desc")}
-                </p>
-
-                <button
-                  className="btn btn-outline"
-                  onClick={handleExportRequest}
-                  disabled={isExporting}
-                >
-                  {isExporting
-                    ? t("legal.data_request.exporting")
-                    : t("legal.data_request.export_my_data")}
-                </button>
-
-                <hr />
-
-                <p>
-                  {t("legal.data_request.delete_desc_paragraph")}
-                </p>
-
-                <div
-                  className="legal-warning-box"
-                >
-                  <p>
-                    <strong>What happens when you delete your account:</strong>
-                  </p>
-                  <ul>
-                    <li>Your account is deactivated immediately</li>
-                    <li>All personal data (email, characters, chat history) is permanently purged within 30 days</li>
-                    <li>Payment records are retained for 7 years as required by law</li>
-                    <li>This action cannot be undone</li>
-                  </ul>
+          <h2>Legacy / Self-Hosted Accounts &amp; Privacy Inquiries</h2>
+          {deleted ? (
+            <div className={styles.infoBox}>
+              <p>
+                Your legacy account has been deleted. Contact{" "}
+                <a href="mailto:privacy@uwuchat.com">privacy@uwuchat.com</a>{" "}
+                with any follow-up questions.
+              </p>
+              <button
+                type="button"
+                className={styles.btnSecondary}
+                onClick={() => navigate("/")}
+              >
+                Return Home
+              </button>
+            </div>
+          ) : isAuthenticated && user ? (
+            <>
+              <p>
+                Signed in to a local/legacy server account as{" "}
+                <strong>{user.email}</strong>.
+              </p>
+              {error && (
+                <div className={styles.warnBox} role="alert">
+                  {error}
                 </div>
-
-                {error && (
-                  <div className="alert alert-danger py-2 mb-3" role="alert">
-                    {error}
-                  </div>
-                )}
-
-                {!confirming ? (
+              )}
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.btnSecondary}
+                  disabled={isExporting}
+                  onClick={handleServerExport}
+                >
+                  {isExporting ? "Exporting…" : "Export Account Data"}
+                </button>
+                {!confirming && (
                   <button
-                    className="btn btn-danger"
+                    type="button"
+                    className={styles.btnDanger}
                     onClick={() => setConfirming(true)}
                   >
-                    {t("legal.data_request.delete_my_account")}
+                    Delete Server Account
                   </button>
-                ) : (
-                    <div>
-                      <p>
-                        {t("legal.data_request.confirm_delete")}
-                      </p>
-                      <div className="mb-3">
-                        <label
-                          htmlFor="delete-password"
-                          className="form-label"
-                        >
-                          Enter your password to confirm:
-                        </label>
-                        <input
-                          id="delete-password"
-                          type="password"
-                          className="form-control"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          autoComplete="current-password"
-                          placeholder="Your password"
-                        />
-                      </div>
-                      <div className="d-flex gap-2">
-                      <button
-                        className="btn btn-secondary"
-                        onClick={() => setConfirming(false)}
-                        disabled={isDeleting}
-                      >
-                        {t("legal.data_request.cancel")}
-                      </button>
-                      <button
-                        className="btn btn-danger"
-                        onClick={handleDeleteRequest}
-                        disabled={isDeleting}
-                      >
-                        {isDeleting
-                          ? t("legal.data_request.deleting")
-                          : t("legal.data_request.yes_delete")}
-                      </button>
-                    </div>
-                  </div>
                 )}
-
-                <hr />
-
-                <p>
-                  {t("legal.data_request.other_requests")}{" "}
-                  <a href="mailto:privacy@uwuchat.com" className="auth-link">
-                    privacy@uwuchat.com
-                  </a>
-                  . {t("legal.data_request.respond_time")}
-                </p>
-              </>
-            ) : (
-              <>
-                <p>
-                  To request deletion of your account and personal data, please
-                  sign in to your account — we can then delete it immediately from
-                  your settings.
-                </p>
-
-                <button
-                  className="btn btn-primary"
-                  onClick={() => navigate("/login")}
-                >
-                  {t("legal.data_request.sign_in_to_delete")}
-                </button>
-
-                <hr />
-
-                <p>
-                  {t("legal.data_request.no_access_desc")}
-                </p>
-
+              </div>
+              {confirming && (
+                <div className={styles.warnBox}>
+                  <p>Enter your password to permanently delete this account:</p>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Current password"
+                    style={{
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      border: "1px solid rgba(148,163,184,0.3)",
+                      background: "#070b17",
+                      color: "#fff",
+                      marginBottom: 10,
+                    }}
+                  />
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.btnSecondary}
+                      disabled={isDeleting}
+                      onClick={() => setConfirming(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.btnDanger}
+                      disabled={isDeleting}
+                      onClick={handleDeleteAccount}
+                    >
+                      {isDeleting ? "Deleting…" : "Confirm Permanent Delete"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <p>
+                Under GDPR (Art. 15–17), UK GDPR, CCPA/CPRA, and the Colorado
+                Privacy Act, if you ever created a legacy account or emailed us
+                and want access or erasure, email us directly:
+              </p>
+              <div className={styles.actions}>
                 <a
-                  href="mailto:privacy@uwuchat.com?subject=Account%20Deletion%20Request&body=Please%20delete%20my%20UwU%20Chat%20account%20and%20all%20associated%20data.%0A%0AEmail%20address%3A%20%5Byour%20email%5D%0A%0AAdditional%20details%3A%20"
-                  className="btn btn-outline"
+                  href="mailto:privacy@uwuchat.com?subject=UwUChat%20Privacy%20%2F%20Data%20Request"
+                  className={styles.btnSecondary}
                 >
-                  {t("legal.data_request.email_privacy")}
+                  Email privacy@uwuchat.com
                 </a>
-
-                <p>
-                  {t("legal.data_request.respond_30_days")}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
+                <a href="/privacy" className={styles.btnSecondary}>
+                  Read Privacy Policy
+                </a>
+              </div>
+              <p>We respond to all privacy inquiries within 30 days.</p>
+            </>
+          )}
+        </article>
       </div>
     </PublicShell>
   );

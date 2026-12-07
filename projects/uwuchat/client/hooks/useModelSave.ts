@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import {
+  checkAirunner,
   checkOllama,
   type ModelChoiceInput,
 } from "../api/modelSetup";
@@ -12,6 +13,9 @@ const FALLBACK =
 const NO_REACH =
   "Could not reach Ollama at that address. " +
   "Make sure Ollama is open, then try again.";
+const NO_AIRUNNER =
+  "Could not reach AI Runner at that address. " +
+  "Start Capsize-Games/airunner, then try again.";
 
 function saveErrorText(err: unknown): string {
   if (!(err instanceof Error) || !err.message) return FALLBACK;
@@ -40,6 +44,24 @@ async function ollamaReady(s: Setup): Promise<boolean> {
   }
 }
 
+async function airunnerReady(s: Setup): Promise<boolean> {
+  try {
+    const probe = await checkAirunner(s.baseUrl, s.key);
+    if (!probe.ok) {
+      s.setNote(
+        probe.code === "auth_required"
+          ? "AI Runner asked for its loopback token or API key."
+          : NO_AIRUNNER,
+      );
+      return false;
+    }
+    return true;
+  } catch {
+    s.setNote(NO_AIRUNNER);
+    return false;
+  }
+}
+
 export function useModelSave(s: Setup): () => Promise<void> {
   return useCallback(async () => {
     const hasSavedKey = Boolean(s.saved?.has_api_key);
@@ -49,6 +71,7 @@ export function useModelSave(s: Setup): () => Promise<void> {
     }
     s.setBusy(true); s.setNote("");
     try {
+      if (s.choice === "airunner" && !(await airunnerReady(s))) return;
       if (s.choice === "ollama" && !(await ollamaReady(s))) return;
       const input: ModelChoiceInput = {
         provider: s.choice, model: s.model, base_url: s.baseUrl,

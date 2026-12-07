@@ -25,6 +25,7 @@ import TermsOfService from "./components/legal/TermsOfService";
 import PrivacyPolicy from "./components/legal/PrivacyPolicy";
 import DataRequest from "./components/legal/DataRequest";
 import LandingPage from "./components/landing/LandingPage";
+import LocalChatWorkspace from "./components/localchat/LocalChatWorkspace";
 import { useAuth, LoadingScreen } from "./hooks/useAuth";
 import { MainContent } from "./components/MainContent";
 import { SetupWizard } from "./components/setup/SetupWizard";
@@ -276,6 +277,7 @@ function AppBody() {
           />
         }
       />
+      <Route path="/chat" element={<LocalChatWorkspace />} />
       <Route
         path="/companion"
         element={

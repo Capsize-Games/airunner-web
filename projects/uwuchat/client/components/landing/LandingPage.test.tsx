@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createInstance } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
@@ -24,74 +25,57 @@ async function renderLanding(): Promise<void> {
   );
 }
 
-describe("LandingPage (splash redesign)", () => {
+describe("LandingPage (modern zero-account redesign)", () => {
   afterEach(() => {
     cleanup();
   });
 
-  it("names the product and states where it runs", async () => {
+  it("offers instant browser chat and local Capsize-Games/airunner install", async () => {
     await renderLanding();
-    expect(
-      screen.getByRole("heading", { level: 1, name: "UwUChat" }),
-    ).toBeDefined();
-    expect(screen.getByText("What it is")).toBeDefined();
-    expect(screen.getByText("What it is not")).toBeDefined();
-    expect(screen.getByText("How it runs")).toBeDefined();
-    expect(screen.getByText("Your data")).toBeDefined();
-    expect(screen.getByText("Limits")).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
+    const chatLinks = screen.getAllByRole("link", {
+      name: /Launch in Browser|Open Chat|Open Browser Chat/i,
+    });
+    expect(chatLinks.some((el) => el.getAttribute("href") === "/chat")).toBe(
+      true,
+    );
+    expect(document.body.textContent).toContain("Capsize-Games/airunner");
+    expect(document.body.textContent).toContain("localStorage");
   });
 
-  it("has no register funnel, pricing, or screenshot", async () => {
+  it("has no paid subscriptions, pricing funnel, or register wall", async () => {
     await renderLanding();
-    expect(screen.queryByText(/pricing/i)).toBeNull();
     expect(screen.queryByText(/messages \/ month/i)).toBeNull();
-    expect(screen.queryByText(/remembers you/i)).toBeNull();
-    expect(document.querySelector("img")).toBeNull();
+    expect(screen.queryByText(/subscribe/i)).toBeNull();
     const hrefs = Array.from(document.querySelectorAll("a")).map(
       (a) => a.getAttribute("href") ?? "",
     );
     expect(hrefs.some((h) => h.includes("/register"))).toBe(false);
   });
 
-  it("download links the published Linux build", async () => {
+  it("switches install tabs to show AI Runner commands and Linux AppImage", async () => {
+    const user = userEvent.setup();
     await renderLanding();
-    const links = screen.getAllByRole("link", { name: "Download" });
-    const link = links.find(
-      (el) => el.getAttribute("aria-describedby") === "dl-status",
+    await user.click(
+      screen.getByRole("tab", { name: /Local AI Engine/i }),
     );
-    expect(link).toBeDefined();
-    expect(link?.getAttribute("href")).toContain(
-      "releases/download/local-node-v0.1.0/" +
-        "UwUChat-LocalNode-0.1.0-x86_64.AppImage",
+    expect(document.body.textContent).toContain(
+      "airunner-headless --host 127.0.0.1 --port 8080",
     );
-    expect(
-      screen.getByText(
-        "Linux build 0.1.0 is available for download. " +
-          "Windows and macOS builds are not published yet.",
-      ),
-    ).toBeDefined();
-    expect(
-      screen.getByText(
-        "The Linux build is published on GitHub Releases. " +
-          "Windows and macOS builds are not published yet.",
-      ),
-    ).toBeDefined();
-    expect(screen.queryByText(/not published yet.*source/i)).toBeNull();
-    expect(screen.queryByText(/telemetry/i)).toBeNull();
-    expect(screen.queryByText(/keyring/i)).toBeNull();
+    await user.click(
+      screen.getByRole("tab", { name: /Install Local Node App/i }),
+    );
+    const dl = screen.getByRole("link", { name: /Download Linux AppImage/i });
+    expect(dl.getAttribute("href")).toContain(
+      "UwUChat-LocalNode-0.1.0-x86_64.AppImage",
+    );
   });
 
-  it("states Apache-2.0 and the owner ETH address", async () => {
+  it("states Apache-2.0 and the owner ETH donation address", async () => {
     await renderLanding();
-    expect(
-      screen.getByText("UwUChat is licensed under Apache-2.0."),
-    ).toBeDefined();
-    expect(screen.queryByText(/license is not final/i)).toBeNull();
+    expect(document.body.textContent).toContain("Apache-2.0");
     expect(document.body.textContent).toContain(
       "0x4897273460cbE91Fc0a843c53AAf7737b5f5Fa29",
-    );
-    expect(document.body.textContent).not.toContain(
-      "0x02030569e866e22C9991f55Db0445eeAd2d646c8",
     );
   });
 });

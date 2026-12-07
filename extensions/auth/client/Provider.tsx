@@ -102,6 +102,7 @@ function getTokenExpiryMs(token: string): number | null {
 // Paths that do NOT require authentication
 const PUBLIC_PATHS = [
   "/",
+  "/chat",
   "/login",
   "/logout",
   "/register",

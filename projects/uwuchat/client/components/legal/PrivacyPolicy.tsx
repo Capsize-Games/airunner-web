@@ -1,13 +1,14 @@
 /**
- * UwUchat — Privacy Policy page (/privacy).
- * Last updated: 2026-06-15
+ * UwUChat — Privacy Policy page (/privacy).
+ * Last updated: 2026-12-07
  */
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { PublicShell } from "../layout/PublicShell";
+import styles from "./LegalPage.module.css";
 
-const EFFECTIVE_DATE = "June 17, 2026";
+const EFFECTIVE_DATE = "December 7, 2026";
 
 const PRIVACY_CONTENT = `
 # Privacy Policy
@@ -15,239 +16,95 @@ const PRIVACY_CONTENT = `
 **Effective date:** ${EFFECTIVE_DATE}
 **Last updated:** ${EFFECTIVE_DATE}
 
-Capsize LLC ("we," "us," or "our") operates UwUchat. This Privacy Policy
-explains what personal data we collect, how we use it, and your rights
-regarding that data. It applies to all users of uwuchat.com and the UwUchat
-service.
+Capsize LLC ("we," "us," or "our") builds and distributes UwUChat, free open-source software (Apache-2.0) available on **uwuchat.com** and for local installation. We are committed to **minimal data collection and zero server-side retention of your conversations**.
 
 ---
 
-## 1. Data We Collect
+## 1. Zero-Retention Architecture (How Your Data Works)
 
-### Account Information
-- Email address
-- Username
-- Password (stored as a cryptographic hash — we never store your plain-text
-  password)
-- Sign-up agreement records: whether and when you agreed to our Terms,
-  confirmed you are 18+, and confirmed entertainment-only use; the IP address
-  at the time of agreement (audit trail for GDPR Article 7 compliance)
+UwUChat is designed so Capsize LLC does **not** need — and does **not** collect — user accounts, passwords, payment cards, chat logs, character personas, or API keys:
 
-### Payment Information
-Payment is processed by our third-party payment processor. We do not store
-full card numbers or CVV codes. We receive a tokenized reference and the last
-four digits of your card for receipts.
-
-### Usage and Technical Data
-- IP address and approximate geolocation (country / region)
-- Browser type and version, device type, operating system
-- Pages visited, features used, timestamps of activity (usage logs)
-- Error logs (for debugging — do not contain message content)
-
-### Character and Chat Data
-- The characters you create (name, description, personality settings)
-- Your chat history with AI characters
-
-### Email Integration Data
-If you connect an email account (Fastmail / JMAP), we ingest and process:
-
-- Sender and recipient names and email addresses
-- Message content (bodies and attachments)
-- Derived contact records and relationship facts (entity knowledge graph)
-- Thread summaries and extracted knowledge facts
-
-This necessarily includes personal data of people who are **not** UwUchat
-users — your email correspondents.  Their data is processed under legitimate
-interest (Art. 6(1)(f) GDPR) solely to provide the connected-account feature
-you requested.  It is never sold, never used to build profiles of non-users
-for any purpose beyond the feature, and never used for marketing or model
-training.  Correspondents may request erasure of data about them by contacting
-**contact@uwuchat.com**.
-
-### What We Do NOT Collect
-- We do not use the **content** of your conversations to train AI models without
-  your explicit, separately obtained consent.
-- We do not sell personal data to third parties.
-- We do not use personal data for targeted advertising.
+| Mode | Where chats & characters live | What Capsize LLC receives |
+|---|---|---|
+| **Browser Mode (\`uwuchat.com/chat\`)** | Strictly inside your browser's \`localStorage\` (and optional \`sessionStorage\` for tab-only API keys) | **Nothing.** Zero chats, zero characters, zero API keys, zero accounts. |
+| **Local Installation (Local Node + \`Capsize-Games/airunner\`)** | Strictly on your own device (local SQLite & OS keyring / encrypted local storage) | **Nothing.** Runs offline-first with zero telemetry. |
+| **Public Website Visits (\`uwuchat.com\`)** | Static web assets delivered via CDN | Minimal, ephemeral edge/CDN operational security logs only (see Section 2). |
 
 ---
 
-## 2. How We Use Your Data
+## 2. Minimal Operational Information We Handle
 
-| Purpose | Lawful basis (GDPR) |
-|---|---|
-| Account authentication and security | Contract / Legitimate interest |
-| Delivering the UwUchat service | Contract |
-| Processing payments | Contract |
-| Sending service emails (verification, receipts) | Contract |
-| Safety: detecting prohibited content and abuse | Legal obligation / Legitimate interest |
-| Product improvement and debugging (aggregated/anonymized) | Legitimate interest |
-| Responding to legal requests | Legal obligation |
-| Audit trail for ToS agreement | Legal obligation (GDPR Art. 7) |
+To keep \`uwuchat.com\` fast, reachable, and protected against denial-of-service attacks, our hosting and CDN infrastructure (e.g., Cloudflare) automatically processes standard network connection metadata (such as transient IP addresses, HTTP status codes, and TLS handshake metadata) solely for security, routing, and DDoS mitigation.
+
+- **No advertising cookies or trackers:** We do not set advertising cookies, do not run third-party behavioral analytics, do not use cross-site tracking pixels, and do not sell or share personal data.
+- **Bare-minimum retention:** Infrastructure security logs are retained only for the shortest operational window necessary to maintain site reliability and security (typically days, never permanently).
+- **Direct support emails:** If you voluntarily email \`contact@uwuchat.com\` or \`privacy@uwuchat.com\`, we keep your correspondence only as long as needed to respond and satisfy legal obligations.
 
 ---
 
-## 3. Data Retention
+## 3. Direct-to-Provider AI Traffic (BYOK & Local Models)
 
-| Data type | Retention period |
-|---|---|
-| Account and profile data | Until you delete your account, then purged within 30 days |
-| Chat history | Until you delete your account or request deletion |
-| Ingested email content, contact records, and entity graph data | Until you delete your account or disconnect the email integration, then purged within 30 days |
-| Payment records | 7 years (legal / tax requirement) |
-| Usage and access logs | 90 days rolling |
-| Security / abuse logs | Up to 1 year |
+UwUChat is client software. It does **not** proxy your AI conversations through Capsize servers:
+
+- **OpenRouter (Bring Your Own Key):** When you enter your own OpenRouter API key in Browser Mode, your browser sends requests **directly** to \`https://openrouter.ai/api/v1\`. OpenRouter and its upstream model providers process your prompts under OpenRouter's own Privacy Policy and Terms of Service. Your key stays in your browser's \`localStorage\` (or \`sessionStorage\` if you enable tab-only storage) and is never sent to Capsize LLC.
+- **Local AI Engines (\`Capsize-Games/airunner\` or Ollama):** When you connect to \`127.0.0.1\` (or your LAN), all inference stays on your own hardware and never leaves your network.
 
 ---
 
-## 4. Data Sharing and Third Parties
+## 4. Client-Side Safety & Local Controls
 
-We share data with the following categories of third parties only as necessary
-to operate the service:
-
-- **AI inference providers** (e.g., OpenRouter): Your messages are transmitted
-  to inference endpoints to generate responses. These providers process data
-  subject to their own privacy policies and data processing agreements with us.
-  Message content is not retained by providers beyond the scope of processing
-  the inference request.
-- **Payment processor** (e.g., Stripe): Processes billing securely. Subject to
-  PCI-DSS compliance and their privacy policy.
-- **Hosting and infrastructure** (e.g., Cloudflare, cloud hosting provider):
-  Servers that store and process your data, subject to appropriate data
-  processing agreements.
-- **Law enforcement**: When legally required (court order, subpoena, or legal
-  obligation).
-
-We do not share personal data with data brokers, advertisers, or any party for
-commercial purposes unrelated to delivering the service.
-
-**Correspondent data**: Data about people who are not UwUchat users (e.g. your
-email correspondents) is processed under legitimate interest solely to provide
-the connected-account feature you requested.  It is never sold, never used to
-build profiles of non-users beyond that purpose, and never used for marketing
-or training AI models.  Correspondents may request access to or erasure of data
-about them by contacting **contact@uwuchat.com** — see Section 6 (Your
-Rights) for details.
+- **Age & AI Disclosure Acknowledgement:** Your 18+ and AI-disclosure confirmation in \`/chat\` is stored strictly in your browser's \`localStorage\`, not on Capsize servers.
+- **Client-Side Crisis Resources:** Lightweight crisis-support banners run exclusively inside your browser without transmitting or logging any text.
+- **Optional Self-Hosted / Legacy Accounts:** If you run UwUChat Local Node locally, your SQLite database uses authenticated encryption at rest (HKDF-SHA256 + AES-256-GCM) and post-quantum sealed embeddings (ML-KEM-1024 + AES-256-GCM) under keys you control on your device.
 
 ---
 
-## 5. Cookies and Analytics
+## 5. What We Do NOT Do
 
-Page views are counted on our own server, in aggregate. The count records
-the page path, referring site, country, region and city area, browser,
-operating system, device type, screen size range, language, timezone, and
-campaign tags from links. It sets no cookies, does not store IP addresses,
-and does not identify individual visitors. We do
-not send visit data to Google or to any advertising or analytics company.
-
-We also use minimal, privacy-respecting analytics to understand aggregate
-usage patterns (e.g., feature adoption, error rates). We do not use
-third-party advertising cookies. A cookie consent notice will be shown to EU/UK users
-where required.
-
-Essential session cookies are required for the service to function and cannot
-be opted out of while using UwUchat.
+- We do **not** require user accounts, emails, or payment cards to use UwUChat.
+- We do **not** collect, view, log, or train AI models on your conversations.
+- We do **not** sell, rent, or share personal data with data brokers or advertisers.
 
 ---
 
-## 6. Your Rights
+## 6. Your Privacy Rights (GDPR, UK GDPR, CCPA/CPRA, Colorado CPA)
 
-### All Users
-- **Access**: Request a copy of the personal data we hold about you.
-- **Correction**: Ask us to correct inaccurate data.
-- **Deletion ("Right to be Forgotten")**: Request deletion of your account and
-  associated data. You can do this yourself at any time from your account
-  settings or by emailing contact@uwuchat.com.
-- **Data Portability**: Request an export of your data in a machine-readable
-  format by emailing contact@uwuchat.com; response within 30 days.
-- **Withdraw Consent**: Where processing is based on consent, you may withdraw
-  it at any time (this does not affect prior processing).
+Because Capsize LLC does not store your Browser Mode chats, characters, or keys, you have immediate, direct control on your own device:
 
-### EU / UK Users (GDPR / UK GDPR)
-In addition to the above, you have the right to:
-- **Object** to processing based on legitimate interests.
-- **Restrict** processing in certain circumstances.
-- Lodge a complaint with your **supervisory authority** (e.g., your country's
-  data protection authority, or the ICO in the UK).
-
-### Colorado Residents (Colorado Privacy Act, C.R.S. § 6-1-1301)
-You have the right to:
-- Opt out of the sale or sharing of your personal data (we do not sell data).
-- Opt out of profiling in furtherance of automated decisions producing legal or
-  similarly significant effects (we do not engage in such profiling).
-- Access, correct, delete, and obtain a portable copy of your data.
-
-To exercise any right, contact us at **contact@uwuchat.com** or use the
-[Data Request](/data-request) page. We will respond within **30 days** (GDPR
-Article 12 deadline). We may ask you to verify your identity before fulfilling
-a request.
+- **Access & Portability:** Export all browser-local characters and chat history as JSON at any time from \`/chat\` or [Your Data & Privacy Controls](/data-request).
+- **Erasure ("Right to be Forgotten"):** Permanently wipe all UwUChat data from your browser in one click from \`/chat\` or [Your Data & Privacy Controls](/data-request), or by clearing site storage in your browser settings.
+- **EU / UK / Colorado / California Residents:** If you have any privacy inquiry (including regarding legacy accounts or direct email correspondence), contact **privacy@uwuchat.com**. We respond within **30 days** (GDPR Art. 12 / C.R.S. § 6-1-1301). EU/UK residents may also lodge a complaint with their local data protection authority.
 
 ---
 
-## 7. Security
+## 7. Children's Privacy (18+ Only)
 
-We use industry-standard security measures including:
-- Passwords hashed with Argon2id (OWASP-recommended)
-- TLS 1.3 encryption in transit (with hybrid post-quantum key exchange at the edge)
-- Authenticated encryption at rest (HKDF-SHA256 + AES-256-GCM) for conversations, memories, journals, tasks, and post-quantum sealed semantic embeddings (ML-KEM-1024 + AES-256-GCM)
-- Uploaded knowledge-base documents are stored unencrypted to support search
-- JWT access tokens with short expiry (15 minutes) and refresh token rotation
-
-No system is perfectly secure. Please notify us at contact@uwuchat.com if you
-discover a vulnerability.
+UwUChat is strictly intended for adults **18 years of age or older**. We do not knowingly collect personal data from anyone under 18. If you believe a minor has sent us personal information via email or a legacy account, contact **privacy@uwuchat.com** and we will delete it promptly.
 
 ---
 
-## 8. Children's Privacy
+## 8. Changes to This Policy
 
-UwUchat is not directed at individuals under 18. We do not knowingly collect
-personal data from anyone under 18. If you believe we have inadvertently
-collected such data, contact us immediately at contact@uwuchat.com and we will
-delete it promptly.
+We may update this Privacy Policy to reflect changes in the software or applicable law. Updates will be posted on this page with a revised "Last updated" date.
 
 ---
 
-## 9. International Transfers
+## 9. Contact
 
-Your data is stored on servers located in the United States. If you access
-UwUchat from the EU, UK, or other jurisdictions with data transfer
-restrictions, please note that we transfer data to the US under appropriate
-safeguards (Standard Contractual Clauses where applicable).
-
----
-
-## 10. Changes to This Policy
-
-We may update this Privacy Policy from time to time. Material changes will be
-communicated by email or by a prominent in-app notice at least 30 days before
-they take effect. Continued use after the effective date constitutes acceptance
-of the updated policy.
-
----
-
-## 11. Contact / Data Protection
-
-For privacy questions, data requests, or to exercise your rights:
-
-**Contact:** contact@uwuchat.com
-
-**Capsize LLC**
-Colorado, United States
-
----
-
-*Last updated: ${EFFECTIVE_DATE}.*
+**Capsize LLC** — Colorado, United States
+Privacy & Data Requests: **privacy@uwuchat.com**
+General & Security: **contact@uwuchat.com**
 `;
 
 export default function PrivacyPolicy() {
   return (
-    <PublicShell>
-      <div className="legal-page">
-        <div className="legal-container">
-          <div className="legal-content">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{PRIVACY_CONTENT}</ReactMarkdown>
-          </div>
-        </div>
+    <PublicShell stickyFooter={false}>
+      <div className={styles.page}>
+        <article className={`${styles.card} ${styles.prose}`}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            {PRIVACY_CONTENT}
+          </ReactMarkdown>
+        </article>
       </div>
     </PublicShell>
   );
