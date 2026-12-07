@@ -1,26 +1,23 @@
 # AI Runner Web Client
 
-The web-based GUI for AI Runner, built with React, TypeScript, and Vite.
+The React, TypeScript, and Vite web frontend (`@airunner/client`) for AI Runner.
 
 ## Overview
 
-This is the user-facing web GUI that connects to the AI Runner daemon API.
-It provides:
+This package provides the framework web UI that connects to the AI Runner backend API (`/api/v1/*`):
 
-- **AI Companion Chat** — conversation interface with a configurable AI
-  companion with personality, mood, and memory
-- **AI Art Canvas** — layered drawing and generation surface with SDXL and
-  Z-Image Turbo support
-- **Settings** — configuration for LLM, TTS, STT, art models, and more
-- **Model Management** — built-in HuggingFace and CivitAI downloaders
-- **Knowledge Base** — document upload and RAG-based retrieval
+- **AI Chat**: WebSocket-backed streaming chat with Markdown/KaTeX rendering, model and provider pickers, conversation history, and optional edge TTS/STT controls.
+- **Settings**: Configuration panels for agent preferences, user settings, appearance, language, and (in edge mode) TTS, STT, memory, prompt templates, image export, keyboard shortcuts, and third-party services.
+- **Knowledge Base and Documents**: Document upload and RAG management panels.
+- **Model Downloads**: Download manager and progress tray for edge model downloads.
+- **Extensions and Product Builds**: Loads runtime extensions via `virtual:extensions` (`vite-plugin-extensions.ts`) and swaps the app shell root via `virtual:app-root` (`vite-plugin-project-root.ts`) when `AIRUNNER_PROJECT` is set (for example `AIRUNNER_PROJECT=uwuchat`).
 
 ## Development
 
 ### Prerequisites
 
-- Node.js 18+ and npm
-- The AI Runner daemon running on port 8188
+- Node.js 22+ and npm
+- A running AI Runner backend (`airunner-daemon` on port 8188 by default, or `airunner-server` on port 8080)
 
 ### Getting Started
 
@@ -30,93 +27,73 @@ npm install
 npm run dev
 ```
 
-The dev server starts on `http://localhost:5173` and proxies API requests to
-the daemon at `http://localhost:8188`.
+The dev server starts on `http://localhost:5173` (overridable via `VITE_PORT`) and proxies `/api/v1` HTTP and WebSocket requests to `http://127.0.0.1:8188` by default. Set `VITE_API_PROXY_TARGET` to target a different backend address (for example `http://localhost:8080` for Docker or `airunner-server`).
 
-### Building for Production
+To run the UwUChat product shell instead of the standalone framework UI:
 
 ```bash
-npm run build
+AIRUNNER_PROJECT=uwuchat npm run dev
 ```
 
-Output is written to `dist/`.
+### Scripts
+
+```bash
+npm run build      # TypeScript check (tsc -b) and production bundle to dist/
+npm test           # Run Vitest unit tests once
+npm run test:watch # Run Vitest in watch mode
+npm run lint       # Run ESLint
+npm run check:i18n # Validate translation keys
+```
 
 ### Troubleshooting
 
 #### `Failed to resolve import "/app/extensions" from "virtual:extensions"`
 
-Extensions are wired into the client at build time by
-[`vite-plugin-extensions.ts`](./vite-plugin-extensions.ts), which generates a
-`virtual:extensions` module and resolves `@extensions/...` imports to absolute
-paths under `../extensions` (see `server.fs.allow` in
-[`vite.config.ts`](./vite.config.ts)).
+Extensions are wired into the client at build time by [`vite-plugin-extensions.ts`](./vite-plugin-extensions.ts), which generates a `virtual:extensions` module and resolves `@extensions/...` imports to absolute paths under `../extensions` (permitted via `server.fs.allow` in [`vite.config.ts`](./vite.config.ts)).
 
-This error was caused by the plugin calling `this.addWatchFile()` on the
-extensions **directory** to pick up added/removed extensions. In Vite 8,
-`addWatchFile(id)` also adds `id` to the module's `_addedImports`, and
-import-analysis then tries to resolve every added import as a real module. A
-directory is not a resolvable module, so this produced a hard
-`Failed to resolve import "/app/extensions"` on every cold start (it appeared to
-"work" after a soft restart only because the resolve cache happened to be warm).
-
-The fix watches the extensions directory through the dev server's chokidar
-watcher in `configureServer()` instead, which does not pollute the import graph.
-If you reintroduce directory watching, **never pass a directory to
-`addWatchFile`** — use `server.watcher.add()` in `configureServer` and invalidate
-the `virtual:extensions` module on change.
+In Vite 8, calling `this.addWatchFile()` on a directory adds that directory to the module's `_addedImports`, which import analysis tries to resolve as a module, failing on cold starts. [`vite-plugin-extensions.ts`](./vite-plugin-extensions.ts) avoids this by watching `../extensions` through `server.watcher.add()` in `configureServer()` and invalidating `virtual:extensions` on change. Never pass a directory to `this.addWatchFile()`.
 
 ## Architecture
 
-The web client communicates with the AI Runner daemon via REST API
-(`/api/v1/*`). It does not run any AI models directly — all LLM, image
-generation, TTS, and STT workloads are handled by the daemon and its
-managed runtimes.
+The web client talks to the AI Runner backend over REST and WebSocket endpoints under `/api/v1/*`. It runs no AI models in the browser; LLM, image generation, TTS, and STT workloads run in the backend server and its managed runtimes.
 
 ## Using Icons
 
-Icons come from [lucide-react](https://lucide.dev/icons/) (v1.17+).
-**Never write inline `<svg>` tags** — always use a lucide component.
+Icons come from [lucide-react](https://lucide.dev/icons/) (`^1.17.0`). Use `lucide-react` components rather than writing inline `<svg>` tags.
 
-Two patterns are available:
+### Static Import (Preferred)
 
-### Static import (preferred)
-
-Import the component directly from `lucide-react` when the icon is
-known at build time:
+Import components directly from `lucide-react` when the icon is known at build time:
 
 ```tsx
 import { LassoSelect, SquareDashed, Brush } from "lucide-react";
-// …
+
 <LassoSelect size={14} strokeWidth={1.75} />
 ```
 
-### Dynamic / string-based lookup
+### Dynamic Lookup
 
-When the icon name must be resolved at runtime (e.g. driven by
-configuration), use the [`LucideIcon`](client/src/components/shared/LucideIcon.tsx)
-wrapper which maps kebab-case strings to lucide components:
+When the icon name is resolved at runtime (for example from configuration), use [`LucideIcon`](src/components/shared/LucideIcon.tsx), which maps kebab-case icon names to `lucide-react` components:
 
 ```tsx
 import LucideIcon from "@/components/shared/LucideIcon";
-// …
+
 <LucideIcon name="bot-message-square" size={16} />
 ```
 
-If the icon you need is not yet registered in [`LucideIcon`](client/src/components/shared/LucideIcon.tsx),
-add both the import and the map entry.
+If an icon is not yet registered in [`LucideIcon`](src/components/shared/LucideIcon.tsx), add both its import and its `MAP` entry.
 
 ## Project Structure
 
-- `src/` — TypeScript/React source files
-  - `api/` — API client modules
-  - `components/` — React components organized by feature
-  - `features/` — feature-oriented modules (canvas, LLM, TTS)
-  - `styles/` — SCSS stylesheets
-  - `types/` — TypeScript type definitions
-- `public/` — Static assets and icon files
-
-## Canvas Tools
-
-The canvas uses a composable tool system. See
-[`CANVAS_TOOL_PATTERN.md`](client/src/features/canvas/CANVAS_TOOL_PATTERN.md)
-for the architecture, conventions, and how to add a new tool.
+- `src/`: TypeScript and React source files
+  - `api/`: REST client modules (`chat.ts`, `art.ts`, `downloads.ts`, `settings.ts`)
+  - `components/`: React components grouped by area (`admin/`, `chat/`, `documents/`, `downloads/`, `layout/`, `markdown/`, `panels/`, `settings/`, `shared/`)
+  - `context/`: React contexts (`DeploymentContext.tsx`)
+  - `features/`: Feature modules (`api/`, `edge/`, `events/`, `llm/`, `tts/`)
+  - `hooks/`: Custom React hooks and raw IndexedDB storage helpers
+  - `styles/`: SCSS and CSS module stylesheets
+  - `types/`: TypeScript API and virtual-module type definitions
+  - `utils/`: Shared client utilities
+  - `__tests__/`: Top-level client tests
+- `public/`: Static assets (`favicon.svg`, `icons.svg`, callback page)
+- `scripts/`: Client helper scripts (`check-i18n.js`)

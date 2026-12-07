@@ -1,22 +1,17 @@
-# AI Runner Contribution Guide
+# AI Runner Web Contribution Guide
 
-Thank you for your interest in contributing to AI Runner. This guide provides an overview of our project's conventions and practices.
+Thank you for your interest in contributing to `airunner-web`. This guide covers the repository workflow, coding conventions, and testing commands.
 
 ---
 
-## How to make changes and submit them
+## Making Changes and Submitting Pull Requests
 
-All development happens directly on `master`; the project does not use a
-separate ongoing-work branch.
+All development happens directly on `master`. The project does not maintain a separate long-lived development branch.
 
-- **Maintainers** commit straight to `master` — no feature branches or pull
-  requests required.
-- **Contributors** fork the
-  [airunner](https://github.com/Capsize-Games/airunner) repo, create a branch,
-  and open a pull request with `master` as the base branch. Use a branch name
-  in the style of `[feature/bug/patch]/issue_number-description`.
+- **Maintainers** commit directly to `master` without feature branches or pull requests.
+- **Contributors** fork [Capsize-Games/airunner-web](https://github.com/Capsize-Games/airunner-web), create a branch, and open a pull request targeting `master`. Use a branch name in the form `[feature/bug/patch]/issue_number-description`.
 
-Example
+Example:
 
 ```bash
 git checkout master
@@ -24,95 +19,86 @@ git pull
 git checkout -b bug/321-some-broken-feature-fix
 ```
 
-Make your changes, commit them, push your branch, and open a pull request
-targeting `master`.
+Make your changes, commit them, push your branch, and open a pull request targeting `master`.
 
-## Pull request requirements
-- Submit a pull request (PR) with a clear title and description.
+### Pull Request Requirements
+
+- Provide a clear title and description explaining the change.
 - Target `master` as the base branch.
-- Address any feedback provided during the review process.
-- PRs must pass all tests and meet coding standards before being merged.
+- Address review feedback.
+- Ensure tests and linters pass before merge.
 
-## Reporting bugs and requesting features
+---
 
-Bugs, feature requests, and language support requests are tracked as GitHub
-issues. Use the
-[issue templates](https://github.com/Capsize-Games/airunner/issues/new/choose)
-to open a report:
+## Reporting Bugs and Requesting Features
 
-- [Bug report](https://github.com/Capsize-Games/airunner/issues/new?template=bug_report.md)
-- [Feature request](https://github.com/Capsize-Games/airunner/issues/new?template=feature_request.md)
-- [Language support](https://github.com/Capsize-Games/airunner/issues/new?template=language_support.md)
+Track bugs, feature requests, and language support requests on the GitHub issue tracker using the [issue templates](https://github.com/Capsize-Games/airunner-web/issues/new/choose):
 
-## Reporting security vulnerabilities
+- [Bug report](https://github.com/Capsize-Games/airunner-web/issues/new?template=bug_report.md)
+- [Feature request](https://github.com/Capsize-Games/airunner-web/issues/new?template=feature_request.md)
+- [Language support](https://github.com/Capsize-Games/airunner-web/issues/new?template=language_support.md)
 
-**Do not open a public issue for a suspected vulnerability.** Security issues
-are handled through a private channel, not the public issue tracker. Please
-report vulnerabilities privately by emailing:
+The organization also tracks planning on its [project board](https://github.com/orgs/Capsize-Games/projects/23).
 
-**security@uwuchat.com**
+## Reporting Security Vulnerabilities
 
-See [SECURITY.md](SECURITY.md) for the full policy: what to include in a
-report, our response expectations (initial acknowledgment within 48 hours,
-status update within 5 business days), and coordinated disclosure.
+**Do not open a public issue for a suspected vulnerability.** Report security issues privately via GitHub private vulnerability reporting (Security tab) or by emailing **security@uwuchat.com**.
 
-The organization also maintains a
-[project board](https://github.com/orgs/Capsize-Games/projects/23) for
-planning.
+See [SECURITY.md](SECURITY.md) for the full policy, what to include, response timelines (initial acknowledgment within 48 hours, status update within 5 business days), and coordinated disclosure.
 
 ---
 
 ## Coding Conventions
-We follow the PEP 8 style guide for Python code. You can find the complete
-guide [here](https://pep8.org/). Additionally, refer to the
-[Style Guide](https://github.com/Capsize-Games/airunner/wiki/Style-guide) in
-the wiki (mirrored at `wiki/Style-guide.md` in this repo) for detailed coding
-standards specific to this project.
 
-### Key Points from the Style Guide
-- **Line Length:** Limit lines to 79 characters.
+Python code follows [PEP 8](https://pep8.org/) and the project [Style Guide](wiki/Style-guide.md).
+
+### Key Style Rules
+
+- **Line length:** Limit lines to 79 characters.
 - **Indentation:** Use 4 spaces per indentation level, never tabs.
-- **Naming Conventions:**
+- **Naming conventions:**
   - Variables and functions: `snake_case`
   - Classes: `PascalCase`
   - Constants: `UPPERCASE_WITH_UNDERSCORES`
 - **Imports:**
   - Group imports into standard library, third-party, and local imports, separated by blank lines.
-  - Use absolute imports whenever possible.
-- **Comments and Docstrings:**
-  - Use Google-style docstrings for all modules, classes, and functions.
+  - Prefer absolute imports.
+- **Comments and docstrings:**
+  - Use Google-style docstrings for modules, classes, and functions.
   - Keep inline comments minimal and relevant.
-- **Formatting**
-  - Use [black](https://pypi.org/project/black/) for code formatting and
-    [ruff](https://docs.astral.sh/ruff/) for linting (both configured in
-    `pyproject.toml`)
+- **Formatting and linting:**
+  - Use [black](https://pypi.org/project/black/) for formatting and [ruff](https://docs.astral.sh/ruff/) for linting (both configured in `pyproject.toml`).
+
+### Logging Practices
+
+- Use `self.logger` inside classes:
+  - `self.logger.debug("...")`
+  - `self.logger.info("...")`
+  - `self.logger.warning("...")`
+  - `self.logger.error("...")`
+- Never log prompts, conversation bodies, tokens, secrets, or user content. Log counts, IDs, hashes, and state transitions only.
 
 ---
 
-## Logging Practices
-- Use `self.logger` for logging within classes.
-**Examples**:
-- `self.logger.debug("...")`
-- `self.logger.info("...")`
-- `self.logger.warning("...")`
-- `self.logger.error("...")`
+## Repository Architecture
 
----
+`airunner-web` separates the shared framework from product overlays and runtime extensions:
 
-## Services Architecture
-
-AI Runner uses a daemon architecture with a web-based GUI:
-
-- **`server/`**: FastAPI-based daemon that orchestrates LLM, STT, TTS, and
-  art workloads. Runs as `airunner-server`.
-- **`client/`**: React/TypeScript web GUI built with Vite. Serves
-  as the user-facing client that connects to the daemon API.
-- **`server/src/airunner_engine/runtimes/contracts/`**: Shared transport
-  contracts between services and clients.
+- **`server/`**: FastAPI backend (`airunner-engine`) that orchestrates LLM, STT, TTS, and image generation workloads. Runs as `airunner-server` (default port 8080) or `airunner-daemon` (default port 8188).
+- **`server/src/airunner_engine/runtimes/contracts/`**: Shared transport contracts between services and clients.
+- **`client/`**: React/TypeScript web GUI (`@airunner/client`) built with Vite.
+- **`projects/uwuchat/` and `projects/uwuchat_hosted/`**: UwUChat product code built on the framework. Keep product-specific behavior under `projects/`, not inside `client/src/` or `server/src/airunner_engine/`.
+- **`extensions/`**: Convention-based runtime extensions (`auth`, `conversation_inspector`, `object_storage`, `persona`, `social`, `uwu_creator`).
 
 ### Development Workflow
 
-1. Start the daemon:
+**Docker (default development stack):**
+
+See [docker/README.md](docker/README.md) to run PostgreSQL, Redis, Celery, the API server (`http://localhost:8080`), and the Vite client (`http://localhost:5173`) in containers.
+
+**Local host environment (Python 3.13.3+ in `./venv` and Node.js 22+):**
+
+1. Start the daemon on port 8188:
    ```bash
    ./scripts/dev/run_services.sh
    ```
@@ -127,95 +113,100 @@ AI Runner uses a daemon architecture with a web-based GUI:
 3. Open `http://localhost:5173` in your browser.
 
 Or use the combined launcher:
+
 ```bash
 ./scripts/run_web.sh
 ```
 
 ---
 
-## Web GUI Development (Airunner Web Client)
+## Web Client Development
 
-The web GUI is a React/TypeScript application located in `client/`.
+The web client is a React/TypeScript application in `client/`:
 
 - Built with [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), and [Vite](https://vitejs.dev/)
-- Communicates with the daemon API via REST endpoints
-- Source files are under `client/src/`
+- Communicates with the backend over REST and WebSocket endpoints under `/api/v1/*`
+- Source files live under `client/src/`
 
-### Building the Web Client
+### Building and Running
 
 ```bash
 cd client
 npm install
-npm run build
+npm run dev       # Dev server on http://localhost:5173 (proxies /api/v1 to http://127.0.0.1:8188 by default)
+npm run build     # Typecheck and production build to client/dist/
+npm run lint      # ESLint
+npm test          # Vitest unit tests
 ```
 
-### Running in Development
-
-```bash
-cd client
-npm run dev
-```
-
-The dev server runs on `http://localhost:5173` and proxies API calls to the
-daemon on port 8188.
+Set `VITE_API_PROXY_TARGET` if your backend runs on another address (for example `http://localhost:8080` when targeting `airunner-server`). Set `AIRUNNER_PROJECT=uwuchat` to build or run the UwUChat client shell.
 
 ---
 
-## Services Development
+## Testing
 
-### Running Tests
+Test suites live under `server/tests/`, `server/src/airunner_engine/tests/`, `extensions/*/tests/`, `projects/uwuchat/server/tests/`, and `client/src/`.
+
+### Backend Tests
+
+Inside Docker:
 
 ```bash
-# Service unit tests
-./venv/bin/python -m pytest server/tests/test_service_bootstrap.py -v
+docker compose exec server python -m pytest server/tests
+docker compose exec server python -m pytest server/tests/test_service_bootstrap.py -v
+```
 
-# Runtime smoke tests
+From a local virtualenv with `server[development]` installed:
+
+```bash
+# Unit suite
+./venv/bin/python -m pytest
+./venv/bin/python scripts/run_tests.py --unit
+
+# Service bootstrap and runtime smoke checks
+./venv/bin/python -m pytest server/tests/test_service_bootstrap.py -v
 ./venv/bin/python scripts/run_tests.py --llm-runtime-smoke
 ./venv/bin/python scripts/run_tests.py --stt-runtime-smoke
 ./venv/bin/python scripts/run_tests.py --art-runtime-smoke
 ./venv/bin/python scripts/run_tests.py --tts-runtime-smoke
 ```
 
----
+### Frontend Tests
 
-## Testing Guidelines
-- Test files are located in `server/tests/` and `client/src/`
-  for their respective packages.
-- Run Python tests using:
-  ```bash
-  ./venv/bin/python -m pytest
-  ```
-  or the unified runner `./venv/bin/python scripts/run_tests.py --unit`.
-- Run client tests with `npm test` from `client/`.
-- CI runs the client test suite on pushes and pull requests to `master` (see
-  `.github/workflows/client-tests.yml`).
-- Write new tests for any new features or bug fixes. Follow the structure of existing tests.
+```bash
+cd client
+npm test
+```
+
+### CI Checks
+
+GitHub Actions workflows in `.github/workflows/` run Semgrep and Bandit (`security-scan.yml`), Gitleaks (`secret-scan.yml`), and `pip-audit`/`npm audit` (`dependency-scan.yml`) on pushes and pull requests to `master`.
+
+Write tests for new features and bug fixes following the structure of existing tests.
 
 ---
 
 ## Documentation Contributions
-- User-facing and architectural documentation lives in the
-  [project wiki](https://github.com/Capsize-Games/airunner/wiki), with
-  `README.md` files in relevant directories for developer-facing docs.
-- Update or add relevant sections in the appropriate `.md` files.
-- Ensure that all new features are documented.
-- Use clear and concise language.
+
+- Subsystem and architectural documentation lives in [wiki/](wiki/Home.md), with `README.md` files in `client/`, `server/`, `docker/`, `extensions/`, and `projects/`.
+- Update relevant documentation when changing behavior, configuration, or scripts.
+- Keep prose direct, accurate, and grounded in the code.
 
 ---
 
 ## Commit Message Standards
-- A pre-commit hook enforces code rules (formatting and linting) — never
-  bypass it with `--no-verify`.
-- Use descriptive commit messages that explain the purpose of the change.
+
+- If you have the pre-commit hook installed, do not bypass it with `--no-verify`.
+- Write descriptive commit messages that explain why the change is needed.
 - Follow this format:
-  ```
+  ```text
   type: Short description
 
   Detailed explanation of the change (if necessary).
   ```
 - Example:
-  ```
+  ```text
   feat: Add support for Z-Image generation
 
-  Added support for Z-Image models in the image generation pipeline.
+  Add support for Z-Image models in the image generation pipeline.
   ```

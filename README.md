@@ -1,180 +1,169 @@
-# AI Runner
+# AI Runner Web
 
-> Edge AI inference engine with a web GUI — LLMs, image generation, voice chat, and agents running entirely on your hardware, at the edge.
+> Web framework, FastAPI inference server, and React client for AI Runner and UwUChat.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
-[![GitHub Stars](https://img.shields.io/github/stars/Capsize-Games/airunner?style=social)](https://github.com/Capsize-Games/airunner/stargazers)
+[![License: MIT](https://img.shields.io/badge/Framework-MIT-yellow.svg)](LICENSE)
+[![UwUChat: Apache-2.0](https://img.shields.io/badge/UwUChat-Apache--2.0-blue.svg)](projects/uwuchat/LICENSE)
+[![Python 3.13.3+](https://img.shields.io/badge/python-3.13.3+-blue.svg)](https://www.python.org/downloads/)
+[![GitHub Stars](https://img.shields.io/github/stars/Capsize-Games/airunner-web?style=social)](https://github.com/Capsize-Games/airunner-web/stargazers)
 
-[🐞 Report Bug](https://github.com/Capsize-Games/airunner/issues/new?template=bug_report.md) · [✨ Request Feature](https://github.com/Capsize-Games/airunner/issues/new?template=feature_request.md) · [🛡️ Report Vulnerability](https://github.com/Capsize-Games/airunner/issues/new?template=vulnerability_report.md) · [📖 Wiki](https://github.com/Capsize-Games/airunner/wiki)
+[Report Bug](https://github.com/Capsize-Games/airunner-web/issues/new?template=bug_report.md) · [Request Feature](https://github.com/Capsize-Games/airunner-web/issues/new?template=feature_request.md) · [Security Policy](SECURITY.md) · [Documentation](wiki/Home.md)
 
-![alt text](images/image.png)
-
----
-
-## What is AI Runner?
-
-AI Runner is a privacy-first edge AI platform — all inference runs locally on your own hardware, not in the cloud. It runs a Python backend that handles model inference and exposes a REST API, paired with a React web frontend you access in your browser. Your prompts, images, and voice data never leave your machine.
-
-**Architecture at a glance:**
-
-```
-client/src/             ← AIRunner framework frontend (React + Vite, port 5173)
-server/                 ← AIRunner framework backend (Python / FastAPI, port 8080)
-projects/uwuchat/       ← UwUchat — a cloud project built on the framework
-extensions/             ← Optional feature extensions loaded at runtime
-```
-
-AI Runner is a **framework** for building AI-backed apps (edge or cloud). This
-repo also contains UwUchat, the first project built on it — see
-[AGENTS.md](AGENTS.md) for the framework/project split.
+![AI Runner web interface showing chat and image generation workspace](images/image.png)
 
 ---
 
-## ✨ Features
+## Overview
+
+`airunner-web` is the web framework and server/client stack for AI Runner. It pairs a Python/FastAPI backend (`airunner-engine`) with a React/TypeScript web frontend (`@airunner/client`) and a convention-based extension loader.
+
+The framework supports both local hardware inference (LLMs via `llama.cpp`, speech-to-text, text-to-speech, and image generation) and API-backed cloud inference (OpenRouter, OpenAI, and Ollama). This repository also houses UwUChat (`projects/uwuchat/`), including its browser client, server overlay, offline-first Local Node, and optional Qt desktop companion.
+
+### Repository Layout
+
+```text
+client/                  React + TypeScript + Vite framework client (@airunner/client, port 5173)
+server/                  Python/FastAPI framework backend (airunner-engine, port 8080 / daemon 8188)
+projects/uwuchat/        UwUChat application (client, server, local_node, desktop_companion)
+projects/uwuchat_hosted/ Optional hosted-profile extension for UwUChat (quotas, credits, identity)
+extensions/              Runtime extensions (auth, conversation_inspector, object_storage, persona, social, uwu_creator)
+docker/                  Dockerfiles and container entrypoint for local development
+scripts/                 Docker wrapper, local dev launchers, test runner, and lint checks
+wiki/                    Architecture, encryption, settings, and development guides
+```
+
+Framework code (`client/src/` and `server/src/airunner_engine/`) stays independent of product-specific code (`projects/uwuchat/`). Projects reuse framework modules and swap the client root via `AIRUNNER_PROJECT`.
+
+---
+
+## Features
 
 | Feature | Description |
 |---|---|
-| **🤖 LLM Chat** | Local LLMs via llama.cpp (GGUF), with optional OpenRouter/OpenAI backends |
-| **🗣️ Voice Chat** | Real-time speech-to-text and text-to-speech for hands-free conversations |
-| **🎨 Image Generation** | SDXL and Z-Image with LoRA and inpainting |
-| **🧠 AI Agents** | Configurable personalities, hierarchical memory, pgvector RAG, and tool use |
-| **🔒 Privacy First** | Runs fully offline by default — no data leaves your machine |
-| **🛡️ Encrypted at Rest** | Sensitive agent memory and conversation data encrypted with AES-128 (Fernet) |
-| **🌐 Web UI** | React frontend, accessible from any browser on your local network |
-| **⚡ Optimized** | GGUF quantization, attention slicing, and VRAM offloading for lower-end hardware |
+| **LLM Chat** | Local GGUF models via `llama-cpp-python`, plus OpenRouter, OpenAI, and Ollama backends |
+| **Voice** | Speech-to-text (`faster-whisper` / `whisper.cpp`) and text-to-speech (OpenVoice / MeloTTS) in edge mode |
+| **Image Generation** | Backend support for SDXL and Z-Image Turbo with LoRA and inpainting via Diffusers |
+| **AI Agents & Memory** | Configurable personas, three-tier memory, pgvector document RAG, and tool calling |
+| **Encrypted at Rest** | Per-user HKDF-SHA256 + AES-256-GCM (`air2:`) column encryption and ML-KEM-1024 + AES-256-GCM sealed embeddings |
+| **Multi-Tenant & Local Modes** | Multi-tenant PostgreSQL (`tenant_<key>` schemas) for hosted/dev stacks, or single-tenant SQLite for UwUChat Local Node |
+| **Extension System** | Convention-based backend routes, models, Alembic migrations, and Vite virtual client modules |
 
 ---
 
-## ⚙️ System Requirements
+## System Requirements
 
-| | Minimum | Recommended |
+GPU requirements apply to local ML inference (GGUF LLMs, Diffusers image generation, local TTS/STT). API-only and cloud-provider setups run on CPU.
+
+| Component | Minimum (local GPU) | Recommended (local GPU) |
 |---|---|---|
 | **OS** | Ubuntu 22.04 | Ubuntu 24.04 |
-| **CPU** | Ryzen 2700K / i7-8700K | Ryzen 5800X / i7-11700K |
+| **CPU** | AMD Ryzen 7 2700X / Intel Core i7-8700K | AMD Ryzen 7 5800X / Intel Core i7-11700K |
 | **RAM** | 16 GB | 32 GB |
 | **GPU** | NVIDIA RTX 3060 | NVIDIA RTX 4080+ |
 | **Storage** | 22 GB SSD | 100 GB+ SSD |
 | **Python** | 3.13.3+ | 3.13.3+ |
+| **Node.js** | 22+ | 22+ |
 
 ---
 
-## 🚀 Quick Start
+## Quickstart
 
 ### Docker (recommended)
 
-Neither Node.js nor Python needs to be installed on your host — the dev
-stack runs entirely in Docker (Postgres + the server, with the client
-optionally added):
+Docker runs PostgreSQL (`pgvector/pgvector:pg16`), Redis, Celery workers, the FastAPI server, and an optional Vite client container with no host Python or Node.js required.
 
 ```bash
-git clone https://github.com/Capsize-Games/airunner.git
-cd airunner
-./scripts/docker.sh up            # start the server (auto-detects GPU)
-./scripts/docker.sh up --client   # also start the Vite dev server (:5173)
+git clone https://github.com/Capsize-Games/airunner-web.git
+cd airunner-web
+
+# Build locally from source (the default Dockerfile pulls private GHCR base images)
+BUILD_DEPS_LOCAL=1 AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh build server
+
+# Start the server stack (auto-detects NVIDIA GPU when nvidia-container-toolkit is present)
+AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh up
+
+# Also start the Vite dev server on http://localhost:5173
+AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh up --client
 ```
 
-First run prompts for any missing credentials (e.g. an OpenRouter API key)
-and saves them to the project's `.env` automatically.
+First run prompts for an `OPENROUTER_API_KEY`, generates an `AIRUNNER_JWT_SECRET`, and writes both to `projects/uwuchat/.env`. Setting `AIRUNNER_CODE_HARNESS=0` skips the optional external HeadlessCode sidecar compose override, which is not bundled in this repository.
 
-Then open your browser at **http://localhost:5173**. The backend API is
-available at **http://localhost:8080**.
+Open `http://localhost:5173` for the web client. The backend API listens on `http://localhost:8080`.
 
-See [docker/README.md](docker/README.md) for GPU passthrough, model
-persistence, and extension setup.
-
-### Bare-metal install (advanced)
-
-You can also install the Python backend and frontend dependencies directly
-on the host:
-
-```bash
-./scripts/install.sh
-./scripts/run_web.sh
-```
-
-This is the same entry point Docker uses under the hood — see
-[Manual Installation](#-manual-installation-advanced) below for the
-individual steps.
+See [docker/README.md](docker/README.md) for GPU passthrough, local CUDA builds (`LLAMA_WHEEL_SOURCE=local`), model persistence, sibling services, and dev login credentials.
 
 ### Logs
 
-All server and runtime (art, TTS, STT, LLM) logs go through the server
-container:
+Stream server and runtime logs from the Docker container:
 
 ```bash
-./scripts/docker.sh logs server
+AIRUNNER_CODE_HARNESS=0 ./scripts/docker.sh logs server
 ```
 
-#### Production logs (uwuchat.com)
+### Local Host Launch
 
-Use `scripts/prod-logs.sh` to view logs from the live server:
+If you have Python 3.13.3+ and Node.js 22+ installed on the host, install the server package in `./venv` (see [Manual Installation](#manual-installation)) and launch the local daemon and Vite client together:
 
 ```bash
-# Last 200 lines (default)
-./scripts/prod-logs.sh
-
-# Follow live output (Ctrl-C to stop)
-./scripts/prod-logs.sh -f
-
-# Last 500 lines
-./scripts/prod-logs.sh -n 500
-
-# Different container (e.g. fastsearch)
-./scripts/prod-logs.sh -s fastsearch
+./scripts/run_web.sh
 ```
 
-Requires the SSH key referenced by `$AIRUNNER_PROD_SSH_KEY` to be present.
+This starts the local daemon on `http://localhost:8188` via `scripts/dev/run_services.sh` and the Vite client on `http://localhost:5173`.
+
+### UwUChat Local Node
+
+To run UwUChat as a single-tenant, SQLite-backed, offline-first local node on `http://127.0.0.1:8188`:
+
+```bash
+python -m projects.uwuchat.local_node
+```
+
+See [projects/uwuchat/local_node/README.md](projects/uwuchat/local_node/README.md) for options and bring-your-own-model configuration.
 
 ---
 
-## 🌐 Edge vs. Cloud Deployment
+## Edge vs. Cloud Deployment
 
-AI Runner supports two deployment modes controlled by the `VITE_DEPLOYMENT`
-environment variable:
+The client supports two deployment modes controlled by `VITE_DEPLOYMENT` (defined in `client/vite.config.ts` and read by `client/src/context/DeploymentContext.tsx`):
 
 | Value | Mode | Description |
 |---|---|---|
-| `edge` | Edge (default) | Full-featured local GPU device — TTS, STT, VRAM/RAM stats, model management |
-| `cloud` | Cloud / SaaS | Stripped-down production mode — hides hardware stats, voice controls, and other local-only features |
+| `edge` | Edge (default) | Local device UI with model selector, TTS/STT controls, VRAM/RAM footer stats, and local settings |
+| `cloud` | Cloud / SaaS | Hosted UI that hides local hardware stats, voice toggles, and edge-only settings |
 
-### Setting the deployment type
-
-**Build-time (Docker / production builds):**
+### Build-Time Configuration
 
 ```bash
-# In projects/uwuchat/.env or docker-compose.yml
+# In projects/uwuchat/.env or your build environment
 VITE_DEPLOYMENT=cloud
 ```
 
-When `VITE_DEPLOYMENT=cloud`, the following UI elements are hidden:
-- TTS (speaker) and STT (microphone) buttons in the chat toolbar
-- VRAM / RAM resource monitor in the footer
-- Edge-specific settings sections (sound, TTS, memory management)
+When `VITE_DEPLOYMENT=cloud`, `<EdgeOnly>` hides:
 
-### Runtime override (development)
+- Model selector, TTS (speaker), and STT (microphone) controls in the chat toolbar
+- VRAM/RAM hardware stats in the footer (`FooterStats`)
+- Edge-only settings sections (Third-party Services, Image Export, Memory, Keyboard Shortcuts, Prompt Templates, Text-to-Speech, and Speech-to-Text)
+- Local-only knowledge base document controls
 
-When developing locally, you can switch modes without recompiling. The
-deployment override is persisted to `localStorage` under the key
-`airunner_deployment`.
+### Runtime Override (Development)
 
-**From the browser console:**
+During development, you can override the build-time default through `localStorage` under the key `airunner_deployment`:
+
 ```js
 // Switch to cloud mode
-localStorage.setItem("airunner_deployment", "cloud")
+localStorage.setItem("airunner_deployment", "cloud");
 
 // Switch back to edge mode
-localStorage.setItem("airunner_deployment", "edge")
+localStorage.setItem("airunner_deployment", "edge");
 
 // Clear the override (revert to build-time default)
-localStorage.removeItem("airunner_deployment")
+localStorage.removeItem("airunner_deployment");
 ```
 
-The UI updates instantly — no page refresh needed. Extensions and custom
-components can toggle this programmatically using the React hook:
+Components and extensions can read or change the active mode with `useDeployment()`:
 
 ```tsx
-import { useDeployment } from "./context/DeploymentContext";
+import { useDeployment } from "@/context/DeploymentContext";
 
 const { deployment, setDeployment } = useDeployment();
 setDeployment("cloud"); // or "edge"
@@ -182,364 +171,247 @@ setDeployment("cloud"); // or "edge"
 
 ---
 
-## 💾 Manual Installation (Advanced)
+## Manual Installation
 
-If you need fine-grained control over the individual install steps:
+### Backend (`server/`)
 
-### Python dependencies
+Python 3.13.3+ is required (`server/package_metadata.py`). Create a virtual environment at `./venv` if you plan to use `scripts/run_web.sh` or `scripts/dev/run_services.sh`:
 
-**Python 3.13.3+ is required.** We recommend `pyenv` + `venv`.
+```bash
+python3.13 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip setuptools wheel
+```
 
-Install PyTorch first:
+For GPU inference, install PyTorch matching your CUDA toolkit first (for example, CUDA 12.8 as listed in `package/versions.txt`):
 
 ```bash
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Then install the backend package:
+Install the backend package with the extra set you need:
 
 ```bash
-pip install -e "server/src/.[core,llm-native,stt-native,art-python,tts-python]"
+# Full local ML + Celery stack
+pip install -e "./server[server,development]"
+
+# Or lightweight API-only install (no PyTorch/Diffusers)
+pip install -e "./server[core,development]"
 ```
 
-### llama-cpp-python (CUDA build)
+Available extras in [server/package_metadata.py](server/package_metadata.py) include `core`, `server`, `cloud`, `edge`, `desktop`, `development`, `celery`, `llm-native`, `stt-native`, `art-python`, `tts-python`, `search`, `llm-guard`, and `fast-classifier`.
+
+#### Building `llama-cpp-python` with CUDA
 
 ```bash
 CMAKE_ARGS="-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89;90;120" FORCE_CMAKE=1 \
   pip install --no-binary=:all: --no-cache-dir "llama-cpp-python==0.3.26"
 ```
 
-> `89;90;120` covers Ada/Hopper/Blackwell (RTX 4090/5080/50-series-class GPUs).
-> Drop `-DCMAKE_CUDA_ARCHITECTURES` to auto-detect your GPU. The Docker image
-> builds this automatically when `AIRUNNER_LLAMA_CUDA=1` — see
-> [docker/README.md](docker/README.md#gpu).
+`89;90;120` targets Ada, Hopper, and Blackwell GPUs. Omit `-DCMAKE_CUDA_ARCHITECTURES` to auto-detect your local GPU. For Docker GPU builds, see [docker/README.md](docker/README.md#gpu).
 
----
-
-## 🤖 Models
-
-No LLM ships by default — point `AIRUNNER_LLM_MODEL_PATH` at a local GGUF
-file, or configure an OpenRouter/OpenAI API key, before chatting. TTS/STT
-and image models download on first use.
-
-| Category | Model | Size |
-|---|---|---|
-| **LLM** | None by default — bring your own GGUF, or use OpenRouter/OpenAI | — |
-| **Image** | SDXL 1.0 (Base + Inpaint) | ~6 GB |
-| **Image** | Z-Image Turbo | ~33 GB |
-| **TTS** | OpenVoice | 654 MB |
-| **STT** | Whisper large-v3 (ggerganov/whisper.cpp) | ~3 GB |
-
-Place art models in `~/.local/share/airunner/art/models/`.
-
-FLUX.1 [dev] is not bootstrapped: its licence is non-commercial,
-so install it manually only for non-commercial use.
-
----
-
-## 🧪 Testing
-
-The server runs inside Docker, so run tests through the container rather
-than a host interpreter:
+### Frontend (`client/`)
 
 ```bash
-# Unit tests + runtime smoke tests + evals
-docker compose exec server python scripts/run_tests.py --all
-
-# Unit tests only
-docker compose exec server python scripts/run_tests.py --unit
-
-# A single component
-docker compose exec server python scripts/run_tests.py --component llm
+cd client
+npm install
+npm run dev                     # AI Runner framework UI (http://localhost:5173)
+# or:
+AIRUNNER_PROJECT=uwuchat npm run dev   # UwUChat UI
 ```
 
-See `scripts/run_tests.py --help` for the full list of suites (LLM/STT/art/TTS
-runtime smoke tests, judged evals, etc.).
+See [client/README.md](client/README.md) for proxy settings, extensions, and production builds.
 
 ---
 
-## 🛡️ Security
+## Models
 
-### Encryption at rest
+No LLM is bundled by default. Point `AIRUNNER_LLM_MODEL_PATH` at a local GGUF file, run an Ollama-compatible server, or configure an OpenRouter/OpenAI API key. TTS, STT, and image models download on first use when local runtimes are enabled.
 
-Two layers of database encryption are in use.
-
-**Per-user column encryption (`UserEncryptedText`)** — the primary mechanism.
-Each account has a random 32-byte DEK (data encryption key). The DEK is
-wrapped with a KEK derived from the user's password via Argon2id, and the
-wrapped DEK is stored in `accounts.wrapped_dek`. The unwrapped DEK is cached
-per-request (TTL-bound, process-local) and used to encrypt/decrypt these
-columns transparently:
-
-| Table | Column | Contains |
+| Category | Model | Approximate Size |
 |---|---|---|
-| `conversations` | `value`, `summary` | Conversation content and summaries |
+| **LLM** | Bring your own GGUF, Ollama, or OpenRouter/OpenAI | Varies |
+| **Image** | SDXL 1.0 (Base + Inpaint) | ~6 GB |
+| **Image** | Z-Image Turbo | ~33 GB |
+| **TTS** | OpenVoice / MeloTTS | ~654 MB |
+| **STT** | Whisper (`faster-whisper` / `whisper.cpp`) | Up to ~3 GB (`large-v3`) |
+
+Place local art models under `$AIRUNNER_BASE_PATH/art/models/` (default `~/.local/share/airunner/art/models/`).
+
+FLUX.1 [dev] is not bootstrapped automatically because its license is non-commercial. Install it manually only for non-commercial use.
+
+---
+
+## Testing
+
+### Backend Tests (Docker)
+
+`docker-compose.yml` mounts `./server`, `./extensions`, and `./projects` into the `server` container (it does not mount `scripts/`). Run pytest directly inside the container:
+
+```bash
+# Default server test suite (excludes eval, integration, slow, and gpu markers)
+docker compose exec server python -m pytest server/tests
+
+# Single test file
+docker compose exec server python -m pytest server/tests/test_service_bootstrap.py -v
+```
+
+Tests that require a database need `AIRUNNER_TEST_DATABASE_URL` pointing to a separate database from `AIRUNNER_DATABASE_URL`. See [docker/README.md](docker/README.md#running-the-tests) for creating `airunner_test`.
+
+### Backend Tests (Local Virtualenv)
+
+From a host virtualenv with `server[development]` installed, `scripts/run_tests.py` exposes unit, runtime smoke, and eval suites:
+
+```bash
+./venv/bin/python scripts/run_tests.py --unit
+./venv/bin/python scripts/run_tests.py --llm-runtime-smoke
+./venv/bin/python scripts/run_tests.py --help
+```
+
+### Frontend Tests
+
+```bash
+cd client
+npm test        # Vitest unit tests
+npm run lint    # ESLint
+npm run build   # TypeScript typecheck + Vite build
+```
+
+---
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting and disclosure timelines.
+
+### Encryption at Rest
+
+Sensitive database columns and user embeddings use two layers of authenticated encryption (detailed in [wiki/encryption-architecture.md](wiki/encryption-architecture.md)):
+
+**1. Per-user column encryption (`UserEncryptedText`, `air2:` format)**
+
+Each account has a random 256-bit Data Encryption Key (DEK), wrapped using HKDF-SHA256 + AES-256-GCM under a Key Encryption Key (KEK) derived from the user's password via Argon2id (or client-side under the A3 client-keys flow). Column values are encrypted with domain-separated HKDF-SHA256 + AES-256-GCM (`server/src/airunner_engine/utils/crypto/aead.py`), with `<table>.<column>` bound as Associated Authenticated Data (AAD) where configured.
+
+Encrypted per-user columns include:
+
+| Table | Column(s) | Contains |
+|---|---|---|
+| `conversations` | `value`, `summary`, `first_user_message` | Conversation transcripts, summaries, and sidebar previews |
 | `agent_memories` | `summary` | Rolling character memory narrative |
-| `summaries` | `content` | Episodic session summaries |
-| `conversation_turns` | `content` | Indexed past conversation messages |
-| `knowledge_facts` | `fact_text` | Stored facts about the user and character |
-| `entities` | `display_name_ct`, `aliases_ct` | Entity/coreference data |
-| `email_accounts` | `credential_ciphertext` | Linked-account credentials |
-| `email_body_chunks` | `content_ciphertext` | Indexed email content |
+| `chat_sessions` | `episodic_summary`, `rolling_summary`, `key_topics` | Session summaries and extracted topics |
+| `summaries` | `content` | Conversation summary records |
+| `conversation_turns` | `content` | Indexed past conversation turns |
+| `knowledge_facts` | `fact_text` | Stored facts about the user, character, and world |
+| `entities` | `display_name_ct`, `aliases_ct` | Entity names and aliases (`name_lookup_hash` uses an HMAC blind index) |
+| `email_accounts` | `credential_ciphertext` | Linked email account credentials |
+| `email_messages` | `from_address`, `from_name`, `to_addresses`, `cc_addresses`, `subject` | Synced email metadata |
+| `email_body_chunks` | `content_ciphertext` | Indexed email bodies |
+| `email_contacts` | `display_name` | Synced contact display names |
+| `application_settings`, `llm_generator_settings` | `*_api_key`, `api_key` | Stored provider API keys |
+| `journal_entries`, `tasks`, `goals`, `calendar_events`, `posts`, `mood_history`, `relationships`, `curiosity_questions`, `bot_direct_message_threads` | Text/body/note columns | Character and user-linked structured records |
 
-A **database dump with no live server access** yields unreadable ciphertext
-for all of the above. Note key derivation happens server-side (the user's
-password is submitted at login over TLS and the KEK/DEK is derived
-in-process) — this is not a zero-knowledge design, and the server itself
-retains the technical ability to derive any user's key at login time.
+Reads fail closed on unexpected plaintext (`DataEncryptionError`) unless `AIRUNNER_ALLOW_LEGACY_PLAINTEXT_READ=1` is set during a migration window, and remain backward-compatible with legacy Fernet tokens. Writes fail closed when no DEK is present in offline mode or when a global keyring is active; single-tenant edge installs without a DEK fall back to a persistent owner-only key file (`fernet_edge.key`) under `AIRUNNER_BASE_PATH`.
 
-**Encrypted embeddings (FHE / CKKS via TenSEAL)** — a second layer that
-protects the *vector* representation of encrypted text, not just the text
-itself. Without it, an attacker with a DB dump could run embedding-inversion
-attacks to reconstruct plaintext from an unencrypted embedding column even
-though the source text was encrypted. Ciphertext × plaintext dot-product
-similarity search runs directly on the encrypted vectors, so ranking never
-requires server-side decryption of the embedding:
+**2. Post-quantum hybrid sealed embeddings (`embedding_enc`)**
 
-| Table | Column |
-|---|---|
-| `knowledge_facts` | `embedding_enc` |
-| `conversation_turns` | `embedding_enc` |
-| `email_body_chunks` | `embedding_enc` |
+To protect stored vectors against embedding-inversion attacks on database dumps, `knowledge_facts.embedding_enc`, `conversation_turns.embedding_enc`, and `email_body_chunks.embedding_enc` are sealed under a per-account **ML-KEM-1024 (NIST FIPS 203) + HKDF-SHA256 + AES-256-GCM** key pair (`server/src/airunner_engine/utils/crypto/pq_embeddings.py`). The secret key is wrapped with the user's DEK, and similarity ranking runs exact `float64` dot products in memory (legacy TenSEAL CKKS rows remain readable during migration).
 
-**Deliberately left plaintext** — uploaded knowledge-base documents
-(`document_chunks.content` / `.embedding`) and entity embeddings
-(`entities.embedding`) are not encrypted. RAG search over these needs
-plaintext for indexing, and there is currently no ANN index structure for
-ciphertext at that data volume.
+**Plaintext RAG columns**
 
-**Legacy global-key fallback (`EncryptedText`)** — a single server-held
-Fernet key, used only as a fallback when no per-user DEK is available (e.g.
-background/legacy paths). Set via `AIRUNNER_DATA_ENCRYPTION_KEYS`
-(comma-separated base64 keys; first key encrypts, all keys are tried on
-decrypt, enabling rotation). If neither a user DEK nor this variable is set,
-writes fall back to plaintext with a log warning — acceptable for local dev,
-must not happen in production.
+Uploaded knowledge-base document chunks (`document_chunks.content` and `document_chunks.embedding`) remain plaintext because pgvector similarity operators require raw float vectors.
 
-**Generating a key:**
+**Server keyring (`EncryptedText` / `AIRUNNER_DATA_ENCRYPTION_KEYS`)**
+
+Server/daemon fields without a per-user session (such as `push_subscriptions.auth` and `discord_gateway_message_logs`) use `AIRUNNER_DATA_ENCRYPTION_KEYS` (comma-separated 256-bit base64url keys; the first key encrypts new writes with HKDF + AES-256-GCM and all keys are tried on decrypt for rotation).
+
+Generate a key:
 
 ```bash
 docker compose exec server python -c \
   "from airunner_engine.utils.crypto import generate_fernet_key; print(generate_fernet_key())"
 ```
 
-**Key rotation** — prepend the new key and keep old key(s) so existing rows can still be decrypted while new writes use the new key:
+Rotate keys by prepending the new key while keeping the old key for reads:
 
-```
+```bash
 AIRUNNER_DATA_ENCRYPTION_KEYS=<new-key>,<old-key>
 ```
 
-**What this does and does not protect against:**
+**Threat model summary**
 
 | Threat | Protected? |
 |---|---|
-| Database dump, no server access | Yes — ciphertext only, including embeddings |
-| Embedding-inversion attack on a stolen vector column | Yes — vectors are FHE-encrypted |
-| Live, authenticated session on a compromised account | No — same as any app; the account can already read its own decrypted data |
-| The operator/server itself, at password-submission time | No — key derivation is server-side, not zero-knowledge/E2E; see `wiki/encryption-architecture.md` for the roadmap toward client-side key derivation |
-| Third-party LLM provider (OpenRouter) seeing plaintext during inference | No — unavoidable for any cloud-inference product; content is decrypted server-side to build the prompt |
+| Offline database dump without server access | Yes: encrypted columns and sealed embeddings are ciphertext |
+| Embedding-inversion attack on stolen `embedding_enc` columns | Yes: vectors are sealed with ML-KEM-1024 + AES-256-GCM |
+| Compromised live authenticated session | No: the session can read its own decrypted data |
+| Server operator during server-side password login | No: password-based KEK derivation happens server-side (client-side A3 key derivation mitigates this where enabled; see [wiki/encryption-architecture.md](wiki/encryption-architecture.md)) |
+| Third-party LLM provider (OpenRouter/OpenAI) | No: prompts are sent in plaintext when cloud inference is enabled |
 
-### Memory sanitization
+### Memory Sanitization
 
-Before any text is written to persistent agent memory or the conversation turn index, it is passed through a sanitizer that strips prompt-injection patterns (attempts to override the character's directives, impersonate system instructions, etc.). The content the LLM sees on future turns cannot be poisoned by malicious user input.
+Before writing persistent agent memory or indexed conversation turns, `server/src/airunner_engine/llm/memory_updater.py` strips prompt-injection patterns so untrusted input cannot persist directive overrides into future turns.
 
 ---
 
-## 🧠 Agent Memory Architecture
+## Agent Memory Architecture
 
-AI agents use a three-tier memory system designed to minimize token usage while preserving long-term continuity.
+Agents use a three-tier memory design to keep per-turn token usage bounded:
 
-| Tier | Implementation | Token cost |
+| Tier | Implementation | Token Cost |
 |---|---|---|
-| **Working memory** | Active context window — current conversation only | Per-turn (always) |
-| **Episodic memory** | Session bridge (4 recent turns) + last 5 session summaries injected at session start | Session-start only |
-| **Semantic memory** | Rolling `AgentMemory` document (evolves each session) + `ConversationTurn` index searchable via `recall_conversation` tool | On-demand (tool call) |
+| **Working memory** | Active context window for the current conversation | Per-turn |
+| **Episodic memory** | Session bridge plus recent `ChatSession` episodic summaries | Session start |
+| **Semantic memory** | Rolling `AgentMemory` narrative plus `ConversationTurn` index searched via `recall_conversation` | On-demand |
 
-Dynamic per-turn context (knowledge facts, conversation history) is injected into the human turn rather than the system prompt. This keeps the system prompt identical across turns so that Anthropic/Claude models can cache it via `cache_control: ephemeral`, cutting per-turn cost on long sessions.
+Dynamic per-turn context (recalled facts and conversation history) is kept separate from the static system prompt prefix, and pre-turn history supports `cache_control` prompt caching where the provider supports it.
 
-### pgvector search
-
-Knowledge facts and conversation turns are retrieved using semantic vector search (e5-large embeddings, cosine distance via pgvector). Conversation turns are embedded lazily on first search — no up-front indexing cost when sessions close.
+Uploaded documents in `document_chunks` use pgvector cosine similarity with `intfloat/e5-large` embeddings (or SQLite `float32` vector storage in Local Node). Encrypted personal memory vectors (`knowledge_facts`, `conversation_turns`, `email_body_chunks`) are ranked via the sealed-embedding search path.
 
 ---
 
-## ⚖️ Colorado AI Act Notice
+## Colorado AI Act Notice
 
-**Effective February 1, 2026**, the [Colorado AI Act (SB 24-205)](https://leg.colorado.gov/bills/sb24-205) regulates high-risk AI systems. If you use AI Runner to make decisions with legal or significant effects on individuals (employment screening, loan eligibility, housing, etc.), you may be classified as a **deployer of a high-risk AI system** and subject to compliance obligations.
+Effective February 1, 2026, the [Colorado AI Act (SB 24-205)](https://leg.colorado.gov/bills/sb24-205) regulates high-risk AI systems. If you use AI Runner to make consequential decisions affecting individuals (such as employment screening, loan eligibility, or housing), you may be classified as a deployer of a high-risk AI system with statutory compliance obligations.
 
-AI Runner is designed to run fully locally with no external data transmission by default. Optional features that do connect externally: model downloads (HuggingFace/CivitAI), web search (DuckDuckGo), weather prompts (Open-Meteo), and external LLM providers (OpenRouter/OpenAI) if configured. We recommend using a VPN when using these features.
+Optional features that transmit data to external services include model downloads (Hugging Face, CivitAI), web search (DuckDuckGo), weather lookups (Open-Meteo), and cloud LLM/embedding providers (OpenRouter, OpenAI) when enabled.
 
 ---
 
-## 🚢 CI/CD & Deployment
+## CI and Security Scanning
 
-### Runner architecture
+GitHub Actions workflows in `.github/workflows/` run on self-hosted runners (`airunnerweb-ci`):
 
-Two sets of self-hosted GitHub Actions runners are in use. Never use GitHub-hosted (`ubuntu-latest`) runners — they hit the spending limit.
-
-| Label | Machine | Handles |
-|---|---|---|
-| `airunnerweb-ci` | Local desktop | `eval-tests`, `docker-build`, `build-base-images`, `docker-release` |
-| `fastsearch-ci` | Local desktop | `docker-build`, `deploy` (local) |
-| `airunnerweb` | Hetzner VPS | `deploy-hetzner` (rsync → restart) |
-| `fastsearch` | Hetzner VPS | `deploy-hetzner` (pull → migrate → restart) |
-
-### Release tags decide what deploys
-
-Two tag prefixes mean two different things. This is the part that is
-easy to get wrong, because both produce a normal-looking GitHub
-release and only one of them ships code.
-
-| Tag | Example | Images rebuilt | Stack deployed |
+| Workflow | File | Triggers | Scope |
 |---|---|---|---|
-| `web-*` | `web-2026.09.16` | no | no |
-| `v*` | `v2.33.0` | yes | yes |
-
-`web-*` is a **website-only release**: the landing page and other
-static content. It deliberately does not rebuild or replace the
-API/database stack, so `docker-build` skips itself
-(`if: ... !startsWith(github.event.release.tag_name, 'web-')`) and
-`deploy-hetzner` never fires.
-
-A skipped `docker-build` on a `web-*` release is the design working,
-not a failure. Publishing a `web-*` release and expecting new server
-images is the mistake.
-
-`v*` is a **full application release**: images are built and pushed to
-GHCR, and a successful build triggers the Hetzner deploy
-(`startsWith(github.event.workflow_run.head_branch, 'v')`).
-
-### What runs when
-
-```
-push to master
-  └── eval-tests.yml, client-tests.yml, secret-scan, security-scan,
-      dependency-scan            → desktop
-      (no image build, no deploy)
-
-publish a v* release
-  ├── docker-build.yml           → desktop  (build + push to GHCR)
-  │                                   ↓ on success
-  └── deploy-hetzner.yml         → Hetzner  (pull + restart)
-
-publish a web-* release
-  └── nothing — website-only, by design
-```
-
-### The deploy workflows are templates, not our pipeline
-
-`deploy-hetzner.yml` and `deploy-staging.yml` carry placeholder hosts,
-paths, stack names and secret names. Both are manual-dispatch only.
-
-`deploy-hetzner` used to run automatically after a successful image
-build. On 2026-09-16 it did, on the v2.34.3 release, and took
-uwuchat.com and airunner.art down for about twenty minutes: it rsynced
-the stack into a directory literally named `YOUR_DEPLOY_DIR` inside the
-runner's workspace, then wrote `.env` from `secrets.YOUR_APP_ENV_FILE`,
-which does not exist, producing an empty file. `extensions/docker/Caddyfile`
-opens with `email {$ACME_EMAIL}`, so Caddy could not parse its config
-and crash-looped — and Caddy is the edge proxy for both domains.
-
-**Production is deployed by running `deploy.sh` from `/opt/airunner` on
-the host**, which has a complete `.env`. Recovery from the above was
-`docker compose -p uwuchat --env-file .env -f docker-compose.prod.yml
--f docker-compose.ghcr.yml up -d` from that directory.
-
-Publishing a `v*` release still builds and pushes images to GHCR. It no
-longer deploys them.
-
-### Triggering a deploy manually
-
-**From the GitHub UI**, go to Actions and trigger the right workflow:
-
-| Repo | Workflow to trigger | Effect |
-|---|---|---|
-| airunnerweb | **Build and Publish Docker Images** | Rebuilds images → auto-triggers Deploy to Hetzner |
-| fastsearch | **Build and Publish Docker Image** | Rebuilds images → auto-triggers Deploy to Hetzner |
-
-To re-deploy without rebuilding (uses existing GHCR images), trigger **"Deploy to Hetzner"** directly in either repo.
-
-**From the command line:**
-
-```bash
-# Rebuild images + deploy (full pipeline)
-gh workflow run "Build and Publish Docker Images" --repo <your-org>/airunnerweb --ref master
-gh workflow run "Build and Publish Docker Image"  --repo <your-org>/fastsearch   --ref master
-
-# Deploy only (skip rebuild, use current GHCR images)
-./scripts/deploy-production.sh
-
-# One repo only
-./scripts/deploy-production.sh --airunnerweb-only
-./scripts/deploy-production.sh --fastsearch-only
-
-# Bypass CI entirely — build locally and SSH directly to Hetzner (use if runners are down)
-./scripts/deploy-production.sh --local
-```
-
-### Setting up a new machine
-
-```bash
-# Full setup: local runners + Hetzner runners + local dev stacks
-./scripts/setup.sh
-
-# Also provision Hetzner production from scratch
-./scripts/setup.sh --prod
-
-# Individual phases
-./scripts/setup.sh --skip-hetzner       # skip Hetzner runner setup
-./scripts/setup.sh --skip-local-dev     # don't start local docker stacks
-./scripts/setup.sh --skip-runners       # skip all runner setup
-```
-
-### Teardown (before rotating secrets or moving machines)
-
-```bash
-# Stop everything, preserve data
-./scripts/teardown.sh
-
-# Stop everything + wipe Docker volumes (irreversible)
-./scripts/teardown.sh --wipe-data
-
-# Stop + wipe + deregister runners from GitHub
-./scripts/teardown.sh --all
-
-# Full rotation cycle
-./scripts/teardown.sh --all
-./scripts/rotate_secrets.sh
-./scripts/setup.sh
-```
-
-### Secrets and local config
-
-Secrets are stored in `~/.config/airunner-deploy/secrets` (never committed). `setup.sh` prompts for anything missing on first run. GitHub repository secrets required:
-
-| Secret | Repo | Purpose |
-|---|---|---|
-| `UWUCHAT_ENV_FILE` | airunnerweb | Full `.env` for the production stack |
-| `FASTSEARCH_ENV_FILE` | fastsearch | Full `.env` for the fastsearch stack |
-
-Set them via `gh secret set <NAME> -R Capsize-Games/<repo>` or through `setup_and_deploy.sh`.
+| Security Scan | `.github/workflows/security-scan.yml` | Push and PR to `master` | Semgrep (`.semgrep/`) and Bandit (`bandit.yml`) |
+| Secret Scanning | `.github/workflows/secret-scan.yml` | Push and PR to `master` | Gitleaks full-history scan |
+| Dependency Vulnerability Scan | `.github/workflows/dependency-scan.yml` | Push, PR to `master`, weekly schedule | `pip-audit` and `npm audit` |
+| Container Image Vulnerability Scan | `.github/workflows/container-scan-on-push.yml` | Nightly schedule and manual dispatch | Local server image build + Trivy scan |
+| Dependency Review | `.github/workflows/dependency-review.yml` | Manual dispatch | GitHub Dependency Review action |
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Development Wiki](https://github.com/Capsize-Games/airunner/wiki/Development).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [wiki/Development.md](wiki/Development.md).
 
-## 📚 Documentation
+## Documentation
 
-- [Wiki](https://github.com/Capsize-Games/airunner/wiki)
-- [Settings Reference](https://github.com/Capsize-Games/airunner/wiki/Settings)
-- [Logging](README.md#logs)
-- [Development Wiki](https://github.com/Capsize-Games/airunner/wiki/Development)
-
----
+- [Wiki Index](wiki/Home.md)
+- [Architecture](wiki/Architecture.md)
+- [Encryption Architecture](wiki/encryption-architecture.md)
+- [Settings Reference](wiki/Settings.md)
+- [Docker Local Development](docker/README.md)
+- [Client Guide](client/README.md)
+- [Server Guide](server/README.md)
+- [Extensions Guide](extensions/README.md)
+- [UwUChat Local Node](projects/uwuchat/local_node/README.md)
+- [UwUChat Desktop Companion](projects/uwuchat/desktop_companion/README.md)
 
 ---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+This repository uses two licenses across its directory boundaries:
 
-[![AI Runner](https://airunner.org/logo.png)](https://airunner.org)
+- **Framework and engine** (`server/`, `client/`, `extensions/`, and `projects/uwuchat/desktop_companion/`): MIT License. See [LICENSE](LICENSE).
+- **UwUChat product subtree** (`projects/uwuchat/` excluding `desktop_companion/`, and `projects/uwuchat_hosted/`): Apache License 2.0. See [projects/uwuchat/LICENSE](projects/uwuchat/LICENSE) and [projects/uwuchat/LICENSING.md](projects/uwuchat/LICENSING.md).
