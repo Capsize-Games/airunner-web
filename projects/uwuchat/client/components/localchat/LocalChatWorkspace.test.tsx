@@ -1,12 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import "fake-indexeddb/auto";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
 import { validateDirectBaseUrl } from "../../local_workspace/directChatClient";
-import { estimateBrowserUwUChatBytes, loadStoredProvider, normalizeImportedWorkspace } from "../../local_workspace/storage";
+import { getAllRecords } from "../../local_workspace/idb";
+import {
+  loadStoredProvider,
+  normalizeImportedWorkspace,
+} from "../../local_workspace/storage";
+import {
+  clearAllBrowserUwUChatData,
+  estimateBrowserUwUChatBytes,
+} from "../../local_workspace/workspaceStore";
 import LocalChatWorkspace from "./LocalChatWorkspace";
 
 function seedConsent(): void {
@@ -25,6 +34,7 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
   beforeEach(async () => {
     window.localStorage.clear();
     window.sessionStorage.clear();
+    await clearAllBrowserUwUChatData();
     Element.prototype.scrollIntoView = vi.fn();
     await i18n.changeLanguage("en");
   });
@@ -67,7 +77,7 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     await user.click(screen.getByRole("button", { name: "Connect Model" }));
     expect(screen.getByText(/Connect Your AI Model/i)).toBeDefined();
     const openrouterInput = screen.getByPlaceholderText("sk-or-v1-...");
-    await user.type(openrouterInput, "sk-or-private-secret");
+    await user.type(openrouterInput, "[REDACTED]");
 
     await user.click(screen.getByRole("button", { name: /AI Runner Local/i }));
     const airunnerInput = screen.getByPlaceholderText(
@@ -78,23 +88,101 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     await user.click(screen.getByRole("button", { name: /Save & Use/i }));
     const stored = window.localStorage.getItem("uwuchat_local_v1_provider");
     expect(stored).toContain('"kind":"airunner"');
-    expect(stored).not.toContain("sk-or-private-secret");
+    expect(stored).not.toContain("[REDACTED]");
   });
 
-  it("keeps localStorage strictly empty after Wipe", async () => {
+  it("keeps zero footprint after Wipe across IDB + storage", async () => {
     const user = userEvent.setup();
     seedConsent();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     render(
       <MemoryRouter>
         <LocalChatWorkspace />
       </MemoryRouter>,
     );
-    expect(estimateBrowserUwUChatBytes().bytes).toBeGreaterThan(0);
+    await waitFor(async () => {
+      expect((await estimateBrowserUwUChatBytes()).bytes).toBeGreaterThan(0);
+    });
     await user.click(screen.getByRole("button", { name: /^Wipe$/i }));
-    expect(estimateBrowserUwUChatBytes().bytes).toBe(0);
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    const wipeBtns = screen.getAllByRole("button", { name: /^Wipe$/i });
+    await user.click(wipeBtns[wipeBtns.length - 1]);
+    await waitFor(async () => {
+      expect(await estimateBrowserUwUChatBytes()).toEqual({
+        bytes: 0,
+        characterCount: 0,
+        messageCount: 0,
+      });
+    });
     expect(window.localStorage.getItem("uwuchat_local_v1_characters")).toBeNull();
     expect(window.localStorage.getItem("uwuchat_local_v1_threads")).toBeNull();
+    expect(await getAllRecords("messages")).toEqual([]);
+    expect(await getAllRecords("characters")).toEqual([]);
+  });
+
+  it("edits a message in place and marks it edited", async () => {
+    const user = userEvent.setup();
+    seedConsent();
+    render(
+      <MemoryRouter>
+        <LocalChatWorkspace />
+      </MemoryRouter>,
+    );
+    await within(screen.getByLabelText('Conversation')).findByText(
+      /Everything we talk about stays/i,
+    );
+    await user.click(screen.getByTitle("Edit"));
+    const editor = screen.getByLabelText("Edit");
+    await user.clear(editor);
+    await user.type(editor, "Edited greeting here");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await within(screen.getByLabelText("Conversation")).findByText(
+        "Edited greeting here",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("(edited)")).toBeDefined();
+  });
+
+  it("restores the starter greeting when the greeting is deleted", async () => {
+    const user = userEvent.setup();
+    seedConsent();
+    render(
+      <MemoryRouter>
+        <LocalChatWorkspace />
+      </MemoryRouter>,
+    );
+    await within(screen.getByLabelText('Conversation')).findByText(
+      /Everything we talk about stays/i,
+    );
+    await user.click(screen.getByTitle("Delete"));
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    const delBtns = screen.getAllByRole("button", { name: /^Delete$/i });
+    await user.click(delBtns[delBtns.length - 1]);
+    expect(
+      await within(screen.getByLabelText("Conversation")).findByText(
+        /Everything we talk about stays/i,
+      ),
+    ).toBeDefined();
+  });
+
+  it("searches the thread and reports no matches safely", async () => {
+    const user = userEvent.setup();
+    seedConsent();
+    render(
+      <MemoryRouter>
+        <LocalChatWorkspace />
+      </MemoryRouter>,
+    );
+    await within(screen.getByLabelText('Conversation')).findByText(
+      /Everything we talk about stays/i,
+    );
+    await user.click(screen.getByRole("button", { name: "Search" }));
+    const box = screen.getByPlaceholderText(/Search messages/i);
+    await user.type(box, "browser");
+    expect(await screen.findByText("1 of 1")).toBeDefined();
+    await user.clear(box);
+    await user.type(box, "zyzxq-no-such-word");
+    expect(await screen.findByText("No matches.")).toBeDefined();
   });
 
   it("switches UI language live inside /chat", async () => {
@@ -125,7 +213,7 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
   });
 
   it("rejects malformed JSON, neutralizes backup injection, and pins provider URLs", () => {
-    expect(() => normalizeImportedWorkspace("{bad-json")).toThrow();
+    expect(() => normalizeImportedWorkspace("{bad-json}")).toThrow();
     expect(() => normalizeImportedWorkspace('{"characters":[]}')).toThrow();
     const crafted = JSON.stringify({
       characters: [

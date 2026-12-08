@@ -25,6 +25,9 @@ export default defineConfig({
       // raw relative escape — proves the product-to-engine package
       // boundary is real (issue #258).
       "@": path.resolve(__dirname, "node_modules/@airunner/client/src"),
+      // Creator trait/template lists live in the uwu_creator extension;
+      // /chat consumes them read-only instead of copying the lists (#18).
+      "@extensions": path.resolve(__dirname, "../../../extensions"),
     },
     // `@airunner/client` is consumed via a `file:` link, so a bare
     // `react` import from a framework file can resolve through the
@@ -38,6 +41,14 @@ export default defineConfig({
   esbuild: {
     jsx: "automatic",
     jsxImportSource: "react",
+  },
+  // Older tablets (iPads capped at iOS 15) cannot parse newer syntax
+  // such as regex lookbehind literals from dependencies; one parse
+  // error blanks the whole SPA. Targeting them makes the compiler lower
+  // syntax and emit unsupported regex literals as `new RegExp()` so the
+  // bundle parses everywhere and only that feature degrades at runtime.
+  build: {
+    target: ["es2020", "safari15", "chrome100", "firefox100", "edge100"],
   },
   plugins: [
     crossPackageResolvePlugin(),

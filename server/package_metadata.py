@@ -7,7 +7,7 @@ from typing import Any
 
 from setuptools import find_packages
 
-VERSION = "6.0.0"
+VERSION = "6.1.0"
 
 README = (Path(__file__).resolve().parents[1] / "README.md").read_text(
     encoding="utf-8"

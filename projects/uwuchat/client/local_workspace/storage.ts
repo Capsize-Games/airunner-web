@@ -3,63 +3,60 @@ import {
   DEFAULT_MODELS,
   DEFAULT_PROVIDER,
   RETIRED_OPENROUTER_MODELS,
-  STARTER_CHARACTERS,
 } from "./defaults";
+import { migrateLocalCharacter } from "./sanitize";
 import {
-  buildInitialThreads,
-  normalizeImportedWorkspace,
-} from "./sanitize";
+  ALL_LOCAL_KEYS,
+  KEY_ACTIVE_ID,
+  KEY_CHARS,
+  KEY_CONSENT,
+  KEY_MIGRATED,
+  KEY_PROVIDER,
+  KEY_SEARCH,
+  KEY_SESSION_API_KEY,
+  KEY_SYNC_OPTIN,
+  KEY_THEME,
+  KEY_THREADS,
+  collectAllUwUChatLocalKeys,
+  readStorageJson,
+  writeStorageJson,
+} from "./storageKeys";
 import type {
   LocalCharacter,
   LocalConsent,
-  LocalMessage,
   LocalProviderConfig,
-  LocalWorkspaceBackup,
 } from "./types";
 
-export { buildInitialThreads, normalizeImportedWorkspace };
-
-export const KEY_CHARS = "uwuchat_local_v1_characters";
-export const KEY_THREADS = "uwuchat_local_v1_threads";
-export const KEY_PROVIDER = "uwuchat_local_v1_provider";
-export const KEY_SESSION_API_KEY = "uwuchat_local_v1_session_api_key";
-export const KEY_CONSENT = "uwuchat_local_v1_consent";
-export const KEY_ACTIVE_ID = "uwuchat_local_v1_active_char";
-
-const ALL_LOCAL_KEYS = [
-  KEY_CHARS,
-  KEY_THREADS,
-  KEY_PROVIDER,
-  KEY_CONSENT,
+export {
+  buildInitialThreads,
+  migrateLocalCharacter,
+  normalizeImportedWorkspace,
+} from "./sanitize";
+export {
+  ALL_LOCAL_KEYS,
   KEY_ACTIVE_ID,
-];
+  KEY_CHARS,
+  KEY_CONSENT,
+  KEY_MIGRATED,
+  KEY_PROVIDER,
+  KEY_SEARCH,
+  KEY_SESSION_API_KEY,
+  KEY_SYNC_OPTIN,
+  KEY_THEME,
+  KEY_THREADS,
+  readStorageJson,
+  writeStorageJson,
+};
 
 export function hasStoredUwUChatData(): boolean {
   try {
-    if (ALL_LOCAL_KEYS.some((k) => window.localStorage.getItem(k) !== null)) {
+    const keys = collectAllUwUChatLocalKeys();
+    if (keys.some((k) => window.localStorage.getItem(k) !== null)) {
       return true;
     }
     return window.sessionStorage.getItem(KEY_SESSION_API_KEY) !== null;
   } catch {
     return false;
-  }
-}
-
-export function readStorageJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-export function writeStorageJson(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore quota/private-mode storage exceptions gracefully.
   }
 }
 
@@ -103,63 +100,64 @@ export function persistStoredProvider(next: LocalProviderConfig): void {
   }
 }
 
-export function clearAllBrowserUwUChatData(): void {
-  try {
-    for (const key of ALL_LOCAL_KEYS) {
-      window.localStorage.removeItem(key);
-    }
-    window.sessionStorage.removeItem(KEY_SESSION_API_KEY);
-  } catch {
-    // Ignore storage unavailability.
-  }
-}
-
-export function estimateBrowserUwUChatBytes(): {
-  bytes: number;
-  characterCount: number;
-  messageCount: number;
-} {
-  let bytes = 0;
-  try {
-    for (const key of ALL_LOCAL_KEYS) {
-      const val = window.localStorage.getItem(key);
-      if (val) bytes += val.length * 2;
-    }
-  } catch {
-    return { bytes: 0, characterCount: 0, messageCount: 0 };
-  }
-  const chars = readStorageJson<LocalCharacter[]>(KEY_CHARS, []);
-  const threads = readStorageJson<Record<string, LocalMessage[]>>(
-    KEY_THREADS,
-    {},
+/** Fill empty v2 defaults for characters stored before CharacterCard v2. */
+export function loadStoredCharacters(): LocalCharacter[] {
+  return readStorageJson<LocalCharacter[]>(KEY_CHARS, []).map(
+    migrateLocalCharacter,
   );
-  const messageCount = Object.values(threads).reduce(
-    (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
-    0,
-  );
-  return { bytes, characterCount: chars.length, messageCount };
-}
-
-export function exportBrowserWorkspaceJson(includeApiKey = false): string {
-  const characters = readStorageJson<LocalCharacter[]>(
-    KEY_CHARS,
-    STARTER_CHARACTERS,
-  );
-  const threads = readStorageJson<Record<string, LocalMessage[]>>(
-    KEY_THREADS,
-    {},
-  );
-  const provider = loadStoredProvider();
-  const payload: LocalWorkspaceBackup = {
-    schemaVersion: 1,
-    exportedAt: new Date().toISOString(),
-    characters,
-    threads,
-    provider: includeApiKey ? provider : { ...provider, apiKey: undefined },
-  };
-  return JSON.stringify(payload, null, 2);
 }
 
 export function loadStoredConsent(): LocalConsent {
   return readStorageJson<LocalConsent>(KEY_CONSENT, DEFAULT_CONSENT);
+}
+
+export function loadSearchEndpoint(): string {
+  try {
+    return window.localStorage.getItem(KEY_SEARCH) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveSearchEndpoint(endpoint: string): void {
+  try {
+    const trimmed = endpoint.trim();
+    if (trimmed) window.localStorage.setItem(KEY_SEARCH, trimmed);
+    else window.localStorage.removeItem(KEY_SEARCH);
+  } catch {
+    // Ignore storage exceptions.
+  }
+}
+
+export function loadSyncOptIn(): boolean {
+  try {
+    return window.localStorage.getItem(KEY_SYNC_OPTIN) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveSyncOptIn(enabled: boolean): void {
+  try {
+    if (enabled) window.localStorage.setItem(KEY_SYNC_OPTIN, "1");
+    else window.localStorage.removeItem(KEY_SYNC_OPTIN);
+  } catch {
+    // Ignore storage exceptions.
+  }
+}
+
+export function loadTheme(): string {
+  try {
+    return window.localStorage.getItem(KEY_THEME) ?? "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+export function saveTheme(theme: string): void {
+  try {
+    window.localStorage.setItem(KEY_THEME, theme);
+  } catch {
+    // Ignore storage exceptions.
+  }
 }

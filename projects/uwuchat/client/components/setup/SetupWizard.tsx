@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageStep } from "./LanguageStep";
 import { NameStep } from "./NameStep";
+import { RecoveryKeyStep } from "./RecoveryKeyStep";
 import { VerifyEmailStep } from "./VerifyEmailStep";
 import { UwuLogo } from "../auth/UwuLogo";
 import { useLocalNode } from "../../hooks/useLocalNode";
+import { useRecoveryKeyReminder } from "../../hooks/useRecoveryKeyReminder";
 import type { UserProfile } from "../../api/user";
 import type { Step } from "./stepTypes";
 import { initialStep, visibleStepsFor } from "./stepTypes";
@@ -20,7 +22,10 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   const { t } = useTranslation();
   const localNode = useLocalNode();
   const isLocal = localNode === true;
-  const [step, setStep] = useState<Step>(() => initialStep(user));
+  const { skipped } = useRecoveryKeyReminder();
+  const [step, setStep] = useState<Step>(() =>
+    initialStep(user, false, skipped),
+  );
   const [lang, setLang] = useState(user?.preferred_language ?? "en");
   const [completeError, setCompleteError] = useState(false);
   const visibleSteps = visibleStepsFor(isLocal);
@@ -28,6 +33,7 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   const STEP_TITLES: Record<Step, string> = {
       name: t("setup.step_titles.name"),
       language: t("setup.step_titles.language"),
+    "recovery-key": t("setup.step_titles.recovery_key"),
     "verify-email": t("setup.step_titles.verify_email"),
   };
 
@@ -51,8 +57,8 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   useEffect(() => {
     if (localNode === null || placedRef.current) return;
     placedRef.current = true;
-    setStep(initialStep(user, localNode));
-  }, [localNode, user]);
+    setStep(initialStep(user, localNode, skipped));
+  }, [localNode, skipped, user]);
 
   const errorWords = t(
     "setup.wizard.complete_error",
@@ -108,6 +114,7 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
 
         {step === "name" && <NameStep onSave={async (name) => { const ok = await onSave({ display_name: name }); if (ok) advance(); }} onSkip={advance} />}
         {step === "language" && <LanguageStep value={lang} onChange={setLang} onNext={async () => { const ok = await onSave({ preferred_language: lang }); if (ok) advance(); }} onSkip={isLocal ? advance : undefined} />}
+        {step === "recovery-key" && <RecoveryKeyStep onDone={advance} onSkip={advance} />}
         {step === "verify-email" && <VerifyEmailStep onDone={advance} />}
       </div>
     </div>

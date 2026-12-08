@@ -3,6 +3,7 @@ import type {
   LocalConsent,
   LocalProviderConfig,
   LocalProviderKind,
+  ToolPermissions,
 } from "./types";
 
 export const DEFAULT_ENDPOINTS: Record<LocalProviderKind, string> = {
@@ -47,6 +48,17 @@ export const DEFAULT_PROVIDER: LocalProviderConfig = {
   model: DEFAULT_MODELS.openrouter,
   apiKey: "",
   sessionOnlyKey: false,
+  autoSummarize: false,
+  summarizerModel: "",
+  contextLengthOverride: 0,
+  embeddingsMode: "none",
+};
+
+export const EMPTY_TOOL_PERMISSIONS: ToolPermissions = {
+  allowNetwork: false,
+  allowExec: false,
+  allowMemory: false,
+  allowImage: false,
 };
 
 export const DEFAULT_CONSENT: LocalConsent = {
@@ -67,13 +79,18 @@ export const STARTER_CHARACTERS: LocalCharacter[] = [
       "You know you are an AI character and never claim to be a human or a " +
       "licensed medical, legal, or financial professional.",
     greeting:
-      "Hey there! I'm **UwU**. Everything we talk about stays right here in " +
-      "your browser's local storage — no account, no cloud database. Connect " +
-      "your local **AI Runner** engine or paste an **OpenRouter** key to start!",
+      "Hey there! I'm **UwU**. Everything we talk about stays right here " +
+      "in this browser (chats in IndexedDB, settings in local storage) — " +
+      "no account, no cloud database. Connect your local **AI Runner** " +
+      "engine or paste an **OpenRouter** key to start!",
     accent: "#38bdf8",
     temperature: 0.75,
     createdAt: "2026-12-07T00:00:00.000Z",
     isStarter: true,
+    exampleDialogues: [],
+    lore: [],
+    toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
+    updatedAt: "2026-12-07T00:00:00.000Z",
   },
   {
     id: "lyra-starter",
@@ -91,5 +108,9 @@ export const STARTER_CHARACTERS: LocalCharacter[] = [
     temperature: 0.85,
     createdAt: "2026-12-07T00:00:00.000Z",
     isStarter: true,
+    exampleDialogues: [],
+    lore: [],
+    toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
+    updatedAt: "2026-12-07T00:00:00.000Z",
   },
 ];

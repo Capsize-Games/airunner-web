@@ -46,6 +46,7 @@ import type { CallChainDetail, CallChainStep } from "../../types/pipeline";
 import type { ConversationEvent } from "../../api/admin";
 import { listAdminEvents } from "../../api/admin";
 import CompanionPresence from "./CompanionPresence";
+import ChatThreadSearch from "./ChatThreadSearch";
 import styles from "./ChatView.module.css";
 
 /* ── Panel drag-resize (module-level) ── */
@@ -888,14 +889,20 @@ export default function ChatView({
       )}
 
       {chatbotId !== null && (
-        <CompanionPresence
-          name={botName}
-          emoji={botEmoji}
-          avatarImage={botAvatarImage}
-          mood={llm.mood}
-          moodEmoji={llm.moodEmoji}
-          isOnline={chatbotStatus.is_online}
-        />
+        <>
+          <CompanionPresence
+            name={botName}
+            emoji={botEmoji}
+            avatarImage={botAvatarImage}
+            mood={llm.mood}
+            moodEmoji={llm.moodEmoji}
+            isOnline={chatbotStatus.is_online}
+          />
+          <ChatThreadSearch
+            messages={messages}
+            containerRef={messagesContainerRef}
+          />
+        </>
       )}
 
       <div

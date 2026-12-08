@@ -1,181 +1,55 @@
 import "../../i18n";
-import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { useLocalWorkspace } from "../../hooks/useLocalWorkspace";
-import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
-import { streamDirectChat } from "../../local_workspace/directChatClient";
-import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
-import CharacterModal from "./CharacterModal";
-import ConsentGateModal from "./ConsentGateModal";
+import { useState } from "react";
+import { useLocalWorkspaceController } from "../../hooks/useLocalWorkspaceController";
+import type { LocalCharacter } from "../../local_workspace/types";
 import LocalChatBanners from "./LocalChatBanners";
 import LocalChatComposer from "./LocalChatComposer";
 import LocalChatHeader from "./LocalChatHeader";
+import LocalChatOverlays from "./LocalChatOverlays";
 import styles from "./LocalChatWorkspace.module.css";
-import LocalMessageBubble from "./LocalMessageBubble";
 import LocalSidebar from "./LocalSidebar";
-import ProviderSetupModal from "./ProviderSetupModal";
+import LocalThreadTools from "./LocalThreadTools";
+import LocalThreadView from "./LocalThreadView";
+import SlashSuggest from "./SlashSuggest";
+import SyncStatusPanel from "./SyncStatusPanel";
 
 export default function LocalChatWorkspace() {
-  const { t } = useTranslation();
-  const ws = useLocalWorkspace();
-  const [draft, setDraft] = useState("");
-  const [streaming, setStreaming] = useState(false);
+  const c = useLocalWorkspaceController();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showProvider, setShowProvider] = useState(false);
-  const [charModal, setCharModal] = useState<{
-    open: boolean;
-    editing: LocalCharacter | null;
-  }>({ open: false, editing: null });
-  const [statusNote, setStatusNote] = useState("");
-  const [crisisVisible, setCrisisVisible] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
-
-  const char = ws.activeCharacter;
-  const providerReady =
-    ws.provider.kind !== "openrouter" || Boolean(ws.provider.apiKey.trim());
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [ws.activeMessages.length, streaming]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  const handleSelectCharacter = (id: string) => {
-    abortRef.current?.abort();
-    ws.setActiveId(id);
-  };
-
-  const runGeneration = async (history: LocalMessage[]) => {
-    if (!char) return;
-    const replyId = `bot-${Date.now()}`;
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setStreaming(true);
-    ws.setThreadMessages(char.id, (prev) => [
-      ...prev,
-      {
-        id: replyId,
-        role: "assistant",
-        content: "",
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-    try {
-      const full = await streamDirectChat({
-        config: ws.provider,
-        character: char,
-        history,
-        signal: controller.signal,
-        onToken: (acc) => {
-          ws.setThreadMessages(char.id, (prev) =>
-            prev.map((m) => (m.id === replyId ? { ...m, content: acc } : m)),
-          );
-        },
-      });
-      if (controller.signal.aborted) {
-        if (!full.trim()) {
-          ws.setThreadMessages(char.id, (prev) =>
-            prev.filter((m) => m.id !== replyId),
-          );
-        }
-        return;
-      }
-      if (detectCrisisTheme(full)) setCrisisVisible(true);
-    } catch (err) {
-      if (controller.signal.aborted) {
-        ws.setThreadMessages(char.id, (prev) =>
-          prev.filter((m) => m.id !== replyId || Boolean(m.content.trim())),
-        );
-        return;
-      }
-      const text =
-        err instanceof Error
-          ? err.message
-          : t("localChat.banners.request_failed");
-      ws.setThreadMessages(char.id, (prev) =>
-        prev.map((m) =>
-          m.id === replyId ? { ...m, content: text, error: true } : m,
-        ),
-      );
-    } finally {
-      abortRef.current = null;
-      setStreaming(false);
-    }
-  };
-
-  const handleSend = async () => {
-    const text = draft.trim();
-    if (!text || streaming || !char) return;
-    if (detectCrisisTheme(text)) setCrisisVisible(true);
-    const userMsg: LocalMessage = {
-      id: `usr-${Date.now()}`,
-      role: "user",
-      content: text,
-      createdAt: new Date().toISOString(),
-    };
-    const nextHistory = [...ws.activeMessages, userMsg];
-    setDraft("");
-    ws.setThreadMessages(char.id, () => nextHistory);
-    await runGeneration(nextHistory);
-  };
-
-  const handleRegenerate = async () => {
-    if (streaming || !char || ws.activeMessages.length === 0) return;
-    const trimmed = [...ws.activeMessages];
-    if (trimmed[trimmed.length - 1]?.role === "assistant") trimmed.pop();
-    if (!trimmed.some((m) => m.role === "user")) return;
-    ws.setThreadMessages(char.id, () => trimmed);
-    await runGeneration(trimmed);
-  };
-
-  const handleExport = () => {
-    const blob = new Blob([ws.exportJson(false)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "uwuchat-local-backup.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    setStatusNote(t("localChat.banners.exported_note"));
-  };
-
-  const handleImport = (raw: string) => {
-    try {
-      setStatusNote(ws.importWorkspaceJson(raw));
-    } catch (err) {
-      setStatusNote(
-        err instanceof Error ? err.message : t("localChat.banners.import_error"),
-      );
-    }
-  };
-
-  const handleWipe = () => {
-    if (window.confirm(t("localChat.banners.wipe_confirm"))) {
-      abortRef.current?.abort();
-      ws.wipeAllData();
-      setStatusNote(t("localChat.banners.wiped_note"));
-    }
-  };
+  const [showSearch, setShowSearch] = useState(false);
+  const [charModal, setCharModal] = useState<{ open: boolean; editing: LocalCharacter | null }>({
+    open: false,
+    editing: null,
+  });
+  const [showMemory, setShowMemory] = useState(false);
+  const [confirm, setConfirm] = useState<null | "wipe" | "clear">(null);
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [showPersona, setShowPersona] = useState(false);
+  const { ws, char, voice, media, session, sync, search, t } = c;
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${c.theme === "light" ? styles.themeLight : ""}`}>
       <LocalSidebar
         open={sidebarOpen}
         onCloseMobile={() => setSidebarOpen(false)}
         characters={ws.characters}
         threads={ws.threads}
-        activeId={char?.id ?? ""}
+        branches={ws.branches}
+        activeId={c.activeId}
         provider={ws.provider}
-        providerReady={providerReady}
-        onSelect={handleSelectCharacter}
+        providerReady={c.providerReady}
+        onSelect={(id) => {
+          session.stop();
+          voice.stop();
+          ws.setActiveId(id);
+        }}
         onNewCharacter={() => setCharModal({ open: true, editing: null })}
         onOpenProvider={() => setShowProvider(true)}
-        onExport={handleExport}
-        onImportText={handleImport}
-        onWipe={handleWipe}
+        onExport={(inc) => void c.handleExport(inc)}
+        onImportText={c.handleImportText}
+        onImportError={c.setStatusNote}
+        onWipe={() => setConfirm("wipe")}
       />
 
       <main className={styles.main}>
@@ -183,61 +57,172 @@ export default function LocalChatWorkspace() {
           character={char}
           onOpenMobileSidebar={() => setSidebarOpen(true)}
           onEditCharacter={() => setCharModal({ open: true, editing: char })}
-          onClearThread={() => ws.clearThread(char)}
+          onClearThread={() => setConfirm("clear")}
           onOpenProvider={() => setShowProvider(true)}
+          onOpenMemory={() => setShowMemory(true)}
         />
+        <div className={styles.topUtilityBar}>
+          <button type="button" className={styles.ghostBtn} onClick={() => setShowPersona(true)}>
+            {t("localChat.ux.persona_btn")}
+          </button>
+          <button type="button" className={styles.ghostBtn} onClick={c.toggleTheme}>
+            {t("localChat.ux.theme_btn")}
+          </button>
+          <button
+            type="button"
+            className={styles.ghostBtn}
+            aria-pressed={c.autoRead}
+            onClick={c.toggleAutoRead}
+          >
+            {t("localChat.voice.auto_read")}
+          </button>
+        </div>
 
         <LocalChatBanners
-          providerReady={providerReady}
-          crisisVisible={crisisVisible}
-          statusNote={statusNote}
+          providerReady={c.providerReady}
+          crisisVisible={c.crisisVisible}
+          statusNote={c.bannerNote}
+          storageError={ws.storageError}
+          onRetrySave={ws.retrySave}
           onOpenProvider={() => setShowProvider(true)}
-          onDismissCrisis={() => setCrisisVisible(false)}
-          onClearStatus={() => setStatusNote("")}
+          onDismissCrisis={() => c.setCrisisVisible(false)}
+          onClearStatus={() => {
+            c.setStatusNote("");
+            media.clearAttachWarn();
+            voice.clearError();
+          }}
         />
-
-        <section className={styles.messages} aria-label="Conversation">
-          {ws.activeMessages.map((msg) => (
-            <LocalMessageBubble key={msg.id} message={msg} character={char} />
-          ))}
-          <div ref={endRef} />
-        </section>
-
+        <LocalThreadTools
+          showSearch={showSearch}
+          onToggleSearch={() => setShowSearch((v) => !v)}
+          branchList={ws.branchList}
+          activeBranch={ws.activeBranch}
+          onSelectBranch={ws.setActiveBranch}
+          searchQuery={search.query}
+          onQueryChange={search.setQuery}
+          searchGlobal={search.global}
+          onGlobalChange={search.setGlobal}
+          hits={search.hits}
+          searchPos={search.pos}
+          onJump={search.jump}
+          onCloseSearch={() => {
+            setShowSearch(false);
+            search.close();
+          }}
+        />
+        <SlashSuggest draft={c.draft} onPick={c.setDraft} />
+        <SyncStatusPanel
+          lastSyncedAt={sync.lastSyncedAt}
+          pendingCount={sync.pendingCount}
+          conflictCount={sync.conflicts.length}
+          enabled={sync.enabled}
+          busy={sync.busy}
+          conflicts={sync.conflicts}
+          onEnable={sync.enableSync}
+          onExportEncrypted={sync.exportEncryptedSync}
+          onImportMerge={sync.importAndMergeSync}
+          onResolveConflict={sync.resolveConflict}
+          onExportCharacter={sync.exportPortableCharacter}
+          nodeOrigin={sync.nodeOrigin}
+          onNodeOriginChange={sync.setNodeOrigin}
+          devices={sync.devices}
+          hasPairedNode={sync.hasPairedNode}
+          onPairNode={sync.pairLocalNode}
+          onPushNode={sync.pushToPairedNode}
+          onPullNode={sync.pullFromPairedNode}
+          onRevokeDevice={sync.revokePairedDevice}
+        />
+        <LocalThreadView
+          messages={ws.activeMessages}
+          character={char}
+          highlightQuery={search.query}
+          copiedId={c.copiedId}
+          streaming={session.streaming}
+          showSearch={showSearch}
+          onCopy={(id) => void c.handleCopy(id)}
+          onSaveEdit={c.handleSaveEdit}
+          onDelete={(id) => setDeleteTarget(id)}
+          onRetry={(id) => void session.retryMessage(id)}
+          onRegenerate={(id) => void c.handleRegenerateFrom(id)}
+          locale={c.locale}
+          attachmentUrls={media.attachmentUrls}
+          onSpeak={(text) => void voice.speak(text)}
+          onStopSpeech={voice.stop}
+          speaking={voice.state === "speaking"}
+          voiceBackend={voice.activeBackend}
+        />
         <LocalChatComposer
           characterName={char.name}
           modelLabel={ws.provider.model}
-          draft={draft}
-          setDraft={setDraft}
-          streaming={streaming}
-          onSend={handleSend}
-          onStop={() => abortRef.current?.abort()}
-          onRetry={handleRegenerate}
+          draft={c.draft}
+          setDraft={(v) => {
+            if (voice.state === "speaking") voice.stop();
+            c.setDraft(v);
+          }}
+          streaming={session.streaming}
+          sendBlocked={c.sendBlocked}
+          onSend={() => void c.handleSend()}
+          onStop={() => {
+            session.stop();
+            voice.stop();
+            media.cancelImageGen();
+          }}
+          onRetry={() => void session.regenerateLast()}
           onOpenProvider={() => setShowProvider(true)}
+          pending={media.pending}
+          onPickFiles={(f) => void media.handleFiles(f)}
+          onRemovePending={media.removePending}
+          onPasteFiles={(f) => void media.handleFiles(f)}
+          micOn={voice.state === "listening"}
+          browserVoice={voice.activeBackend === "browser"}
+          onMicToggle={c.handleMic}
+          voiceLabel={
+            voice.state === "listening"
+              ? t("localChat.voice.stop_btn")
+              : t("localChat.voice.mic_btn")
+          }
+          onGenerateImage={() => void media.handleGenerateImage(c.draft)}
+          onCancelImage={media.cancelImageGen}
+          imageBusy={media.imageBusy}
+          imageProgress={media.imageProgress}
         />
       </main>
 
-      {!ws.consent.accepted && <ConsentGateModal onAccept={ws.acceptConsent} />}
-      {showProvider && (
-        <ProviderSetupModal
-          config={ws.provider}
-          onSave={ws.saveProvider}
-          onClose={() => setShowProvider(false)}
-        />
-      )}
-      {charModal.open && (
-        <CharacterModal
-          editing={charModal.editing}
-          onClose={() => setCharModal({ open: false, editing: null })}
-          onSave={(data) =>
-            charModal.editing
-              ? ws.updateCharacter({ ...charModal.editing, ...data })
-              : ws.createCharacter(data)
-          }
-          onDelete={
-            charModal.editing ? (id) => ws.deleteCharacter(id) : undefined
-          }
-        />
-      )}
+      <LocalChatOverlays
+        consentAccepted={ws.consent.accepted}
+        onAcceptConsent={ws.acceptConsent}
+        showProvider={showProvider}
+        provider={ws.provider}
+        onSaveProvider={ws.saveProvider}
+        onCloseProvider={() => setShowProvider(false)}
+        charModalOpen={charModal.open}
+        charModalEditing={charModal.editing}
+        onCloseCharModal={() => setCharModal({ open: false, editing: null })}
+        onSaveCharacter={(editing, data) =>
+          editing ? ws.updateCharacter({ ...editing, ...data }) : ws.createCharacter(data)
+        }
+        onDeleteCharacter={c.handleDeleteCharacter}
+        showMemory={showMemory}
+        activeChar={char}
+        onCloseMemory={() => setShowMemory(false)}
+        showPersona={showPersona}
+        persona={c.persona}
+        onSavePersona={c.updatePersona}
+        onClosePersona={() => setShowPersona(false)}
+        confirm={confirm}
+        onConfirmWipe={() => void c.handleWipe().then(() => setConfirm(null))}
+        onConfirmClear={() => {
+          c.handleClear();
+          setConfirm(null);
+        }}
+        onCancelConfirm={() => setConfirm(null)}
+        deleteTarget={deleteTarget}
+        onConfirmDeleteMsg={() => {
+          if (deleteTarget) c.handleDeleteMsg(deleteTarget);
+          setDeleteTarget(null);
+        }}
+        onCancelDeleteMsg={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

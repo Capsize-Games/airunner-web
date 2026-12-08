@@ -1,8 +1,11 @@
-import type { RefObject, MutableRefObject } from "react";
+import { useState, type RefObject, type MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ChatPanel } from "../types";
 import type { useLLMWebSocket } from "@/features/llm/useLLMWebSocket";
-import CodeModePicker from "./CodeModePicker";
+import { useAuth } from "../../../hooks/useAuth";
+import AuthSlashCommandMenu, {
+  executeAuthSlashCommand,
+} from "./AuthSlashCommandMenu";
 import DevModeBar from "./DevModeBar";
 import type { CodeModeSlug } from "../../../api/codeMode";
 import ChatComposerPresentation from "./ChatComposerPresentation";
@@ -41,7 +44,46 @@ export default function ChatInputArea({
   codeMode, chatModels, conversationId = null, chatbotId = null,
 }: ChatInputAreaProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const [slashOpen, setSlashOpen] = useState(false);
+  const [slashNotice, setSlashNotice] = useState<string | null>(null);
   if (loading) return null;
+
+  const runSlash = (commandText: string): boolean => {
+    const result = executeAuthSlashCommand(commandText, {
+      isSuperuser: Boolean(user?.is_superuser),
+      onSelectCodeMode: codeMode.select,
+    });
+    if (!result.handled) return false;
+    setSlashNotice(result.message);
+    if (result.ok) setInput("");
+    setSlashOpen(false);
+    return true;
+  };
+
+  const onComposerSend = () => {
+    if (runSlash(input)) return;
+    void handleSend();
+  };
+
+  const onComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Escape" && (slashOpen || input.trimStart().startsWith("/"))) {
+      setSlashOpen(false);
+      return;
+    }
+    if (
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      !e.nativeEvent.isComposing &&
+      input.trimStart().startsWith("/")
+    ) {
+      e.preventDefault();
+      runSlash(input);
+      return;
+    }
+    handleKeyDown(e);
+  };
+
   const exhaustedClass = quotaExhausted ? " chat-input-exhausted" : "";
   return (
     <>
@@ -51,9 +93,9 @@ export default function ChatInputArea({
       <ChatComposerPresentation
         input={input}
         setInput={setInput}
-        onSend={handleSend}
+        onSend={onComposerSend}
         onCancel={handleCancel}
-        onKeyDown={handleKeyDown}
+        onKeyDown={onComposerKeyDown}
         placeholder={t("chat.type_message")}
         blocked={blocked}
         blockedPlaceholder={t("chat.blocked_placeholder")}
@@ -89,12 +131,17 @@ export default function ChatInputArea({
         }
         footerStart={
           <>
-            <CodeModePicker
-              enabled={codeMode.enabled}
-              mode={codeMode.mode}
-              pending={codeMode.pending}
+            <AuthSlashCommandMenu
+              input={input}
+              open={slashOpen}
+              onToggle={() => setSlashOpen((prev) => !prev)}
+              onClose={() => setSlashOpen(false)}
+              onExecute={runSlash}
+              notice={slashNotice}
+              onDismissNotice={() => setSlashNotice(null)}
+              codeModeActive={codeMode.enabled || codeMode.pending}
+              codeModeSlug={codeMode.mode}
               loading={codeMode.loading}
-              onSelect={codeMode.select}
             />
             <DevModeBar
               conversationId={conversationId}

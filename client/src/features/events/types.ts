@@ -67,3 +67,4 @@ export const EVENT_ROOM_MESSAGE = "room_message";
 export const EVENT_HEADLESSCODE_SESSION = "headlesscode_session";
 export const EVENT_HEADLESSCODE_PROJECTS = "headlesscode_projects";
 export const EVENT_ASYNC_OBJECT_CREATION = "async_object_creation";
+export const EVENT_RESOURCE_CHANGED = "resource_changed";

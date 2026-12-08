@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QMainWindow, QStackedWidget
 
 from .api_service import configure
@@ -12,6 +13,7 @@ from .api_worker import ApiWorker
 from .bubble import CompanionBubble
 from .character_view import CharacterView
 from .chat_view import ChatView
+from .delta_sync import POLL_INTERVAL_MS, should_poll
 from .companion_settings import (
     composer_height,
     display_name,
@@ -38,7 +40,9 @@ from .remembered_password import (
 )
 
 
-class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainWindow):
+class CompanionWindow(
+    CompanionIdentityActions, CompanionWindowLifecycle, QMainWindow
+):
     """Native companion views using the existing UwUchat API harness."""
 
     def __init__(self, origin: str, api_origin: str, base_path: Path,
@@ -67,6 +71,8 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self._model_load_pending = False
         self._close_when_idle = False
         self._send_worker: ApiWorker | None = None
+        self._last_roster_ids: list[str] | None = None
+        self._last_thread_ids: list[str] | None = None
         self._auto_unlock_attempted = False
         self._pending_remembered_credentials: dict[
             str, tuple[str, str, bool]
@@ -109,7 +115,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _connect_views(self) -> None:
         self.login_view.login_requested.connect(self._login)
-        self.login_view.recovery_requested.connect(lambda: self._open_recovery("recover"))
+        self.login_view.recovery_requested.connect(
+            lambda: self._open_recovery("recover")
+        )
         self.login_view.capsize_requested.connect(self._capsize_login)
         self.unlock_view.unlock_requested.connect(self._capsize_unlock)
         self.unlock_view.back_requested.connect(self._show_login)
@@ -117,6 +125,13 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self.character_view.generate_requested.connect(
             self._generate_character
         )
+        # Quiet cross-client poll: the browser (or another client)
+        # may have added messages or edited characters. Unchanged
+        # polls skip UI updates via delta_sync ID comparison; a
+        # locked response routes to the unlock view like a login.
+        self._delta_timer = QTimer(self)
+        self._delta_timer.timeout.connect(self._poll_remote)
+        self._delta_timer.start(POLL_INTERVAL_MS)
         self.character_view.character_selected.connect(self._open_character)
         self.character_view.sign_out_requested.connect(self._sign_out)
         self.chat_view.back_requested.connect(self._show_characters)
@@ -145,7 +160,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         worker.failed.connect(self._on_error)
         worker.progress.connect(self.chat_view.set_thinking_status)
         worker.stream.connect(self.chat_view.set_streaming_text)
-        worker.finished.connect(lambda current=worker: self._worker_finished(current))
+        worker.finished.connect(
+            lambda current=worker: self._worker_finished(current)
+        )
         if action == "send_message":
             self._send_worker = worker
         worker.start()
@@ -166,6 +183,31 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self.character_view.set_busy(True)
         self._start("characters", {})
 
+    def _poll_remote(self) -> None:
+        """Poll the visible roster/thread for other-client changes.
+
+        Skipped while a request is in flight and on views where a
+        poll cannot apply (login, unlock). Unchanged results leave
+        the UI untouched — see ``window_results`` delta handling.
+        """
+        current = self.pages.currentWidget()
+        if current is self.chat_view:
+            view = "chat"
+        elif current is self.character_view:
+            view = "roster"
+        else:
+            view = "other"
+        action = should_poll(
+            view, bool(self._workers), self._character is not None
+        )
+        if action == "reload_thread" and self._character is not None:
+            chatbot_id = self._character.get(
+                "id", self._character.get("chatbot_id")
+            )
+            self._start("reload_thread", {"chatbot_id": chatbot_id})
+        elif action == "characters":
+            self._start("characters", {})
+
     def _generate_character(self) -> None:
         self.character_view.show_generating()
         self._start("create_random", {})
@@ -181,8 +223,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         identifier, password, remember = pending
         if not remember:
             forget_remembered_credentials(self._base_path, self._api_origin)
-            self.login_view.set_remember_password_state(keyring_available(), False)
-            self.unlock_view.set_remember_password_state(keyring_available(), False)
+            ready = keyring_available()
+            self.login_view.set_remember_password_state(ready, False)
+            self.unlock_view.set_remember_password_state(ready, False)
             return
         if not identifier:
             saved = remembered_credentials(self._base_path, self._api_origin)
@@ -220,7 +263,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self._start("open_character", {"chatbot_id": chatbot_id})
 
     def _show_thread(self, result: dict[str, Any]) -> None:
-        self._conversation_id = result.get("session", {}).get("conversation_id")
+        self._conversation_id = result.get("session", {}).get(
+            "conversation_id"
+        )
         self.chat_view.set_history(result.get("history", {}))
         self.chat_view.set_busy(False)
         self.character_view.set_busy(False)
@@ -229,7 +274,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
     def _send_message(self, text: str) -> None:
         if not self._character:
             return
-        chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+        chatbot_id = self._character.get(
+            "id", self._character.get("chatbot_id")
+        )
         self.chat_view.set_busy(True, cancel_available=True)
         self._start("send_message", {
             "chatbot_id": chatbot_id, "text": text,
@@ -250,15 +297,21 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
             return
         from PySide6.QtWidgets import QMessageBox
 
+        buttons = (
+            QMessageBox.StandardButton.Delete
+            | QMessageBox.StandardButton.Cancel
+        )
         answer = QMessageBox.question(
             self, "Delete messages",
             "Delete this message and all messages after it?",
-            QMessageBox.StandardButton.Delete | QMessageBox.StandardButton.Cancel,
+            buttons,
             QMessageBox.StandardButton.Cancel,
         )
         if answer != QMessageBox.StandardButton.Delete:
             return
-        chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+        chatbot_id = self._character.get(
+            "id", self._character.get("chatbot_id")
+        )
         self.chat_view.set_busy(True)
         self._start("delete_message", {
             "chatbot_id": chatbot_id,
@@ -293,7 +346,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _refresh_history(self) -> None:
         if self._character:
-            chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+            chatbot_id = self._character.get(
+                "id", self._character.get("chatbot_id")
+            )
             self.chat_view.set_busy(True)
             self._start("reload_thread", {"chatbot_id": chatbot_id})
 
@@ -303,8 +358,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _sign_out(self) -> None:
         forget_remembered_credentials(self._base_path, self._api_origin)
-        self.login_view.set_remember_password_state(keyring_available(), False)
-        self.unlock_view.set_remember_password_state(keyring_available(), False)
+        ready = keyring_available()
+        self.login_view.set_remember_password_state(ready, False)
+        self.unlock_view.set_remember_password_state(ready, False)
         self.character_view.set_busy(True)
         self._start("sign_out", {})
         self._start("capsize_signout", {})

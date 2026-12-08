@@ -101,6 +101,18 @@ _FRAMEWORK_SPECS = [
         [],
     ),
     (
+        "auth_capabilities",
+        "extensions.auth.server.auth_capabilities_routes",
+        {"prefix": "/api/v1/auth", "tags": ["auth"]},
+        [],
+    ),
+    (
+        "auth_unlock",
+        "extensions.auth.server.unlock_routes",
+        {"prefix": "/api/v1/auth", "tags": ["auth"]},
+        [],
+    ),
+    (
         "auth_stripe",
         "extensions.auth.server.stripe_routes",
         {"prefix": "/api/v1/auth/stripe", "tags": ["stripe"]},

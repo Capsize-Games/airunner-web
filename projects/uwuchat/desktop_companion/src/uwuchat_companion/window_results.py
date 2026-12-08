@@ -2,6 +2,14 @@
 
 from typing import Any
 
+from .delta_sync import (
+    is_locked,
+    roster_changed,
+    roster_ids,
+    thread_changed,
+    thread_message_ids,
+)
+
 
 def apply_result(window, action: str, result: Any) -> None:
     """Dispatch one sanitized operation result to its native view."""
@@ -26,6 +34,21 @@ def apply_result(window, action: str, result: Any) -> None:
 
 
 def _show_roster_result(window, action: str, result: Any) -> None:
+    if is_locked(result):
+        window._last_roster_ids = None
+        window._last_thread_ids = None
+    elif action == "characters":
+        # Timer poll or manual refresh: skip the repaint (and the
+        # model reload) when the roster IDs are unchanged. Anything
+        # unrecognised counts as changed and refetches by full load.
+        if not roster_changed(
+            getattr(window, "_last_roster_ids", None), result
+        ):
+            window.character_view.set_busy(False)
+            return
+        window._last_roster_ids = roster_ids(result)
+    else:
+        window._last_roster_ids = roster_ids(result)
     window._show_roster(result)
     if window.pages.currentWidget() is not window.unlock_view:
         window._load_models()
@@ -40,6 +63,13 @@ def _show_chat_result(window, action: str, result: dict[str, Any]) -> None:
         window._refresh_history()
         return
     history = result.get("history", result)
+    if action == "reload_thread" and not thread_changed(
+        getattr(window, "_last_thread_ids", None), history
+    ):
+        # Timer poll with no new messages: leave the transcript alone.
+        window.chat_view.set_busy(False)
+        return
+    window._last_thread_ids = thread_message_ids(history)
     if action == "send_message":
         window.chat_view.accept_send(history)
     else:
@@ -52,6 +82,8 @@ def _show_chat_result(window, action: str, result: dict[str, Any]) -> None:
 
 def _show_signed_out(window) -> None:
     window._model_load_pending = False
+    window._last_roster_ids = None
+    window._last_thread_ids = None
     window.character_view.set_busy(False)
     window.chat_view.clear_chat()
     window.login_view.status.setText("Signed out.")

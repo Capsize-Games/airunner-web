@@ -1,0 +1,59 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 20px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-bg-primary);
+  color: var(--theme-text-primary);
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+
+.card p {
+  margin: 0 0 8px;
+}
+
+.note {
+  color: var(--theme-text-secondary);
+  font-size: 0.85rem;
+}
+
+.label {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 0.85rem;
+  color: var(--theme-text-secondary);
+}
+
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--theme-border);
+  background: var(--theme-bg-secondary);
+  color: var(--theme-text-primary);
+}
+
+.error {
+  color: var(--theme-danger, #c0392b);
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+}

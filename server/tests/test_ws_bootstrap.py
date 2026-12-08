@@ -102,24 +102,32 @@ class TestBootstrapPayloadStructural:
         assert "async def _bootstrap_project_setting" in source
 
 
-class TestForceLogoutOnStaleDek:
-    """Verify that ``unified_events`` in ``events.py`` sends a
-    ``force_logout`` frame and skips the bootstrap push when the
-    in-memory DEK cache has no entry for the connecting account
-    (server restart / TTL expiry)."""
+class TestLockedSessionOnStaleDek:
+    """Verify that ``unified_events`` in ``events.py`` locks (instead
+    of logging out) when the in-memory DEK cache has no entry for the
+    connecting account (server restart / TTL expiry).
 
-    def test_force_logout_frame_type_present(self) -> None:
-        """``unified_events`` contains the ``"force_logout"`` frame
-        type string and the ``"stale_session"`` guard flag."""
+    The stale branch sends ``encryption_unlock_required`` and closes
+    with 4403; ``force_logout`` is reserved for truly revoked
+    sessions. See ``test_ws_locked_session.py`` for the focused
+    regression spec.
+    """
+
+    def test_force_logout_kept_only_for_revoked(self) -> None:
+        """``unified_events`` still contains a ``"force_logout"``
+        frame, but only with the revoked-session reason — never the
+        stale-DEK reason."""
         from airunner_engine.api.routes import events
 
         source = inspect.getsource(events.unified_events)
         assert '"type": "force_logout"' in source
+        assert '"reason": "session_expired_or_revoked"' in source
+        assert '"reason": "encryption_session_expired"' not in source
         assert "stale_session" in source
 
     def test_bootstrap_gated_by_stale_session(self) -> None:
         """The bootstrap push is guarded by ``if not stale_session:``
-        so it is skipped when the DEK is missing."""
+        so it is skipped while the session is locked."""
         from airunner_engine.api.routes import events
 
         source = inspect.getsource(events.unified_events)
@@ -133,15 +141,6 @@ class TestForceLogoutOnStaleDek:
         source = inspect.getsource(events.unified_events)
         assert "from airunner_engine.utils.crypto.dek_cache import" in source
         assert "cache_get" in source
-
-    def test_force_logout_reason_matches_error_sanitizer(self) -> None:
-        """The ``reason`` string in the ``force_logout`` frame reuses
-        the exact ``encryption_session_expired`` code from
-        ``error_sanitizer.py``."""
-        from airunner_engine.api.routes import events
-
-        source = inspect.getsource(events.unified_events)
-        assert '"reason": "encryption_session_expired"' in source
 
 
 class TestBootstrapGuardFilteringContacts:

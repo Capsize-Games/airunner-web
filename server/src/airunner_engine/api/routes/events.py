@@ -224,6 +224,8 @@ async def _cleanup_ws(
     drain_task: asyncio.Task,
     bus: WsEventBus,
     websocket: WebSocket,
+    *,
+    close: bool = True,
 ) -> None:
     """Clean up WebSocket subscriber, drain task, and connection.
 
@@ -239,10 +241,11 @@ async def _cleanup_ws(
     except (Exception, asyncio.CancelledError):
         pass
     bus.remove(subscriber)
-    try:
-        await websocket.close()
-    except Exception:
-        pass
+    if close:
+        try:
+            await websocket.close()
+        except Exception:
+            pass
 
 
 def _account_has_dek_envelope(account_id: int) -> bool:
@@ -324,16 +327,19 @@ async def unified_events(websocket: WebSocket) -> None:
 
         # ── Stale encryption session detection ──────────────────────────
         # If the in-memory DEK cache was wiped (e.g. a server restart since
-        # this user logged in), every encrypted operation would fail.  The
-        # client already handles "force_logout" frames by redirecting to
-        # /login, so this is strictly earlier detection of a condition that
-        # would otherwise surface minutes later as a failed chat send.
+        # this user logged in), every encrypted operation would fail.
+        # The session enters the *locked* state instead of logging out:
+        # the client shows an unlock prompt (password or client-key
+        # unlock secret) and resumes the session after
+        # ``POST .../unlock`` repopulates the cache. ``force_logout``
+        # stays reserved for truly revoked sessions
+        # (``session_expired_or_revoked``).
         #
         # This only applies to accounts that actually have a DEK envelope
         # (password-based accounts). OAuth-only accounts (Google, Steam —
         # created with no password, so no wrapped_dek is ever generated)
         # never populate the cache in the first place; treating their
-        # permanent cache-miss as "stale" force-logs them out on every
+        # permanent cache-miss as "stale" would lock them out on every
         # single connection.
         stale_session = False
         if account_id is not None and _account_has_dek_envelope(account_id):
@@ -344,15 +350,26 @@ async def unified_events(websocket: WebSocket) -> None:
                 await _safe_send_json(
                     websocket,
                     {
-                        "type": "force_logout",
-                        "reason": "encryption_session_expired",
+                        "type": "encryption_unlock_required",
                     },
                 )
+                await _cleanup_ws(
+                    subscriber,
+                    drain_task,
+                    bus,
+                    websocket,
+                    close=False,
+                )
+                try:
+                    await websocket.close(code=4403)
+                except Exception:
+                    pass
+                return
 
         # Push bootstrap data immediately after tenant resolution (and
         # after the DEK-staleness check) so the client doesn't need to
-        # fire individual singleton/roster RPC calls for session-invariant
-        # data.  Skip when the session is about to be force-logged out.
+        # fire individual singleton/resource RPC calls for session-invariant
+        # data.  Skip when the session is locked and awaiting unlock.
         if not stale_session:
             try:
                 from airunner_engine.api.routes.events_bootstrap import (
@@ -372,6 +389,7 @@ async def unified_events(websocket: WebSocket) -> None:
                     exc_info=True,
                 )
 
+        already_closed = False
         try:
             while True:
                 raw = await websocket.receive_json()
@@ -384,6 +402,7 @@ async def unified_events(websocket: WebSocket) -> None:
                         },
                     )
                     await websocket.close(code=4401)
+                    already_closed = True
                     break
                 with ws_dek_scope(
                     account_id,
@@ -397,7 +416,13 @@ async def unified_events(websocket: WebSocket) -> None:
         except Exception:
             pass
         finally:
-            await _cleanup_ws(subscriber, drain_task, bus, websocket)
+            await _cleanup_ws(
+                subscriber,
+                drain_task,
+                bus,
+                websocket,
+                close=not already_closed,
+            )
 
 
 # ── Re-export for backward compatibility ─────────────────────────────────

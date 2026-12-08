@@ -6,7 +6,7 @@
  * email is registered — prevents user enumeration.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { PublicShell } from "../layout/PublicShell";
 import pageStyles from "./AuthShared.module.css";
 
 const RESET_REQUEST_URL = "/api/v1/auth/password-reset/request";
+const CAPABILITIES_URL = "/api/v1/auth/capabilities";
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -22,6 +23,22 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Tri-state: null = still probing (fail open to the form), false =
+  // this deployment cannot send email, true = email path available.
+  const [smtpEnabled, setSmtpEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(CAPABILITIES_URL, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { smtp_enabled?: boolean } | null) => {
+        if (!cancelled && body && typeof body.smtp_enabled === "boolean") {
+          setSmtpEnabled(body.smtp_enabled);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -75,6 +92,42 @@ export default function ForgotPasswordPage() {
           >
             {t("auth.password_reset.back_to_login")}
           </button>
+        </div>
+      </div>
+      </PublicShell>
+    );
+  }
+
+  if (smtpEnabled === false && !sent) {
+    return (
+      <PublicShell>
+      <div className={`auth-page ${pageStyles.page}`}>
+        <div className={`auth-card ${pageStyles.cardSm}`}>
+          <h1 className="auth-title">
+            {t("auth.password_reset.smtp_off_title")}
+          </h1>
+          <p className="text-secondary small mb-3">
+            {t("auth.password_reset.smtp_off_body")}
+          </p>
+          <div className="alert alert-warning py-2 mb-3" role="note">
+            {t("auth.password_reset.smtp_off_operator")}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary w-100 mb-3"
+            onClick={() => navigate("/recover-password")}
+          >
+            {t("auth.password_reset.smtp_off_use_key")}
+          </button>
+          <p className="text-center text-secondary small mb-0">
+            <a
+              href="/login"
+              className="auth-link"
+              onClick={(e) => { e.preventDefault(); navigate("/login"); }}
+            >
+              {t("auth.password_reset.back_to_login")}
+            </a>
+          </p>
         </div>
       </div>
       </PublicShell>

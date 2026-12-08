@@ -1,120 +1,50 @@
 import { DEFAULT_MODELS } from "./defaults";
+import {
+  buildHeaders,
+  formatConnectionError,
+  normalizedBaseUrl,
+  readErrorBody,
+  type DirectChatMessage,
+} from "./directChatHttp";
+import { fetchModelCapabilities } from "./modelCapabilities";
+import { messageText } from "./types";
 import { validateDirectBaseUrl } from "./urlValidation";
+import { buildChatMessages, type VisionImageInput } from "./chatPayload";
+import {
+  createReasoningStreamParser,
+  extractUsage,
+  parseDeltaChunk,
+  splitReasoningContent,
+} from "./reasoning";
 import type {
   DirectProbeResult,
   LocalCharacter,
   LocalMessage,
   LocalProviderConfig,
+  MessageUsage,
 } from "./types";
 
 export { validateDirectBaseUrl };
+export type { DirectChatMessage };
+export { createReasoningStreamParser, parseDeltaChunk, splitReasoningContent };
+export type { VisionImageInput };
 
-interface OpenAIMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
-}
-
-function normalizedBaseUrl(config: LocalProviderConfig): string {
-  return validateDirectBaseUrl(config.kind, config.baseUrl);
-}
-
-function buildHeaders(config: LocalProviderConfig): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "text/event-stream, application/json",
-  };
-  const key = config.apiKey.trim();
-  if (key) {
-    headers.Authorization = `Bearer ${key}`;
-    if (config.kind === "airunner") {
-      headers["X-AIRunner-Token"] = key;
-    }
+export function buildDirectChatMessages(params: {
+  character: LocalCharacter;
+  history: LocalMessage[];
+}): DirectChatMessage[] {
+  const { character, history } = params;
+  const messages: DirectChatMessage[] = [];
+  if (character.systemPrompt.trim()) {
+    messages.push({ role: "system", content: character.systemPrompt.trim() });
   }
-  if (config.kind === "openrouter") {
-    headers["HTTP-Referer"] = "https://uwuchat.com";
-    headers["X-Title"] = "UwUChat";
+  for (const msg of history) {
+    if (msg.error || msg.deletedAt) continue;
+    const text = messageText(msg).trim();
+    if (!text) continue;
+    messages.push({ role: msg.role, content: text });
   }
-  return headers;
-}
-
-function parseDeltaContent(line: string): { text: string; done: boolean } {
-  const trimmed = line.trim();
-  if (!trimmed.startsWith("data:")) return { text: "", done: false };
-  const payload = trimmed.slice(5).trim();
-  if (!payload) return { text: "", done: false };
-  if (payload === "[DONE]") return { text: "", done: true };
-  try {
-    const json = JSON.parse(payload) as {
-      error?: { message?: string };
-      choices?: Array<{
-        delta?: { content?: string };
-        message?: { content?: string };
-      }>;
-    };
-    if (json.error?.message) {
-      throw new Error(json.error.message);
-    }
-    const choice = json.choices?.[0];
-    const text = choice?.delta?.content ?? choice?.message?.content ?? "";
-    return { text, done: false };
-  } catch (err) {
-    if (err instanceof Error && !err.message.includes("JSON")) throw err;
-    return { text: "", done: false };
-  }
-}
-
-function formatConnectionError(
-  config: LocalProviderConfig,
-  err: unknown,
-): string {
-  if (err instanceof DOMException && err.name === "AbortError") {
-    return "Generation stopped.";
-  }
-  const msg = err instanceof Error ? err.message : String(err);
-  if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
-    if (config.kind === "airunner") {
-      return (
-        "Could not reach your local AI Runner engine. Make sure " +
-        "Capsize-Games/airunner is running on " +
-        `${normalizedBaseUrl(config)} and accepts your browser origin.`
-      );
-    }
-    if (config.kind === "ollama") {
-      return (
-        "Could not reach Ollama. Ensure Ollama is running and started with " +
-        'OLLAMA_ORIGINS="https://uwuchat.com" (or "*").'
-      );
-    }
-    return "Network error reaching OpenRouter. Check your connection.";
-  }
-  return msg || "Could not complete the chat request.";
-}
-
-async function readErrorBody(
-  res: Response,
-  config: LocalProviderConfig,
-): Promise<string> {
-  if (res.status === 401 || res.status === 403) {
-    if (config.kind === "airunner") {
-      return (
-        "AI Runner rejected the request (401). Paste your loopback token " +
-        "from ~/.local/share/airunner/config/loopback_token in Provider Setup."
-      );
-    }
-    return "Your API key was rejected (401). Check your key in Provider Setup.";
-  }
-  try {
-    const data = (await res.json()) as {
-      error?: { message?: string } | string;
-      detail?: string;
-    };
-    if (typeof data.error === "string") return data.error;
-    if (data.error?.message) return data.error.message;
-    if (data.detail) return data.detail;
-  } catch {
-    // Fall back to HTTP status text.
-  }
-  return `Provider returned HTTP ${res.status}.`;
+  return messages;
 }
 
 export async function probeDirectProvider(
@@ -154,9 +84,12 @@ export async function probeDirectProvider(
       .map((item) => String(item.id ?? "").trim())
       .filter(Boolean)
       .slice(0, 60);
+    const capabilities = await fetchModelCapabilities(config);
+    const withMeta = capabilities.length > 0 ? capabilities : undefined;
     return {
       ok: true,
       models,
+      capabilities: withMeta,
       message: models.length
         ? `Connected (${models.length} model${models.length === 1 ? "" : "s"} available).`
         : "Connected to provider.",
@@ -174,23 +107,33 @@ export async function streamDirectChat(params: {
   config: LocalProviderConfig;
   character: LocalCharacter;
   history: LocalMessage[];
+  preparedMessages?: Array<DirectChatMessage | Record<string, unknown>>;
   signal?: AbortSignal;
   onToken: (accumulated: string) => void;
+  onReasoning?: (accumulated: string) => void;
+  onUsage?: (usage: MessageUsage) => void;
+  personaBlock?: string;
+  visionImages?: VisionImageInput[];
+  visionCapable?: boolean;
 }): Promise<string> {
-  const { config, character, history, signal, onToken } = params;
+  const { config, character, history, signal, onToken, onReasoning, onUsage } =
+    params;
   if (config.kind === "openrouter" && !config.apiKey.trim()) {
     throw new Error(
       "Add your OpenRouter API key (or connect your local AI Runner engine) " +
-      "in Provider Setup before sending a message.",
+        "in Provider Setup before sending a message.",
     );
   }
-  const messages: OpenAIMessage[] = [];
-  if (character.systemPrompt.trim()) {
-    messages.push({ role: "system", content: character.systemPrompt.trim() });
-  }
-  for (const msg of history.filter((m) => !m.error && m.content.trim())) {
-    messages.push({ role: msg.role, content: msg.content });
-  }
+  const messages =
+    params.preparedMessages ??
+    buildChatMessages(
+      character.systemPrompt,
+      params.personaBlock ?? "",
+      history,
+      params.visionImages ?? [],
+      params.visionCapable ?? false,
+      config.kind === "airunner",
+    );
   const url = `${normalizedBaseUrl(config)}/chat/completions`;
   let res: Response;
   try {
@@ -214,16 +157,67 @@ export async function streamDirectChat(params: {
   const contentType = res.headers.get("content-type") ?? "";
   if (!res.body || contentType.includes("application/json")) {
     const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
+      choices?: Array<{
+        message?: {
+          content?: string;
+          reasoning?: string;
+          reasoning_content?: string;
+        };
+      }>;
     };
-    const text = data.choices?.[0]?.message?.content ?? "";
-    onToken(text);
-    return text;
+    const rawText = data.choices?.[0]?.message?.content ?? "";
+    const rawReason =
+      data.choices?.[0]?.message?.reasoning ??
+      data.choices?.[0]?.message?.reasoning_content ??
+      "";
+    const split = splitReasoningContent(rawText);
+    const reasoning = [rawReason, split.reasoning].filter(Boolean).join("\n");
+    if (reasoning && onReasoning) onReasoning(reasoning);
+    const usage = extractUsage(data.usage);
+    if (usage && onUsage) onUsage(usage);
+    onToken(split.clean);
+    (onToken as { reasoning?: string }).reasoning = reasoning;
+    return split.clean;
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
+  const parser = createReasoningStreamParser();
   let buffer = "";
-  let accumulated = "";
+  let lastContent = "";
+  let lastReasoning = "";
+
+  const pushChunk = (parsed: ReturnType<typeof parseDeltaChunk>): void => {
+    if (parsed.usage && onUsage) onUsage(parsed.usage);
+    if (!parsed.text && !parsed.reasoning) return;
+    const snap = parser.push({
+      text: parsed.text,
+      reasoning: parsed.reasoning,
+    });
+    if (snap.reasoning !== lastReasoning) {
+      lastReasoning = snap.reasoning;
+      onReasoning?.(lastReasoning);
+    }
+    if (snap.content !== lastContent) {
+      lastContent = snap.content;
+      onToken(lastContent);
+    }
+  };
+
+  const finishStream = (): string => {
+    const flushed = parser.flush();
+    if (flushed.reasoning !== lastReasoning) {
+      lastReasoning = flushed.reasoning;
+      onReasoning?.(lastReasoning);
+    }
+    if (flushed.content !== lastContent) {
+      lastContent = flushed.content;
+      onToken(lastContent);
+    }
+    (onToken as { reasoning?: string }).reasoning = flushed.reasoning;
+    return flushed.content;
+  };
+
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -232,19 +226,20 @@ export async function streamDirectChat(params: {
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() ?? "";
       for (const line of lines) {
-        const parsed = parseDeltaContent(line);
-        if (parsed.text) onToken((accumulated += parsed.text));
-        if (parsed.done) return accumulated;
+        const parsed = parseDeltaChunk(line);
+        pushChunk(parsed);
+        if (parsed.done) return finishStream();
       }
     }
-    const last = buffer.trim() ? parseDeltaContent(buffer) : null;
-    if (last?.text) onToken((accumulated += last.text));
+    if (buffer.trim()) {
+      pushChunk(parseDeltaChunk(buffer));
+    }
   } catch (err) {
     const aborted =
       signal?.aborted ||
       (err instanceof DOMException && err.name === "AbortError");
-    if (aborted) return accumulated;
+    if (aborted) return finishStream();
     throw err;
   }
-  return accumulated;
+  return finishStream();
 }

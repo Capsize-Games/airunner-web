@@ -37,7 +37,11 @@
       "language": "Idioma",
       "location": "Localização",
       "account": "Conta & Jurídico",
-      "headlesscode": "Sessões de código"
+      "headlesscode": "Sessões de código",
+      "hostexec": "Comandos do host",
+      "model": "Modelo de IA",
+      "security": "Segurança",
+      "your_data": "Seus dados"
     },
     "location": {
       "description": "Seu UwU usa sua localização para falar sobre coisas reais — o clima lá fora, o que está acontecendo perto de você.",
@@ -84,7 +88,48 @@
       "manage_subscription": "Gerenciar assinatura",
       "change_plan": "Mudar plano",
       "current_plan": "Plano atual",
-      "promo_heading": "Código Promocional"
+      "promo_heading": "Código Promocional",
+      "recovery_key": {
+        "reminder_title": "Ainda sem chave de recuperação",
+        "reminder_body": "Você pulou esta etapa na configuração. Crie uma chave para manter um caminho de volta ao seu histórico criptografado.",
+        "create": "Criar chave de recuperação",
+        "current_password": "Senha atual",
+        "description": "Use esta chave com seu e-mail para definir uma nova senha e manter acesso ao histórico de chat criptografado.",
+        "disabled": "Nenhuma chave de recuperação está ativa.",
+        "enabled": "Chave de recuperação ativa desde {{date}}.",
+        "errors": {
+          "create-failed": "Não foi possível criar uma chave de recuperação.",
+          "revoke-failed": "Não foi possível revogar a chave de recuperação.",
+          "rotate-failed": "Não foi possível rotacionar a chave de recuperação.",
+          "state-conflict": "O status da chave de recuperação mudou. Recarregue a página e tente novamente.",
+          "status-failed": "Não foi possível carregar o status da chave de recuperação.",
+          "wrong-password": "A senha atual não foi aceita."
+        },
+        "loading": "Verificando status da chave de recuperação…",
+        "revoke": "Revogar chave de recuperação",
+        "revoked": "Chave de recuperação revogada.",
+        "rotate": "Rotacionar chave de recuperação",
+        "storage_note": "A chave é exibida uma única vez e não é armazenada neste navegador. Salve-a em um gerenciador de senhas. Criar ou rotacionar uma chave exige sua senha atual.",
+        "title": "Chave de recuperação da conta"
+      },
+      "capsize": {
+        "action_failed": "Não foi possível atualizar a vinculação com Capsize.",
+        "cancel": "Cancelar",
+        "confirm_unlink": "Desvincular conta",
+        "connecting": "Conectando…",
+        "description": "Vincule uma identidade Capsize para entrar nesta conta UwUChat. Sua senha do UwUChat ainda é necessária para desbloquear o chat criptografado.",
+        "link": "Vincular conta Capsize",
+        "linked": "Uma identidade Capsize está vinculada a esta conta.",
+        "loading": "Verificando login com Capsize…",
+        "not_linked": "Nenhuma identidade Capsize está vinculada a esta conta.",
+        "password_label": "Senha do UwUChat",
+        "status_failed": "Não foi possível carregar o status de vinculação com Capsize.",
+        "submitting": "Processando…",
+        "title": "Login com Capsize",
+        "unavailable": "O login com Capsize não está disponível.",
+        "unlink": "Desvincular conta Capsize",
+        "unlinked": "O login com Capsize foi desvinculado."
+      }
     },
     "immersion": {
       "heading": "Imersão",
@@ -161,6 +206,24 @@
       "error": "Código inválido",
       "redeemed": "Código aplicado!",
       "redeemed_tier": "Código aplicado! Agora você tem acesso {{tier}}."
+    },
+    "your_data": {
+      "back_up": "Fazer backup dos meus dados",
+      "heading": "Seus dados",
+      "keep_safe": "Um backup salva uma cópia dos seus chats em um arquivo. Guarde esse arquivo em um lugar seguro, como uma senha. Para usá-lo novamente, escolha Restaurar do backup e selecione o arquivo. Restaurar substitui os chats neste computador pelos chats do backup.",
+      "log": "Se algo der errado, este arquivo pode ajudar a explicar o motivo:",
+      "restore": "Restaurar do backup",
+      "restore_ask": "Substituir os chats neste computador pelos chats deste arquivo de backup? Os chats adicionados após o backup serão removidos.",
+      "status": {
+        "backed-up": "Seu arquivo de backup foi salvo. Guarde-o em um lugar seguro.",
+        "backup-failed": "Não foi possível salvar seu backup. Tente novamente.",
+        "loading": "Verificando onde seus chats estão salvos…",
+        "restore-failed": "Não foi possível restaurar esse backup. Verifique se você escolheu um arquivo feito pelo UwUChat e tente novamente.",
+        "restored": "Pronto. Seus chats do backup voltaram. Talvez você precise entrar novamente.",
+        "unavailable": "Os backups não estão disponíveis no momento. Eles funcionam quando o UwUChat roda neste computador, portanto os botões acima não podem ser usados aqui.",
+        "working": "Processando…"
+      },
+      "where": "Seus chats ficam salvos nesta pasta do seu computador:"
     }
   },
   "sidebar": {
@@ -181,7 +244,8 @@
   "setup": {
     "language": {
       "description": "Seu UwU vai falar com você no idioma que você escolher.",
-      "continue": "Continuar →"
+      "continue": "Continuar →",
+      "skip": "Pular"
     },
     "name": {
       "desc": "Seu UwU vai usar isso para se dirigir a você naturalmente nas conversas.",
@@ -214,7 +278,10 @@
     },
     "wizard": {
       "step_of": "Configuração — {{step}} de {{total}}",
-      "meet_uwu": "Conhecer meu UwU ✨"
+      "meet_uwu": "Conhecer meu UwU ✨",
+      "complete_error": "Algo deu errado ao concluir a configuração. Tente novamente.",
+      "loading": "Carregando...",
+      "retry": "Tentar novamente"
     },
     "step_titles": {
       "name": "Qual é o seu nome?",
@@ -227,7 +294,8 @@
       "banner": "Imagem de Capa",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verificar Email"
+      "verify_email": "Verificar Email",
+      "recovery_key": "Salve uma chave de recuperação"
     },
     "steps": {
       "skip": "Pular",
@@ -246,7 +314,12 @@
       "resend_verification": "Reenviar email de verificação",
       "sending": "Enviando…",
       "verification_sent": "Verifique sua caixa de entrada! Um link de verificação foi enviado para {{email}}.",
-      "already_verified": "Seu email está verificado ✅"
+      "already_verified": "Seu email está verificado ✅",
+      "recovery_desc": "Se você esquecer a senha, esta chave é a única forma de entrar de novo sem perder seu histórico de chat criptografado.",
+      "recovery_loss_note": "Sem esta chave e sua senha, o histórico criptografado não pode ser restaurado — nem mesmo pelo suporte.",
+      "recovery_create": "Criar chave de recuperação",
+      "recovery_skip": "Pular por enquanto",
+      "recovery_skip_ack": "Entendo que serei lembrado em Configurações até criar uma chave."
     }
   },
   "chat": {
@@ -352,6 +425,18 @@
       "greeting_with_name": "Diga oi para {{name}} — comece uma conversa abaixo.",
       "opener_how_are_you": "Como está sendo seu dia?",
       "opener_what_can_you_do": "No que você pode me ajudar?"
+    },
+    "model_picker": {
+      "default": "Usar padrão",
+      "default_value": "Padrão",
+      "label": "Modelo",
+      "loading": "Carregando modelos…",
+      "no_models": "Nenhum modelo disponível.",
+      "no_results": "Nenhum modelo correspondente.",
+      "refine": "Mostrando os primeiros 100 resultados. Pesquise para refinar a lista.",
+      "retry": "Tentar novamente",
+      "saving": "Salvando…",
+      "search": "Buscar modelos"
     }
   },
   "iconbar": {
@@ -606,7 +691,8 @@
       "error_email_exists": "Já existe uma conta com este email. Faça login com sua senha.",
       "verified_success": "Email verificado com sucesso. Agora você pode entrar.",
       "reset_success": "Sua senha foi redefinida. Agora você pode entrar com sua nova senha.",
-      "forgot_password": "Esqueceu sua senha?"
+      "forgot_password": "Esqueceu sua senha?",
+      "capsize": "Entrar com Capsize"
     },
     "register": {
       "title": "Criar Conta",
@@ -661,7 +747,11 @@
       "promo_code_label": "Código Promocional (opcional)",
       "promo_code_placeholder": "Tem um código promocional?",
       "promo_code_hint": "Acesso gratuito ou com desconto. Aplica-se a qualquer método de cadastro abaixo. Pule se não tiver um.",
-      "sensitive_data_consent": "Compreendo que o companheiro de IA se lembra das informações que partilho na conversa, o que pode incluir categorias sensíveis (saúde, crenças religiosas, opiniões políticas, orientação sexual, etc.). Estas informações são usadas apenas para a minha própria experiência conversacional — nunca são vendidas nem usadas para análises."
+      "sensitive_data_consent": "Compreendo que o companheiro de IA se lembra das informações que partilho na conversa, o que pode incluir categorias sensíveis (saúde, crenças religiosas, opiniões políticas, orientação sexual, etc.). Estas informações são usadas apenas para a minha própria experiência conversacional — nunca são vendidas nem usadas para análises.",
+      "error_steam_failed": "O login com Steam não funcionou. Tente novamente ou cadastre-se com e-mail.",
+      "hint_boxes": "Marque todas as caixas acima. Então este botão funcionará.",
+      "hint_fields": "Preencha seu e-mail e digite a mesma senha duas vezes. Sua senha precisa de pelo menos 8 caracteres.",
+      "next": "Próximo"
     },
     "tos": {
       "title": "Mais um passo",
@@ -696,7 +786,70 @@
       "confirm_error": "Falha ao redefinir senha. O link pode ter expirado ou já ter sido usado.",
       "error_passwords_match": "As senhas não conferem",
       "error_password_length": "A senha deve ter pelo menos 8 caracteres",
-      "error_missing_token": "Token de redefinição ausente ou inválido. Solicite um novo link de redefinição de senha."
+      "error_missing_token": "Token de redefinição ausente ou inválido. Solicite um novo link de redefinição de senha.",
+      "smtp_off_title": "Redefinição por e-mail indisponível",
+      "smtp_off_body": "Este servidor não envia e-mail, então nenhum link chegará. Use um dos caminhos abaixo — nenhuma solicitação foi enviada.",
+      "smtp_off_use_key": "Recuperar com chave de recuperação (mantém o histórico criptografado)",
+      "smtp_off_operator": "Peça ao operador do servidor para executar o comando de redefinição. Sem a chave de recuperação, o histórico criptografado existente ficará ilegível.",
+      "ack_required": "Confirme que você entende o efeito no histórico de chat criptografado.",
+      "history_loss_ack": "Entendo que esta redefinição tornará meu histórico de chat criptografado existente ilegível.",
+      "history_loss_warning": "A redefinição de senha por e-mail substitui a chave de criptografia e torna o histórico criptografado existente ilegível. Use a recuperação por chave para mantê-lo."
+    },
+    "locked": {
+      "title": "O histórico de chat está bloqueado",
+      "description": "O servidor reiniciou e esqueceu a chave que descriptografa seus chats. Sua sessão continua ativa — desbloqueie para continuar de onde parou.",
+      "safe_note": "Bloqueado significa bloqueado: nada é descriptografado ou exibido até você desbloquear. Um segredo errado mantém a sessão bloqueada.",
+      "password_label": "Senha da conta",
+      "secret_label": "Segredo de desbloqueio",
+      "unlock": "Desbloquear",
+      "unlocking": "Desbloqueando…",
+      "unlock_failed": "Esse segredo não foi aceito. A sessão continua bloqueada."
+    },
+    "capsize": {
+      "action_failed": "Não foi possível concluir o login com Capsize.",
+      "back_to_login": "Voltar para o login",
+      "connecting": "Conectando ao Capsize…",
+      "error_title": "Falha no login com Capsize",
+      "existing_account": "Entrar no UwUChat",
+      "link_description": "Digite sua senha do UwUChat para vincular esta identidade Capsize à sua conta existente.",
+      "link_requires_signin": "Entre na sua conta UwUChat existente e inicie a vinculação nas configurações da conta.",
+      "link_submit": "Vincular conta",
+      "link_title": "Confirmar vinculação da conta",
+      "login_failed": "Não foi possível entrar com Capsize.",
+      "password_label": "Senha do UwUChat",
+      "processing": "Verificando login com Capsize…",
+      "submitting": "Processando…",
+      "unavailable": "O login com Capsize não está disponível.",
+      "unlinked_description": "Esta identidade Capsize não está vinculada a uma conta UwUChat. Entre na sua conta UwUChat existente e vincule o Capsize nas configurações da conta.",
+      "unlinked_title": "Conta Capsize não vinculada",
+      "unlock_description": "Digite sua senha do UwUChat para desbloquear o histórico de chat criptografado desta conta.",
+      "unlock_submit": "Desbloquear chats",
+      "unlock_title": "Desbloquear chats criptografados"
+    },
+    "password_recovery": {
+      "confirm_password": "Confirmar nova senha",
+      "description": "Digite o e-mail da conta, a chave de recuperação e uma nova senha. Isso mantém o acesso ao histórico criptografado e substitui a chave de recuperação.",
+      "email": "E-mail da conta",
+      "email_reset_link": "Usar redefinição por e-mail (o histórico de chat criptografado ficará ilegível)",
+      "error": "Não foi possível recuperar a conta. Verifique os dados e tente novamente.",
+      "invalid_credentials": "O endereço de e-mail ou a chave de recuperação não foi aceito.",
+      "key": "Chave de recuperação",
+      "new_password": "Nova senha",
+      "password_changed": "Senha atualizada. Salve a chave de recuperação substituta abaixo antes de sair desta página.",
+      "password_mismatch": "As senhas não coincidem.",
+      "submit": "Recuperar conta",
+      "submitting": "Recuperando…",
+      "title": "Recuperar com chave",
+      "use_key_link": "Recuperar com chave para manter o histórico de chat criptografado"
+    },
+    "recovery_key": {
+      "copied": "Chave de recuperação copiada. Salve-a no seu gerenciador de senhas.",
+      "copy": "Copiar chave",
+      "copy_failed": "Não foi possível copiar a chave. Selecione e copie para o seu gerenciador de senhas.",
+      "key_label": "Chave de recuperação única",
+      "save_description": "Esta chave é exibida apenas uma vez e não é armazenada no navegador. Copie-a para o seu gerenciador de senhas antes de continuar.",
+      "save_title": "Salve sua chave de recuperação",
+      "saved_done": "Eu salvei a chave"
     }
   },
   "legal": {
@@ -759,7 +912,8 @@
     "web_chat": "Chat Web",
     "ai_runner": "Motor AI Runner",
     "github": "GitHub",
-    "footer_meta": "Código Aberto Apache-2.0 · Zero Retenção em Servidores"
+    "footer_meta": "Código Aberto Apache-2.0 · Zero Retenção em Servidores",
+    "docs": "Docs"
   },
   "bottomBar": {
     "account": "Conta",
@@ -899,7 +1053,8 @@
     "response_time": "Respondemos a todas as solicitações em até 30 dias.",
     "export_failed": "Falha ao exportar os dados da conta.",
     "delete_failed": "Falha ao excluir a conta.",
-    "not_authenticated": "Não autenticado"
+    "not_authenticated": "Não autenticado",
+    "local_loading": "Medindo o armazenamento do navegador…"
   },
   "localChat": {
     "sidebar": {
@@ -923,7 +1078,9 @@
       "model_btn": "Modelo",
       "edit_title": "Editar personagem",
       "clear_title": "Reiniciar conversa",
-      "model_title": "Configurar modelo"
+      "model_title": "Configurar modelo",
+      "memory_btn": "Memória",
+      "memory_title": "Memória do personagem"
     },
     "composer": {
       "placeholder": "Mensagem para {{name}} (IA)…",
@@ -958,7 +1115,7 @@
       "terms_link": "Termos de Serviço",
       "and_word": "e a",
       "privacy_link": "Política de Privacidade",
-      "check_terms_suffix": ", e entendo que minhas conversas e chaves API ficam apenas no armazenamento local do meu navegador, salvo se eu exportar um backup.",
+      "check_terms_suffix": ", e entendo que meus chats (armazenados em IndexedDB) e configurações vivem apenas neste navegador, a menos que eu exporte um backup.",
       "back_home": "Voltar ao Início",
       "enter_chat": "Entrar no Chat Privado"
     },
@@ -982,7 +1139,25 @@
       "test_btn": "Testar Conexão",
       "testing_btn": "Testando…",
       "cancel_btn": "Cancelar",
-      "save_btn": "Salvar e Usar"
+      "save_btn": "Salvar e Usar",
+      "memory_title": "Contexto e memória",
+      "memory_desc": "Prompts limitados e memória por personagem. Nada é executado em segundo plano sem sua permissão.",
+      "auto_summarize_label": "Permitir que meu provedor resuma chats longos (usa minha chave/créditos)",
+      "auto_summarize_hint": "Desativado por padrão. Quando ativado, trechos antigos são resumidos pelo seu provedor — isso consome créditos BYOK.",
+      "summarizer_model_label": "Modelo resumidor mais barato (opcional)",
+      "summarizer_model_hint": "ex.: openai/gpt-4o-mini",
+      "context_override_label": "Substituir janela de contexto (tokens, opcional)",
+      "context_override_hint": "Vazio usa o contexto detectado, ou 8192 se desconhecido.",
+      "capabilities_title": "Capacidades detectadas do modelo",
+      "capabilities_empty": "Teste a conexão para detectar tamanho de contexto, visão, ferramentas e preços.",
+      "search_endpoint_label": "Endpoint de pesquisa opcional (HTTPS com CORS)",
+      "search_endpoint_desc": "Somente para /search com permissão. Vazio = pesquisa desativada.",
+      "embeddings_label": "Embeddings de memória semântica",
+      "embeddings_none": "Desligado (apenas busca por palavras-chave)",
+      "embeddings_local": "Motor local (AI Runner / Ollama)",
+      "embeddings_cloud": "Embeddings OpenRouter (usa chave BYOK)",
+      "embeddings_cloud_note": "Envia trechos de memória ao modelo de embedding configurado no OpenRouter; consome créditos BYOK.",
+      "search_endpoint_placeholder": "http://127.0.0.1:8888/search"
     },
     "character": {
       "create_title": "Criar Personagem de IA",
@@ -1003,7 +1178,248 @@
       "save_btn": "Salvar Personagem",
       "default_tagline": "Companheiro de IA personalizado",
       "default_prompt": "Você é {{name}}, um personagem de IA amigável para entretenimento criativo.",
-      "default_greeting": "Oi! Eu sou {{name}}. Sobre o que vamos conversar hoje?"
+      "default_greeting": "Oi! Eu sou {{name}}. Sobre o que vamos conversar hoje?",
+      "avatar_label": "Imagem do avatar",
+      "avatar_hint": "JPEG, PNG ou WebP quadrado de até 8 MB. SVG e HTML são bloqueados. Salvo em privado neste navegador.",
+      "avatar_choose": "Escolher imagem",
+      "avatar_remove": "Remover",
+      "avatar_err_too_large": "A imagem é grande demais (máx. 8 MB).",
+      "avatar_err_bad_type": "Tipo de imagem não suportado — use JPEG, PNG ou WebP.",
+      "avatar_err_bad_bytes": "O conteúdo não é uma imagem JPEG, PNG ou WebP válida.",
+      "avatar_err_blocked_svg_html": "Envios de SVG e HTML são bloqueados por segurança.",
+      "template_label": "Começar de um modelo",
+      "template_hint": "Modelos reutilizam as listas de características do criador UwU. Escolher preenche a persona; Gerar escreve bio e saudação.",
+      "template_none": "Sem modelo",
+      "generate_bio_btn": "Gerar bio e saudação",
+      "generate_hint": "Usa seu provedor conectado para redigir bio e saudação a partir do modelo.",
+      "generating_bio": "Gerando…",
+      "generate_failed": "Não foi possível gerar — verifique a conexão e tente de novo.",
+      "dialogue_label": "Diálogo de exemplo",
+      "dialogue_hint": "Trocas curtas que mostram como o personagem fala. Só para este personagem, dentro do orçamento de tokens.",
+      "dialogue_user_ph": "Você diz…",
+      "dialogue_asst_ph": "O personagem responde…",
+      "dialogue_add": "Adicionar troca",
+      "dialogue_remove": "Remover troca",
+      "lore_label": "História",
+      "lore_hint": "Fatos sobre o mundo do personagem. Cedem a memórias fixadas com orçamento apertado.",
+      "lore_placeholder": "ex.: Guarda um farol sobre um mar tranquilo",
+      "lore_add": "Adicionar história",
+      "lore_remove": "Remover história",
+      "tools_label": "Permissões de ferramentas",
+      "tools_browser": "Permitir ferramentas do navegador (para ferramentas do /chat, #21)",
+      "tools_code": "Permitir execução de código (para ferramentas do /chat, #21)",
+      "delete_confirm_title": "Excluir {{name}}?",
+      "delete_confirm_body": "Excluir este personagem e todas as mensagens locais com ele? Isso não pode ser desfeito.",
+      "perm_network": "Permitir busca na web / ferramentas de rede",
+      "perm_exec": "Permitir execução local de código",
+      "perm_memory": "Permitir ler e salvar memórias do personagem",
+      "perm_image": "Permitir geração de imagens"
+    },
+    "message": {
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "edit": "Editar",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "delete": "Excluir",
+      "delete_confirm": "Excluir esta mensagem? Ela permanece como lápide privada para sincronização e fica oculta do chat.",
+      "retry": "Tentar de novo",
+      "regenerate": "Regenerar daqui",
+      "branch": "Ramificação {{n}}",
+      "branch_main": "Principal",
+      "edited": "(editado)",
+      "empty_error": "A mensagem não pode estar vazia."
+    },
+    "search": {
+      "label": "Buscar",
+      "placeholder": "Buscar mensagens…",
+      "global": "Todos os personagens",
+      "no_results": "Sem resultados.",
+      "results": "{{current}} de {{count}}",
+      "prev": "Anterior",
+      "next": "Próximo",
+      "close": "Fechar busca"
+    },
+    "storage": {
+      "banner_title": "Armazenamento do navegador indisponível",
+      "banner_body": "Os chats não podem ser salvos agora. Suas mensagens permanecem na memória — nada foi perdido. Libere espaço ou permita o armazenamento do site e tente de novo.",
+      "retry": "Tentar salvar"
+    },
+    "memory": {
+      "title": "Memória de {{name}}",
+      "desc": "Fatos lembrados apenas para este personagem. Os fixados entram sempre; os demais são lembrados por palavra-chave. Nunca compartilhados.",
+      "add_label": "Lembrar um fato",
+      "add_placeholder": "ex.: Adora rituais de chá em dias de chuva",
+      "add_btn": "Lembrar",
+      "empty": "Ainda sem fatos — adicione o primeiro acima.",
+      "pin_btn": "Fixar",
+      "unpin_btn": "Soltar",
+      "edit_btn": "Editar",
+      "save_btn": "Salvar",
+      "cancel_btn": "Cancelar",
+      "delete_btn": "Excluir",
+      "close_btn": "Fechar",
+      "add_failed": "Não foi possível salvar esse fato."
+    },
+    "voice": {
+      "mic_btn": "Mic",
+      "stop_btn": "Parar",
+      "play_btn": "Ler em voz alta",
+      "auto_read": "Leitura auto",
+      "browser_tag": "voz do navegador",
+      "mic_denied": "Microfone negado. Permita o acesso.",
+      "stt_failed": "Falha no reconhecimento de voz.",
+      "empty_transcript": "Nada para transcrever.",
+      "tts_failed": "Falha na reprodução.",
+      "err_mic_denied": "A permissão do microfone foi negada. Permita o acesso ao microfone no navegador e tente novamente.",
+      "err_browser_missing": "O reconhecimento de voz do navegador não está disponível aqui. Tente um navegador compatível ou conecte o AI Runner Local.",
+      "err_stt_failed": "A transcrição de voz falhou. Verifique sua conexão e tente novamente.",
+      "err_tts_failed": "A síntese de voz falhou. Verifique suas configurações de voz e tente novamente.",
+      "err_empty_transcript": "Nenhuma fala foi detectada. Tente falar mais perto do microfone.",
+      "err_backend_unreachable": "O backend de voz local está inacessível. Inicie o AI Runner Local ou mude para a voz do navegador.",
+      "browser_label": "Voz do navegador",
+      "voice_label": "Voz",
+      "voice_default": "Voz padrão",
+      "endpoint_label": "Endpoint de voz",
+      "endpoint_placeholder": "http://127.0.0.1:8080"
+    },
+    "attach": {
+      "pick_btn": "Anexar",
+      "pick_title": "Anexar imagens ou arquivos",
+      "remove": "Remover {{name}}",
+      "rejected": "Anexo rejeitado.",
+      "image_alt": "Imagem anexada",
+      "non_vision_warn": "Este modelo não vê imagens; o texto foi enviado."
+    },
+    "art": {
+      "generate_btn": "Imaginar",
+      "generate_title": "Gerar imagem com o motor local",
+      "ready_note": "Imagem pronta e anexada.",
+      "failed": "Falha na geração.",
+      "airunner_only": "A geração precisa do AI Runner local.",
+      "default_prompt": "observatório aconchegante, luz suave"
+    },
+    "ux": {
+      "jump_latest": "Ir para o mais recente",
+      "copy_code": "Copiar código",
+      "copied": "Copiado",
+      "show_thinking": "Ver raciocínio",
+      "persona_btn": "Persona",
+      "persona_title": "Sua persona",
+      "persona_desc": "Nome e pronomes opcionais, só locais.",
+      "persona_name": "Nome visível",
+      "persona_pronouns": "Pronomes",
+      "persona_note": "Nota",
+      "theme_btn": "Tema",
+      "wipe_title": "Apagar dados locais?",
+      "clear_title": "Limpar conversa?",
+      "clear_body": "Remover mensagens? O personagem fica."
+    },
+    "commands": {
+      "list_label": "Comandos de barra disponíveis",
+      "unknown_hint": "Comando desconhecido — digite /help. Nada foi enviado.",
+      "help_title": "Comandos",
+      "search_label": "Pesquisa web (somente endpoint configurado)",
+      "image_label": "Gerar imagem (mecanismo local)",
+      "remember_label": "Lembrar este fato",
+      "forget_label": "Esquecer este fato",
+      "refused": "Este personagem não pode usar essa ferramenta.",
+      "no_endpoint": "Sem endpoint de pesquisa. Adicione em Provider Setup.",
+      "cors_blocked": "Pesquisa bloqueada (CORS ou rede). Verifique o endpoint.",
+      "memory_saved": "Salvo.",
+      "memory_forgotten": "Esquecido.",
+      "missing_arg": "Argumento ausente para /{{command}}. Digite /help para ver o uso.",
+      "tool_call_label": "Chamada de ferramenta",
+      "tool_result_label": "Resultado da ferramenta"
+    },
+    "sync": {
+      "status_label": "Status de sincronização",
+      "last_synced": "Última sincronização: {{when}}",
+      "never": "nunca",
+      "pending": "{{count}} alteração(ões) pendente(s)",
+      "conflicts": "{{count}} conflito(s)",
+      "opt_in_hint": "Sincronização desligada. Ative para backups criptografados ou parear um Local Node.",
+      "enable_btn": "Ativar sincronização",
+      "export_encrypted_btn": "Exportar backup criptografado",
+      "import_merge_btn": "Importar e mesclar",
+      "passphrase_label": "Frase secreta do backup",
+      "conflict_title": "Conflitos de sincronização",
+      "keep_mine": "Manter o meu",
+      "keep_theirs": "Manter o deles",
+      "pair_title": "Parear Local Node",
+      "pair_code_label": "Código de pareamento único",
+      "revoke_btn": "Revogar",
+      "pair_btn": "Parear nó"
+    },
+    "export": {
+      "include_images_label": "Incluir imagens anexadas/geradas no backup",
+      "images_size_warn": "Incluir imagens pode deixar o arquivo de backup bem maior."
+    }
+  },
+  "landing": {
+    "data": {
+      "body": [
+        "Seus chats e chaves ficam no seu dispositivo. As chaves de criptografia são derivadas no seu dispositivo.",
+        "Se você perder tanto seu segredo de desbloqueio quanto sua chave de recuperação, seu histórico criptografado se perde. Ninguém pode recuperá-lo para você, nem mesmo nós.",
+        "Tudo pode ser exportado. Seus dados não ficam presos a este software."
+      ],
+      "heading": "Seus dados"
+    },
+    "docs": "Ler a documentação",
+    "download": "Baixar",
+    "get": {
+      "body": "O UwUChat é gratuito. O desenvolvimento é financiado por doações.",
+      "donate_label": "Doações (ETH):",
+      "heading": "Obter",
+      "license": "O UwUChat é licenciado sob Apache-2.0.",
+      "linux_note": "A compilação para Linux é publicada no GitHub Releases. Compilações para Windows e macOS ainda não foram publicadas.",
+      "source": "Código-fonte no GitHub"
+    },
+    "intro": [
+      "UwUChat é um software local para conversar com personagens de IA que você cria.",
+      "Roda no seu computador. É gratuito.",
+      "A Capsize não executa seu modelo e não vê seus chats."
+    ],
+    "limits": {
+      "heading": "Limites",
+      "items": [
+        "O suporte a ActivityPub está planejado. Não está na compilação atual.",
+        "Salas criptografadas pessoa a pessoa estão planejadas no Matrix. Não estão na compilação atual.",
+        "Um modelo local precisa de hardware capaz de executá-lo. Os requisitos serão listados com os downloads."
+      ]
+    },
+    "runs": {
+      "cloud": "Você pode usar um modelo em nuvem via OpenRouter. Você fornece a chave e paga ao OpenRouter. O provedor do OpenRouter vê essa conversa. O UwUChat não muda de local para nuvem por conta própria.",
+      "cloud_label": "Com sua chave do OpenRouter",
+      "heading": "Como funciona",
+      "local": "O UwUChat serve sua interface a partir da sua máquina e guarda seus dados lá. Um modelo local roda no seu hardware; apenas a sua máquina vê a conversa.",
+      "local_label": "No seu computador"
+    },
+    "social": {
+      "body": [
+        "Os recursos sociais usam Nostr. Sua identidade é um par de chaves no seu dispositivo; a chave privada não sai dele.",
+        "Você escolhe seus relays e pode rodar os seus próprios.",
+        "As postagens são assinadas. O feed segue ordem cronológica, sem algoritmo de ranqueamento.",
+        "Bloqueios e silenciamentos acontecem no seu dispositivo. Ninguém pode apagar seus dados locais de um servidor porque não existe cópia em servidor."
+      ],
+      "heading": "Social"
+    },
+    "status_linux": "A compilação Linux 0.1.0 está disponível para download. Compilações para Windows e macOS ainda não foram publicadas.",
+    "title": "UwUChat",
+    "what": {
+      "is": [
+        "Software que você instala no seu próprio computador.",
+        "Personagens que você cria, com memória armazenada no seu computador.",
+        "Um modelo local no seu hardware ou um modelo em nuvem pela sua própria chave OpenRouter.",
+        "Postagens sociais pelo Nostr, com chaves em sua posse."
+      ],
+      "is_heading": "O que é",
+      "is_not": [
+        "Não é um serviço de chat hospedado. Este site não executa seus chats.",
+        "Não é uma assinatura. Não existem planos nem limites de mensagens à venda.",
+        "Não é uma conta que você possa perder. Não existe botão central para apagar seus dados locais."
+      ],
+      "is_not_heading": "O que não é"
     }
   }
 }

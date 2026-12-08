@@ -27,7 +27,7 @@ UwUChat is designed so Capsize LLC does **not** need — and does **not** collec
 
 | Mode | Where chats & characters live | What Capsize LLC receives |
 |---|---|---|
-| **Browser Mode (\`uwuchat.com/chat\`)** | Strictly inside your browser's \`localStorage\` (and optional \`sessionStorage\` for tab-only API keys) | **Nothing.** Zero chats, zero characters, zero API keys, zero accounts. |
+| **Browser Mode (\`uwuchat.com/chat\`)** | Strictly inside your browser: chats, characters, memories, thread summaries, drafts, and attachments in \`IndexedDB\` (\`uwuchat-local\` database); avatar images in a separate browser \`IndexedDB\` store (\`uwuchat-local-media\`); small scalar preferences and provider settings/keys in \`localStorage\`, with optional \`sessionStorage\` for tab-only API keys | **Nothing.** Zero chats, zero characters, zero API keys, zero accounts. |
 | **Local Installation (Local Node + \`Capsize-Games/airunner\`)** | Strictly on your own device (local SQLite & OS keyring / encrypted local storage) | **Nothing.** Runs offline-first with zero telemetry. |
 | **Public Website Visits (\`uwuchat.com\`)** | Static web assets delivered via CDN | Minimal, ephemeral edge/CDN operational security logs only (see Section 2). |
 
@@ -49,12 +49,15 @@ UwUChat is client software. It does **not** proxy your AI conversations through 
 
 - **OpenRouter (Bring Your Own Key):** When you enter your own OpenRouter API key in Browser Mode, your browser sends requests **directly** to \`https://openrouter.ai/api/v1\`. OpenRouter and its upstream model providers process your prompts under OpenRouter's own Privacy Policy and Terms of Service. Your key stays in your browser's \`localStorage\` (or \`sessionStorage\` if you enable tab-only storage) and is never sent to Capsize LLC.
 - **Local AI Engines (\`Capsize-Games/airunner\` or Ollama):** When you connect to \`127.0.0.1\` (or your LAN), all inference stays on your own hardware and never leaves your network.
+- **Optional Web Search (\`/search\`):** Off by default. If you configure your own CORS-enabled search endpoint in Provider Setup, your browser sends only your query to that endpoint under its own policy. Characters need explicit per-character tool permission before \`/search\` may run; denied queries send zero network requests.
+- **Optional Encrypted Sync:** Off by default. Sync exports passphrase-encrypted backups (WebCrypto PBKDF2-SHA256 + AES-256-GCM) or pairs with your own Local Node over loopback (\`http://127.0.0.1:8188\`, one-time pairing code). Nothing syncs before you enable it.
 
 ---
 
 ## 4. Client-Side Safety & Local Controls
 
-- **Age & AI Disclosure Acknowledgement:** Your 18+ and AI-disclosure confirmation in \`/chat\` is stored strictly in your browser's \`localStorage\`, not on Capsize servers.
+- **Age & AI Disclosure Acknowledgement:** Your 18+ and AI-disclosure confirmation in \`/chat\` is stored strictly in your browser's \`localStorage\` (alongside small scalar preferences and provider settings/keys), while chats, characters, memories, summaries, drafts, and attachments live in \`IndexedDB\` — never on Capsize servers.
+- **Per-Character Memories:** Facts you save in a character's Memory panel and rolling thread summaries live strictly in your browser's \`IndexedDB\` (\`uwuchat-local\`) and are never injected into another character's thread. Optional automatic summarization is off by default and, when enabled, sends overflow text to your own configured provider (spending your key/credits) — never to Capsize LLC.
 - **Client-Side Crisis Resources:** Lightweight crisis-support banners run exclusively inside your browser without transmitting or logging any text.
 - **Optional Self-Hosted / Legacy Accounts:** If you run UwUChat Local Node locally, your SQLite database uses authenticated encryption at rest (HKDF-SHA256 + AES-256-GCM) and post-quantum sealed embeddings (ML-KEM-1024 + AES-256-GCM) under keys you control on your device.
 

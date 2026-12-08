@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "commit": "209865b",
+    "stamp": "2026-12-08T12:41:07.063Z"
+  },
+  "rows": [
+    {
+      "key": "send-stream/openrouter",
+      "capability": "send-stream",
+      "provider": "openrouter",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no BYOK key (set UWUCHAT_PARITY_OPENROUTER_KEY)"
+    },
+    {
+      "key": "send-stream/airunner",
+      "capability": "send-stream",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "airunner unreachable: HTTP 401"
+    },
+    {
+      "key": "send-stream/ollama",
+      "capability": "send-stream",
+      "provider": "ollama",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "reachability only; set UWUCHAT_PARITY_RUN_INFERENCE=1 for live generation (6 model(s) listed)"
+    },
+    {
+      "key": "reasoning-trace/openrouter",
+      "capability": "reasoning-trace",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "parser present (projects/uwuchat/client/local_workspace/directChatClient.ts contains reasoning_content); needs a live reasoning-model run"
+    },
+    {
+      "key": "reasoning-trace/airunner",
+      "capability": "reasoning-trace",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "parser present (projects/uwuchat/client/local_workspace/directChatClient.ts contains reasoning_content); needs a live reasoning-model run"
+    },
+    {
+      "key": "reasoning-trace/ollama",
+      "capability": "reasoning-trace",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "parser present (projects/uwuchat/client/local_workspace/directChatClient.ts contains reasoning_content); needs a live reasoning-model run"
+    },
+    {
+      "key": "memory-recall/openrouter",
+      "capability": "memory-recall",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "IDB memory store present; recall across reload needs a browser run"
+    },
+    {
+      "key": "memory-recall/airunner",
+      "capability": "memory-recall",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "IDB memory store present; recall across reload needs a browser run"
+    },
+    {
+      "key": "memory-recall/ollama",
+      "capability": "memory-recall",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "IDB memory store present; recall across reload needs a browser run"
+    },
+    {
+      "key": "image-generate/airunner",
+      "capability": "image-generate",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "art endpoint unreachable: HTTP 401"
+    },
+    {
+      "key": "image-generate/openrouter",
+      "capability": "image-generate",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "openrouter has no /api/v1/art route; local-only"
+    },
+    {
+      "key": "image-generate/ollama",
+      "capability": "image-generate",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "ollama has no art route; local-only"
+    },
+    {
+      "key": "attachment-vision/openrouter",
+      "capability": "attachment-vision",
+      "provider": "openrouter",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no BYOK key (set UWUCHAT_PARITY_OPENROUTER_KEY)"
+    },
+    {
+      "key": "attachment-vision/ollama",
+      "capability": "attachment-vision",
+      "provider": "ollama",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "needs a live vision-model run"
+    },
+    {
+      "key": "attachment-vision/airunner",
+      "capability": "attachment-vision",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "fail",
+      "detail": "unsupported: airunner legacy_openai_compat stringifies content (upstream multimodal gap per arch doc)"
+    },
+    {
+      "key": "voice-roundtrip/airunner",
+      "capability": "voice-roundtrip",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "stt models unreachable: HTTP 401"
+    },
+    {
+      "key": "voice-roundtrip/openrouter",
+      "capability": "voice-roundtrip",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "no voice route on openrouter; browser fallback needs a mic run"
+    },
+    {
+      "key": "voice-roundtrip/ollama",
+      "capability": "voice-roundtrip",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "no voice route on ollama; browser fallback needs a mic run"
+    },
+    {
+      "key": "tool-search/airunner",
+      "capability": "tool-search",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "tool broker present; live search call needs a browser run"
+    },
+    {
+      "key": "tool-search/openrouter",
+      "capability": "tool-search",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "tool broker present; live search call needs a browser run"
+    },
+    {
+      "key": "tool-search/ollama",
+      "capability": "tool-search",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "tool broker present; live search call needs a browser run"
+    },
+    {
+      "key": "export-import-merge/client",
+      "capability": "export-import-merge",
+      "provider": "localnode",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "overwrite import exists; LWW merge needs a browser run (lands with #22)"
+    },
+    {
+      "key": "node-pairing/localnode",
+      "capability": "node-pairing",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "fail",
+      "detail": "local node unreachable: Error: connect ECONNREFUSED 127.0.0.1:8188"
+    },
+    {
+      "key": "delta-sync/server",
+      "capability": "delta-sync",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "requires live authenticated credentials / two-client harness"
+    },
+    {
+      "key": "dek-unlock-recovery/server",
+      "capability": "dek-unlock-recovery",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "requires live authenticated credentials / two-client harness"
+    }
+  ]
+}

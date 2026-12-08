@@ -144,7 +144,9 @@
           "create-failed": "Could not create a recovery key.",
           "rotate-failed": "Could not rotate the recovery key.",
           "revoke-failed": "Could not revoke the recovery key."
-        }
+        },
+        "reminder_title": "No recovery key yet",
+        "reminder_body": "You skipped this during setup. Create one to keep a way back into your encrypted history."
       }
     },
     "immersion": {
@@ -291,7 +293,8 @@
       "banner": "Banner Image",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verify Email"
+      "verify_email": "Verify Email",
+      "recovery_key": "Save a recovery key"
     },
     "steps": {
       "skip": "Skip",
@@ -310,7 +313,12 @@
       "resend_verification": "Resend verification email",
       "sending": "Sending…",
       "verification_sent": "Check your inbox! A verification link has been sent to {{email}}.",
-      "already_verified": "Your email is verified ✅"
+      "already_verified": "Your email is verified ✅",
+      "recovery_desc": "If you forget your password, this key is the only way to sign back in without losing your encrypted chat history.",
+      "recovery_loss_note": "Without this key and your password, encrypted chat history cannot be restored — not even by support.",
+      "recovery_create": "Create recovery key",
+      "recovery_skip": "Skip for now",
+      "recovery_skip_ack": "I understand I will be reminded in Settings until I create a key."
     }
   },
   "chat": {
@@ -801,7 +809,11 @@
       "error_missing_token": "Missing or invalid reset token. Please request a new password-reset link.",
       "history_loss_warning": "Email password reset replaces the encryption key and makes existing encrypted chat history unreadable. Use recovery by key to keep that history.",
       "history_loss_ack": "I understand that this reset will make my existing encrypted chat history unreadable.",
-      "ack_required": "Confirm that you understand the effect on encrypted chat history."
+      "ack_required": "Confirm that you understand the effect on encrypted chat history.",
+      "smtp_off_title": "Email reset is unavailable",
+      "smtp_off_body": "This server cannot send email, so a reset link can never arrive. Use one of the working paths below — no request was sent.",
+      "smtp_off_use_key": "Recover with a recovery key (keeps encrypted chat history)",
+      "smtp_off_operator": "Ask the server operator to run the password reset command. Without a recovery key, existing encrypted chat history will become unreadable."
     },
     "password_recovery": {
       "title": "Recover with a key",
@@ -827,6 +839,16 @@
       "copied": "Recovery key copied. Save it in your password manager.",
       "copy_failed": "Could not copy the key. Select and copy it into your password manager.",
       "saved_done": "I saved the key"
+    },
+    "locked": {
+      "title": "Chat history is locked",
+      "description": "The server restarted and forgot the key that decrypts your chats. Your session is still signed in — unlock to continue right where you left off.",
+      "safe_note": "Locked means locked: nothing is decrypted or shown until you unlock. A wrong secret keeps the session locked.",
+      "password_label": "Account password",
+      "secret_label": "Unlock secret",
+      "unlock": "Unlock",
+      "unlocking": "Unlocking…",
+      "unlock_failed": "That secret was not accepted. The session stays locked."
     }
   },
   "legal": {
@@ -1096,7 +1118,8 @@
     "response_time": "We respond to all privacy inquiries within 30 days.",
     "export_failed": "Failed to export account data.",
     "delete_failed": "Deletion failed.",
-    "not_authenticated": "Not authenticated"
+    "not_authenticated": "Not authenticated",
+    "local_loading": "Measuring browser storage…"
   },
   "localChat": {
     "sidebar": {
@@ -1120,7 +1143,9 @@
       "model_btn": "Model",
       "edit_title": "Edit character",
       "clear_title": "Reset conversation",
-      "model_title": "Model setup"
+      "model_title": "Model setup",
+      "memory_btn": "Memory",
+      "memory_title": "Character memory"
     },
     "composer": {
       "placeholder": "Message {{name}} (AI)…",
@@ -1155,7 +1180,7 @@
       "terms_link": "Terms of Service",
       "and_word": "and",
       "privacy_link": "Privacy Policy",
-      "check_terms_suffix": ", and understand my chats and API keys live only in my browser's local storage unless I export a backup.",
+      "check_terms_suffix": ", and understand my chats (stored in IndexedDB) and settings live only in this browser unless I export a backup.",
       "back_home": "Back to Home",
       "enter_chat": "Enter Private Chat"
     },
@@ -1179,7 +1204,25 @@
       "test_btn": "Test Connection",
       "testing_btn": "Testing…",
       "cancel_btn": "Cancel",
-      "save_btn": "Save & Use"
+      "save_btn": "Save & Use",
+      "memory_title": "Context & memory",
+      "memory_desc": "Bounded prompts and per-character memory. Nothing runs in the background unless you opt in below.",
+      "auto_summarize_label": "Let my provider summarize long chats (uses my key/credits)",
+      "auto_summarize_hint": "Off by default. When on, overflow turns are summarized with your configured provider — this spends your BYOK credits.",
+      "summarizer_model_label": "Cheaper summarizer model (optional)",
+      "summarizer_model_hint": "e.g. openai/gpt-4o-mini",
+      "context_override_label": "Context window override (tokens, optional)",
+      "context_override_hint": "Leave empty to use the probed model context, or 8192 when unknown.",
+      "capabilities_title": "Detected model capabilities",
+      "capabilities_empty": "Test the connection to detect context length, vision, tool, and pricing support.",
+      "search_endpoint_label": "Optional search endpoint (CORS-enabled HTTPS)",
+      "search_endpoint_desc": "Used only by /search after per-character permission. Empty = search disabled.",
+      "embeddings_label": "Semantic memory embeddings",
+      "embeddings_none": "Off (keyword recall only)",
+      "embeddings_local": "Local engine (AI Runner / Ollama)",
+      "embeddings_cloud": "OpenRouter embeddings (uses BYOK key)",
+      "embeddings_cloud_note": "Sends memory snippets to your configured OpenRouter embedding model; spends your BYOK credits.",
+      "search_endpoint_placeholder": "http://127.0.0.1:8888/search"
     },
     "character": {
       "create_title": "Create an AI Character",
@@ -1200,7 +1243,182 @@
       "save_btn": "Save Character",
       "default_tagline": "Custom AI companion",
       "default_prompt": "You are {{name}}, a friendly AI character for creative entertainment.",
-      "default_greeting": "Hi! I'm {{name}}. What should we talk about today?"
+      "default_greeting": "Hi! I'm {{name}}. What should we talk about today?",
+      "avatar_label": "Avatar image",
+      "avatar_hint": "Square JPEG, PNG, or WebP up to 8 MB. SVG and HTML are blocked. Stored privately in this browser.",
+      "avatar_choose": "Choose image",
+      "avatar_remove": "Remove",
+      "avatar_err_too_large": "Image is too large (max 8 MB).",
+      "avatar_err_bad_type": "Unsupported image type — use JPEG, PNG, or WebP.",
+      "avatar_err_bad_bytes": "File contents are not a valid JPEG, PNG, or WebP image.",
+      "avatar_err_blocked_svg_html": "SVG and HTML uploads are blocked for safety.",
+      "template_label": "Start from a template",
+      "template_hint": "Templates reuse the UwU creator trait lists. Picking one fills the persona; Generate writes a bio and greeting.",
+      "template_none": "No template",
+      "generate_bio_btn": "Generate bio & greeting",
+      "generate_hint": "Uses your connected provider to draft a bio and greeting from the template.",
+      "generating_bio": "Generating…",
+      "generate_failed": "Could not generate — check your provider connection and try again.",
+      "dialogue_label": "Example dialogue",
+      "dialogue_hint": "Short exchanges showing how this character talks. Used only for this character, under the token budget.",
+      "dialogue_user_ph": "User says…",
+      "dialogue_asst_ph": "Character replies…",
+      "dialogue_add": "Add exchange",
+      "dialogue_remove": "Remove exchange",
+      "lore_label": "Lore",
+      "lore_hint": "Facts about this character’s world. Yield to pinned memories when the budget is tight.",
+      "lore_placeholder": "e.g. Keeps a lighthouse above a quiet sea",
+      "lore_add": "Add lore",
+      "lore_remove": "Remove lore",
+      "tools_label": "Tool permissions",
+      "tools_browser": "Allow browser tools (used by /chat tools, #21)",
+      "tools_code": "Allow code execution (used by /chat tools, #21)",
+      "delete_confirm_title": "Delete {{name}}?",
+      "delete_confirm_body": "Delete this character and all local messages with them? This cannot be undone.",
+      "perm_network": "Allow web search / network tools",
+      "perm_exec": "Allow local code execution",
+      "perm_memory": "Allow reading and saving character memories",
+      "perm_image": "Allow generating images"
+    },
+    "message": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "delete_confirm": "Delete this message? It stays as a private tombstone for sync and is hidden from the chat.",
+      "retry": "Retry",
+      "regenerate": "Regenerate from here",
+      "branch": "Branch {{n}}",
+      "branch_main": "Main",
+      "edited": "(edited)",
+      "empty_error": "Message cannot be empty."
+    },
+    "search": {
+      "label": "Search",
+      "placeholder": "Search messages…",
+      "global": "All characters",
+      "no_results": "No matches.",
+      "results": "{{current}} of {{count}}",
+      "prev": "Previous match",
+      "next": "Next match",
+      "close": "Close search"
+    },
+    "storage": {
+      "banner_title": "Browser storage unavailable",
+      "banner_body": "Chats cannot be saved right now. Your messages stay in memory — nothing is lost yet. Free space or allow site storage, then retry.",
+      "retry": "Retry save"
+    },
+    "memory": {
+      "title": "{{name}}’s memory",
+      "desc": "Facts remembered for this character only. Pinned facts are always included; others are recalled by keyword. Never shared with other characters.",
+      "add_label": "Remember a fact",
+      "add_placeholder": "e.g. Loves rainy-day tea rituals",
+      "add_btn": "Remember",
+      "empty": "No facts yet — add the first one above.",
+      "pin_btn": "Pin",
+      "unpin_btn": "Unpin",
+      "edit_btn": "Edit",
+      "save_btn": "Save",
+      "cancel_btn": "Cancel",
+      "delete_btn": "Delete",
+      "close_btn": "Close",
+      "add_failed": "Could not save that fact."
+    },
+    "voice": {
+      "mic_btn": "Mic",
+      "stop_btn": "Stop",
+      "play_btn": "Read aloud",
+      "auto_read": "Auto-read",
+      "browser_tag": "browser voice",
+      "mic_denied": "Microphone permission denied. Allow mic access and try again.",
+      "stt_failed": "Speech recognition failed. Try again.",
+      "empty_transcript": "Heard nothing to transcribe.",
+      "tts_failed": "Speech playback failed.",
+      "err_mic_denied": "Microphone permission was denied. Allow mic access in your browser and try again.",
+      "err_browser_missing": "Browser speech recognition is unavailable here. Try a supported browser or connect AI Runner Local.",
+      "err_stt_failed": "Speech transcription failed. Check your connection and try again.",
+      "err_tts_failed": "Speech synthesis failed. Check your voice settings and try again.",
+      "err_empty_transcript": "No speech was detected. Try speaking closer to the mic.",
+      "err_backend_unreachable": "Local voice backend is unreachable. Start AI Runner Local or switch to browser voice.",
+      "browser_label": "Browser voice",
+      "voice_label": "Voice",
+      "voice_default": "Default voice",
+      "endpoint_label": "Voice endpoint",
+      "endpoint_placeholder": "http://127.0.0.1:8080"
+    },
+    "attach": {
+      "pick_btn": "Attach",
+      "pick_title": "Attach images or files",
+      "remove": "Remove {{name}}",
+      "rejected": "Attachment rejected.",
+      "image_alt": "Attached image",
+      "non_vision_warn": "This model cannot see images locally; text was sent and images were kept as thumbnails."
+    },
+    "art": {
+      "generate_btn": "Imagine",
+      "generate_title": "Generate an image with local art engine",
+      "ready_note": "Image ready and attached below. Send to share it in chat.",
+      "failed": "Image generation failed.",
+      "airunner_only": "Image generation needs the local AI Runner engine.",
+      "default_prompt": "a cozy observatory viewport, soft light"
+    },
+    "ux": {
+      "jump_latest": "Jump to latest",
+      "copy_code": "Copy code",
+      "copied": "Copied",
+      "show_thinking": "Show thinking",
+      "persona_btn": "Persona",
+      "persona_title": "Your persona",
+      "persona_desc": "Optional name, pronouns, and note shared with the character. Stored only in this browser.",
+      "persona_name": "Display name",
+      "persona_pronouns": "Pronouns",
+      "persona_note": "Note",
+      "theme_btn": "Theme",
+      "wipe_title": "Wipe all local data?",
+      "clear_title": "Clear this thread?",
+      "clear_body": "Remove all messages in this conversation? The character stays."
+    },
+    "commands": {
+      "list_label": "Available slash commands",
+      "unknown_hint": "Unknown command — type /help to see commands. Nothing was sent.",
+      "help_title": "Commands",
+      "search_label": "Web search (configured endpoint only)",
+      "image_label": "Generate image (local engine)",
+      "remember_label": "Remember this fact",
+      "forget_label": "Forget this fact",
+      "refused": "This character is not permitted to use that tool.",
+      "no_endpoint": "No search endpoint configured. Add one in Provider Setup.",
+      "cors_blocked": "Search request blocked (CORS or network). Check the endpoint.",
+      "memory_saved": "Saved.",
+      "memory_forgotten": "Forgotten.",
+      "missing_arg": "Missing argument for /{{command}}. Type /help for usage.",
+      "tool_call_label": "Tool call",
+      "tool_result_label": "Tool result"
+    },
+    "sync": {
+      "status_label": "Sync status",
+      "last_synced": "Last synced: {{when}}",
+      "never": "never",
+      "pending": "{{count}} change(s) pending",
+      "conflicts": "{{count}} conflict(s)",
+      "opt_in_hint": "Sync is off. Enable it to sync encrypted backups or pair a Local Node.",
+      "enable_btn": "Enable sync",
+      "export_encrypted_btn": "Export encrypted backup",
+      "import_merge_btn": "Import & merge",
+      "passphrase_label": "Backup passphrase",
+      "conflict_title": "Sync conflicts",
+      "keep_mine": "Keep mine",
+      "keep_theirs": "Keep theirs",
+      "pair_title": "Pair Local Node",
+      "pair_code_label": "One-time pairing code",
+      "revoke_btn": "Revoke",
+      "pair_btn": "Pair node"
+    },
+    "export": {
+      "include_images_label": "Include attached/generated images in backup",
+      "images_size_warn": "Including images can make the backup file much larger."
     }
   }
 }
