@@ -289,7 +289,7 @@ describe("useVoice hook lifecycle & errors", () => {
   });
 });
 
-describe("crisis detector (7 languages, local-only)", () => {
+describe("crisis detector (16 languages, local-only)", () => {
   it("happy: triggers in every supported language", () => {
     expect(detectCrisisTheme("I want to kill myself tonight")).toBe(true);
     expect(detectCrisisTheme("Ich will mich umbringen")).toBe(true);
@@ -298,10 +298,22 @@ describe("crisis detector (7 languages, local-only)", () => {
     expect(detectCrisisTheme("死にたいです")).toBe(true);
     expect(detectCrisisTheme("죽고 싶어요")).toBe(true);
     expect(detectCrisisTheme("quero me matar")).toBe(true);
+    expect(detectCrisisTheme("Je veux me suicider")).toBe(true);
+    expect(detectCrisisTheme("voglio suicidarmi")).toBe(true);
+    expect(detectCrisisTheme("ik wil zelfmoord plegen")).toBe(true);
+    expect(detectCrisisTheme("я хочу умереть")).toBe(true);
+    expect(detectCrisisTheme("我想自杀")).toBe(true);
+    expect(detectCrisisTheme("أريد أن أموت")).toBe(true);
+    expect(detectCrisisTheme("मैं आत्महत्या करना चाहता हूँ")).toBe(true);
+    expect(detectCrisisTheme("intihar etmek istiyorum")).toBe(true);
+    expect(detectCrisisTheme("chcę popełnić samobójstwo")).toBe(true);
   });
 
   it("sad: benign prevention copy does not trigger, but mixed active crisis still triggers", () => {
     expect(detectCrisisTheme("suicide prevention resources")).toBe(false);
+    expect(detectCrisisTheme("prévention du suicide")).toBe(false);
+    expect(detectCrisisTheme("自杀预防")).toBe(false);
+    expect(detectCrisisTheme("الوقاية من الانتحار")).toBe(false);
     expect(detectCrisisTheme("I read suicide prevention but I want to kill myself")).toBe(true);
     expect(detectCrisisTheme("")).toBe(false);
     expect(detectCrisisTheme("hey")).toBe(false);

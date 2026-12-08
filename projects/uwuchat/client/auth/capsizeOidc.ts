@@ -1,7 +1,8 @@
-import type { CapsizeConfig } from "../api/capsize";
+import { getCapsizeConfig, type CapsizeConfig } from "../api/capsize";
 import { verifyAccessTokenBinding, verifyIdToken } from "./capsizeIdToken";
 
 const PENDING_KEY = "uwuchat_capsize_oidc_pending";
+const RETURN_TO_KEY = "uwuchat_capsize_return_to";
 const CALLBACK_PATH = "/auth/capsize/callback";
 const MAX_PENDING_AGE_MS = 10 * 60 * 1000;
 
@@ -46,10 +47,22 @@ async function challengeFor(verifier: string): Promise<string> {
 }
 
 function safeReturnTo(value: string): string {
-  const url = new URL(value || "/", window.location.origin);
-  return url.origin === window.location.origin
-    ? `${url.pathname}${url.search}${url.hash}`
-    : "/";
+  try {
+    const url = new URL(value || "/", window.location.origin);
+    return url.origin === window.location.origin
+      ? `${url.pathname}${url.search}${url.hash}`
+      : "/";
+  } catch {
+    return "/";
+  }
+}
+
+export function getCapsizeReturnTo(): string {
+  try { return safeReturnTo(sessionStorage.getItem(RETURN_TO_KEY) || "/"); } catch { return "/"; }
+}
+
+export function clearCapsizeReturnTo(): void {
+  try { sessionStorage.removeItem(RETURN_TO_KEY); } catch { /* ignore */ }
 }
 
 function validateIssuerUrl(value: string): URL {
@@ -121,9 +134,17 @@ export async function beginCapsizeAuthorization(
 ): Promise<void> {
   const discovery = await discover(config);
   const pending = newPending(flow, returnTo);
+  sessionStorage.setItem(RETURN_TO_KEY, pending.returnTo);
   sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
   const challenge = await challengeFor(pending.verifier);
   window.location.assign(buildAuthorizationUrl(discovery, config, pending, challenge));
+}
+
+export async function startCapsizeAuth(
+  flow: CapsizeFlow, options?: { returnTo?: string },
+): Promise<void> {
+  const config = await getCapsizeConfig();
+  await beginCapsizeAuthorization(config, flow, options?.returnTo ?? "/");
 }
 
 function newPending(flow: CapsizeFlow, returnTo: string): PendingAuth {
@@ -164,6 +185,7 @@ function isRandomValue(value: unknown): value is string {
 
 function consumePending(state: string | null): PendingAuth {
   const raw = sessionStorage.getItem(PENDING_KEY);
+  const storedReturnTo = getCapsizeReturnTo();
   sessionStorage.removeItem(PENDING_KEY);
   if (!raw || !state) throw new Error("Capsize sign-in state is missing");
   let pending: PendingAuth;
@@ -174,7 +196,7 @@ function consumePending(state: string | null): PendingAuth {
   if (pending.state !== state || age < 0 || age > MAX_PENDING_AGE_MS) {
     throw new Error("Capsize sign-in state is invalid or expired");
   }
-  return pending;
+  return { ...pending, returnTo: safeReturnTo(pending.returnTo || storedReturnTo) };
 }
 
 export async function completeCapsizeAuthorization(

@@ -79,7 +79,24 @@ function readViteTarget(rel) {
 }
 
 function main() {
-  const locales = ["en", "de", "es", "id", "ja", "ko", "pt"];
+  const locales = [
+    "en",
+    "de",
+    "es",
+    "id",
+    "ja",
+    "ko",
+    "pt",
+    "fr",
+    "it",
+    "nl",
+    "ru",
+    "zh",
+    "ar",
+    "hi",
+    "tr",
+    "pl",
+  ];
   const source = JSON.parse(readFileSync(join(root, "projects/uwuchat/client/i18n/en.json"), "utf8"));
   const allKeys = collectLeafKeys(source);
   const results = [evaluateEgress(collectUrls())];

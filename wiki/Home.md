@@ -78,6 +78,7 @@ See the root [README](../README.md) and [Docker Local Development](../docker/REA
 ### UwUChat
 - **[UwUChat Roadmap](uwuchat-roadmap.md)** — Owner-approved product direction, milestone evidence, and deferred companion goals
 - **[Essential-Features Architecture](uwuchat-essential-features-architecture.md)** — Target architecture for closing `/chat` and authenticated parity gaps (Epic #14)
+- **[Nostr & Capsize Identity Architecture](uwuchat-nostr-identity-architecture.md)** — Opt-in Capsize OIDC, NIP-07/NIP-98 Nostr identity, DEK separation, and `capsize-social` relay integration
 - **[Prompt System](UwUChat-Prompt-System.md)** — Prompt assembly order, per-character vs global settings, and safety pipeline
 - **[Complexity-Based Model Routing](Complexity-Based-Model-Routing.md)** — Dynamic model selection by prompt complexity
 - **[Pricing Economics](UwUChat-Pricing-Economics.md)** — Token budgets, per-message cost analysis, and model pricing notes

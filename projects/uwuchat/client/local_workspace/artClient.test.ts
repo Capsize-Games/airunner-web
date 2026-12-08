@@ -143,4 +143,30 @@ describe("art job client (Capsize-Games/airunner /api/v1/art/*)", () => {
       listArtModels("https://evil.example.com", "tok"),
     ).rejects.toThrow(/loopback/);
   });
+
+  it("parses airunnerdesktop LocalArtModelsResponse (models array) and filters empty entries", async () => {
+    mockFetchOnce(
+      () =>
+        new Response(
+          JSON.stringify({
+            base_dir: "/models",
+            models: [
+              { id: "m1", name: "SDXL", path: "/models/sdxl" },
+              { id: "m2", name: "Flux" },
+              { name: "OnlyName" },
+              { id: "", name: "", path: "" },
+            ],
+          }),
+          { status: 200 },
+        ),
+    );
+    expect(await listArtModels("http://127.0.0.1:8080", "tok")).toEqual([
+      "/models/sdxl",
+      "m2",
+      "OnlyName",
+    ]);
+
+    mockFetchOnce(() => new Response(JSON.stringify({ models: [] }), { status: 200 }));
+    expect(await listArtModels("http://127.0.0.1:8080", "tok")).toEqual([]);
+  });
 });

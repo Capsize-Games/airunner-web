@@ -2,6 +2,7 @@ import "../../i18n";
 import { useState } from "react";
 import { useLocalWorkspaceController } from "../../hooks/useLocalWorkspaceController";
 import type { LocalCharacter } from "../../local_workspace/types";
+import IdentityNostrModal from "./IdentityNostrModal";
 import LocalChatBanners from "./LocalChatBanners";
 import LocalChatComposer from "./LocalChatComposer";
 import LocalChatHeader from "./LocalChatHeader";
@@ -26,6 +27,7 @@ export default function LocalChatWorkspace() {
   const [confirm, setConfirm] = useState<null | "wipe" | "clear">(null);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [showPersona, setShowPersona] = useState(false);
+  const [showIdentity, setShowIdentity] = useState(false);
   const { ws, char, voice, media, session, sync, search, t } = c;
 
   return (
@@ -60,6 +62,7 @@ export default function LocalChatWorkspace() {
           onClearThread={() => setConfirm("clear")}
           onOpenProvider={() => setShowProvider(true)}
           onOpenMemory={() => setShowMemory(true)}
+          onOpenIdentity={() => setShowIdentity(true)}
         />
         <div className={styles.topUtilityBar}>
           <button type="button" className={styles.ghostBtn} onClick={() => setShowPersona(true)}>
@@ -223,6 +226,9 @@ export default function LocalChatWorkspace() {
         }}
         onCancelDeleteMsg={() => setDeleteTarget(null)}
       />
+      {showIdentity && (
+        <IdentityNostrModal onClose={() => setShowIdentity(false)} />
+      )}
     </div>
   );
 }

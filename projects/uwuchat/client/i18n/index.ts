@@ -1,16 +1,43 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import ar from "./ar.json";
 import de from "./de.json";
 import en from "./en.json";
 import es from "./es.json";
+import fr from "./fr.json";
+import hi from "./hi.json";
 import id from "./id.json";
+import it from "./it.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
+import nl from "./nl.json";
+import pl from "./pl.json";
 import pt from "./pt.json";
+import ru from "./ru.json";
+import tr from "./tr.json";
+import zh from "./zh.json";
 
 export const FALLBACK_LANG = "en";
-export const SUPPORTED_LANGS = ["de", "en", "es", "id", "ja", "ko", "pt"] as const;
+export const SUPPORTED_LANGS = [
+  "ar",
+  "de",
+  "en",
+  "es",
+  "fr",
+  "hi",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "nl",
+  "pl",
+  "pt",
+  "ru",
+  "tr",
+  "zh",
+] as const;
+export const RTL_LANGS = new Set<string>(["ar"]);
 export const UI_LANG_STORAGE_KEY = "airunner_ui_lang";
 
 type SupportedLang = (typeof SUPPORTED_LANGS)[number];
@@ -40,6 +67,7 @@ const initialLng = detectInitialLanguage();
 function syncDocumentLang(lng: string): void {
   if (typeof document !== "undefined") {
     document.documentElement.lang = lng;
+    document.documentElement.dir = RTL_LANGS.has(lng) ? "rtl" : "ltr";
   }
 }
 
@@ -47,13 +75,22 @@ function syncDocumentLang(lng: string): void {
 // async backend, so init completes before any React rendering).
 i18n.use(initReactI18next).init({
   resources: {
+    ar: { translation: ar },
     de: { translation: de },
     en: { translation: en },
     es: { translation: es },
+    fr: { translation: fr },
+    hi: { translation: hi },
     id: { translation: id },
+    it: { translation: it },
     ja: { translation: ja },
     ko: { translation: ko },
+    nl: { translation: nl },
+    pl: { translation: pl },
     pt: { translation: pt },
+    ru: { translation: ru },
+    tr: { translation: tr },
+    zh: { translation: zh },
   },
   lng: initialLng,
   fallbackLng: FALLBACK_LANG,

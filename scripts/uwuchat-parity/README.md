@@ -32,7 +32,7 @@ OpenRouter rows without `UWUCHAT_PARITY_OPENROUTER_KEY` are not-run.
 
 ## Gates
 
-Egress inventory, 7-locale key completeness (`en,de,es,id,ja,ko,pt`),
+Egress inventory, 16-locale key completeness (`en,de,es,id,ja,ko,pt,fr,it,nl,ru,zh,ar,hi,tr,pl`),
 Safari 15 build target + no-lookbehind. Fails loudly on violations.
 
 ## Copy rule

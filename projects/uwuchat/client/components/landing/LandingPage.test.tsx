@@ -38,7 +38,8 @@ describe("LandingPage (modern zero-account redesign)", () => {
       true,
     );
     expect(document.body.textContent).toContain("Capsize-Games/airunner");
-    expect(document.body.textContent).toContain("localStorage");
+    expect(document.body.textContent).toContain("IndexedDB");
+    expect(document.body.textContent).not.toContain("Honest Limits");
   });
 
   it("has no paid subscriptions, pricing funnel, or register wall", async () => {
@@ -77,7 +78,7 @@ describe("LandingPage (modern zero-account redesign)", () => {
     );
   });
 
-  it("switches UI language when user selects Japanese or Spanish", async () => {
+  it("switches UI language when user selects Japanese, Spanish, or Arabic RTL", async () => {
     const user = userEvent.setup();
     await renderLanding();
     const langSelect = screen.getAllByRole("combobox", { name: /Language/i })[0];
@@ -88,11 +89,21 @@ describe("LandingPage (modern zero-account redesign)", () => {
     );
     expect(document.body.textContent).toContain("チャットを開く");
     expect(window.localStorage.getItem("airunner_ui_lang")).toBe("ja");
+    expect(document.documentElement.dir).toBe("ltr");
 
     await user.selectOptions(langSelect, "es");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
       "Compañeros de IA privados",
     );
     expect(document.body.textContent).toContain("Términos de Servicio");
+    expect(document.documentElement.dir).toBe("ltr");
+
+    await user.selectOptions(langSelect, "ar");
+    expect(document.documentElement.lang).toBe("ar");
+    expect(document.documentElement.dir).toBe("rtl");
+
+    await user.selectOptions(langSelect, "en");
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dir).toBe("ltr");
   });
 });

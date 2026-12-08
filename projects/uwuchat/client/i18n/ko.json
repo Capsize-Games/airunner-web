@@ -129,6 +129,23 @@
         "unavailable": "Capsize 로그인을 사용할 수 없습니다.",
         "unlink": "Capsize 계정 연결 해제",
         "unlinked": "Capsize 로그인 연결이 해제되었습니다."
+      },
+      "client_keys": {
+        "title": "Local Node 암호화 키",
+        "description": "이 Local Node에서 채팅 키를 감싸는 로컬 암호화 암호문을 관리합니다. Capsize 및 Nostr 로그인과는 별도로 유지됩니다.",
+        "loading": "암호화 키 상태 확인 중…",
+        "ready": "클라이언트 관리 암호화 키가 활성화되었습니다.",
+        "needs_migration": "구버전 키 형식이 감지되었습니다. 업그레이드하려면 전용 잠금 해제 암호문을 설정하세요.",
+        "current_secret": "현재 암호문 또는 비밀번호",
+        "new_secret": "새 잠금 해제 암호문",
+        "recovery_key": "복구 키",
+        "migrate_btn": "전용 잠금 해제 암호문 활성화",
+        "rewrap_btn": "잠금 해제 암호문 변경",
+        "recover_btn": "복구 키로 복구",
+        "success_migrated": "암호화 키가 업그레이드되었습니다.",
+        "success_rewrapped": "잠금 해제 암호문이 업데이트되었습니다.",
+        "success_recovered": "암호화 키가 복구되어 다시 래핑되었습니다.",
+        "action_failed": "암호화 키를 업데이트할 수 없습니다."
       }
     },
     "immersion": {
@@ -924,13 +941,13 @@
   },
   "landingV2": {
     "eyebrow": "무료 · 오픈 소스 (Apache-2.0) · 계정 불필요",
-    "hero_title": "온전히 당신만의 프라이빗 AI 컴패니언.",
-    "hero_lead": "본인의 OpenRouter 키로 uwuchat.com에서 즉시 대화하거나 — 모든 데이터는 브라우저에 로컬 저장 — Capsize-Games/airunner를 로컬에 설치해 100% 오프라인 프라이버시를 누리세요. 평생 무료. 계정 없음. 구독 없음.",
+    "hero_title": "온전히 당신의 것인 프라이빗 AI 컴패니언.",
+    "hero_lead": "자신의 OpenRouter 키로 uwuchat.com에서 모든 데이터를 브라우저에 저장하며 바로 대화하거나, Capsize-Games/airunner로 로컬 실행해 완전한 오프라인 프라이버시를 누리세요. 무료, 오픈 소스, 구독 없음.",
     "cta_launch": "브라우저에서 실행",
     "cta_install": "로컬에 설치",
     "meta_zero_bytes": "Capsize 서버 저장 데이터 0바이트",
-    "meta_providers": "OpenRouter 및 AI Runner 지원",
-    "meta_adult": "만 18세 이상 엔터테인먼트 도구",
+    "meta_providers": "OpenRouter, AI Runner 및 Ollama 지원",
+    "meta_adult": "만 18세 이상 크리에이티브 AI 채팅",
     "preview": {
       "aria_label": "대화형 UwUChat 미리보기",
       "title": "UwU · AI 컴패니언",
@@ -938,90 +955,90 @@
       "status_openrouter": "OpenRouter BYOK · 브라우저 직접 연결",
       "tab_local": "로컬 엔진",
       "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "안녕! 새 캐릭터를 만들거나 우리 이야기를 이어갈 준비 됐어? 모든 데이터는 기기 안에만 저장되니 계정이 필요 없어.",
-      "msg_user_local": "Capsize-Games/airunner로 로컬 실행하면 내 컴퓨터 밖으로 데이터가 나가나요?",
-      "msg_user_openrouter": "여기 uwuchat.com에서 내 OpenRouter 키를 쓰면 채팅은 어디에 저장되나요?",
+      "msg_bot_1": "안녕! 새 캐릭터를 만들어볼까, 아니면 아까 멈춘 곳부터 이어갈까?",
+      "msg_user_local": "Capsize-Games/airunner에서 로컬로 실행 중인데 내 컴퓨터 밖으로 나가는 게 있나요?",
+      "msg_user_openrouter": "uwuchat.com에서 내 OpenRouter 키를 쓰면 채팅은 어디에 저장되나요?",
       "msg_bot_local": "컴퓨터 밖으로 아무것도 나가지 않아. 모델은 AI Runner로 로컬에서 실행되고 대화 기록도 내 드라이브에만 남아.",
-      "msg_bot_openrouter": "브라우저의 localStorage에만 저장돼. 요청은 OpenRouter로 직접 가고, Capsize 서버에는 채팅이나 키가 0바이트도 저장되지 않아.",
+      "msg_bot_openrouter": "브라우저의 IndexedDB 저장소에 바로 보관돼. 요청은 OpenRouter로 직접 전송되고 Capsize 서버에는 채팅이나 키가 0바이트도 저장되지 않아.",
       "foot_local": "100% 오프라인 실행 가능",
-      "foot_openrouter": "Capsize 서버 보관 제로",
-      "foot_export": "JSON 내보내기 · 1클릭 완전 삭제"
+      "foot_openrouter": "제공자에게 직접 전송",
+      "foot_export": "암호화 및 JSON 백업"
     },
     "ways": {
       "title": "UwUChat을 실행하는 두 가지 방법",
-      "subtitle": "설치 없이 세련된 웹 워크스페이스를 사용하거나, 내 컴퓨터에서 모든 것을 로컬로 실행하세요. 둘 다 완전히 무료입니다.",
+      "subtitle": "설치 없이 웹 워크스페이스를 바로 실행하거나, 내 컴퓨터에서 모든 것을 로컬로 실행하세요. 둘 다 무료입니다.",
       "browser_title": "브라우저에서 사용 (uwuchat.com/chat)",
-      "browser_desc": "계정, 로그인, 서버 데이터베이스가 없습니다. 브라우저는 본인의 OpenRouter API 키 또는 로컬 AI Runner 엔진과 직접 통신합니다.",
+      "browser_desc": "가입도 서버 데이터베이스도 없이 바로 열고 대화하세요. 브라우저는 본인의 OpenRouter API 키 또는 로컬 AI Runner 엔진과 직접 통신합니다.",
       "browser_list": [
-        "모든 채팅과 캐릭터를 브라우저 localStorage에 저장",
-        "탭 닫힘 시 삭제되는 sessionStorage 키 보관 옵션",
-        "클릭 한 번으로 JSON 내보내기, 가져오기 및 영구 삭제"
+        "채팅, 캐릭터, 기억, 이미지를 IndexedDB에 로컬 저장",
+        "탭 전용 API 키 보관 옵션 (sessionStorage)",
+        "한 번의 클릭으로 JSON 또는 암호화 백업 내보내기, 가져오기, 삭제"
       ],
       "local_title": "로컬 설치 (Local Node + AI Runner)",
-      "local_desc": "Capsize-Games/airunner와 함께 UwUChat Local Node를 실행해 로컬 GGUF 모델, 오프라인 SQLite 기록, 암호화 백업, 선택적 Nostr 소셜 키를 사용하세요.",
+      "local_desc": "Capsize-Games/airunner와 함께 UwUChat Local Node를 실행해 로컬 GGUF 모델, 오프라인 SQLite 기록, 암호화 백업, 선택적 Capsize & Nostr 신원을 사용하세요.",
       "local_list": [
         "내 하드웨어에서 100% 오프라인으로 작동",
-        "AI Runner 엔진 및 Ollama 네이티브 지원",
-        "암호화 백업 및 OS 키링 기반 비밀 키 보호"
+        "AI Runner 엔진 및 Ollama 일급 지원",
+        "암호문 암호화 백업 및 OS 키링 비밀 보호"
       ]
     },
     "arch": {
-      "title": "설계부터 데이터 보관 제로",
-      "subtitle": "UwUChat은 Capsize LLC가 대화를 열람·판매·유출·제출할 수 없도록 설계되었습니다 — 처음부터 수집하지 않기 때문입니다.",
+      "title": "설계부터 프라이빗한 구조",
+      "subtitle": "대화는 기기 안에 머물거나 사용자가 선택한 모델 제공자로 직접 전달됩니다. Capsize는 대화를 절대 수집하거나 저장하지 않습니다.",
       "features": [
         {
           "title": "계정 없음 & 구독 없음",
-          "text": "가입 장벽, 신용카드, 요금제, 메시지 제한이 없습니다. 자신의 OpenRouter 키를 가져오거나 무료로 로컬 실행하세요."
+          "text": "가입 장벽, 유료 결제, 메시지 제한 없이 이용하세요. 자신의 OpenRouter 키를 사용하거나 무료로 로컬 실행할 수 있습니다."
         },
         {
-          "title": "서버 데이터 보관 제로",
-          "text": "브라우저 모드에서 채팅, 캐릭터, 키는 오직 브라우저 localStorage에만 머뭅니다. Capsize 서버는 이를 보거나 저장하지 않습니다."
+          "title": "로컬 우선 브라우저 저장소",
+          "text": "브라우저 모드에서 채팅, 캐릭터, 기억, 첨부 파일은 브라우저의 IndexedDB 저장소에 보관됩니다. Capsize 서버는 이를 절대 보지 못합니다."
         },
         {
           "title": "Capsize-Games/airunner 로컬 모델",
-          "text": "127.0.0.1의 자체 AI Runner 로컬 엔진(또는 Ollama)에 직접 연결하여 GPU/CPU에서 완전한 오프라인 추론을 실행하세요."
+          "text": "127.0.0.1의 자체 AI Runner 로컬 엔진(또는 Ollama)에 직접 연결하여 GPU나 CPU에서 프라이빗 오프라인 추론, 음성, 이미지 생성을 실행하세요."
         },
         {
-          "title": "오픈 소스 & 자유로운 내보내기",
-          "text": "Apache-2.0 라이선스. 언제든 캐릭터와 대화를 JSON으로 내보내거나 클릭 한 번으로 브라우저의 모든 로컬 데이터를 삭제할 수 있습니다."
+          "title": "오픈 소스 & 뛰어난 이식성",
+          "text": "Apache-2.0 라이선스. 언제든 캐릭터와 대화를 JSON이나 암호문으로 보호된 Sync v2 백업으로 내보내거나 클릭 한 번으로 로컬 데이터를 지울 수 있습니다."
         }
       ]
     },
     "install": {
-      "title": "60초 만에 바로 시작",
-      "subtitle": "브라우저에서 즉시 시작하거나, 로컬 Capsize-Games/airunner 모델 엔진을 연결하거나, PC에 UwUChat Local Node를 설치하세요.",
+      "title": "브라우저에서 시작하거나 로컬로 실행하기",
+      "subtitle": "브라우저 채팅으로 바로 들어가거나, 로컬 Capsize-Games/airunner 모델 엔진을 연결하거나, 컴퓨터에 UwUChat Local Node를 설치하세요.",
       "tab_browser": "즉시 브라우저 (OpenRouter / 로컬)",
       "tab_engine": "로컬 AI 엔진 (Capsize-Games/airunner)",
       "tab_desktop": "Local Node 앱 설치",
       "copy": "복사",
       "copied": "복사됨",
-      "browser_title": "설치 없음. 계정 없음. 서버 저장 없음.",
-      "browser_desc": "uwuchat.com/chat 을 열고 OpenRouter API 키를 붙여넣거나(또는 127.0.0.1:8080의 로컬 AI Runner 엔진에 연결해) 즉시 대화를 시작하세요. 모든 캐릭터, 채팅, 키는 브라우저 localStorage에만 보관됩니다.",
+      "browser_title": "브라우저에서 열고 바로 대화 시작",
+      "browser_desc": "uwuchat.com/chat 을 열고 OpenRouter API 키를 붙여넣거나(또는 127.0.0.1:8080의 로컬 AI Runner 엔진을 연결해) 바로 대화를 시작하세요. 캐릭터, 채팅, 첨부 파일은 브라우저 IndexedDB 저장소에 보관됩니다.",
       "browser_open_chat": "브라우저 채팅 열기",
       "browser_get_key": "OpenRouter 키 발급",
       "engine_title": "Capsize-Games/airunner로 로컬 모델 실행",
-      "engine_desc": "AI Runner는 Capsize의 Apache-2.0 헤드리스 로컬 모델 엔진(llama.cpp GGUF LLM, 이미지, 음성)입니다. 실행하면 http://127.0.0.1:8080/v1 에서 OpenAI 호환 API를 제공해 uwuchat.com/chat 또는 Local Node와 바로 연동됩니다.",
+      "engine_desc": "AI Runner는 Capsize의 Apache-2.0 헤드리스 로컬 모델 엔진(llama.cpp GGUF LLM, 이미지, 음성)입니다. 실행하면 http://127.0.0.1:8080/v1 에서 OpenAI 호환 API를 제공해 uwuchat.com/chat 또는 UwUChat Local Node와 바로 연동됩니다.",
       "engine_connect": "브라우저 채팅에서 연결",
       "engine_github": "GitHub에서 Capsize-Games/airunner 보기",
       "desktop_title": "UwUChat Local Node 설치 (오프라인 SQLite + 암호화 백업)",
-      "desktop_desc": "Linux 빌드 0.1.0은 GitHub Releases에서 AppImage로 제공되며 Python 3.13 소스에서 바로 실행할 수도 있습니다. Windows 및 macOS 패키지는 아직 공개되지 않았습니다.",
+      "desktop_desc": "Linux AppImage 0.1.0이 GitHub Releases에 준비되어 있으며 Python 3.13 소스에서 바로 실행할 수도 있습니다.",
       "desktop_download": "Linux AppImage 다운로드 (0.1.0)",
       "desktop_github": "GitHub 소스 코드",
-      "desktop_note": "Linux 빌드는 GitHub Releases에 게시되어 있습니다. Windows 및 macOS 빌드는 아직 공개되지 않았습니다."
+      "desktop_note": "현재 Linux 패키지가 GitHub Releases에 제공되며 Windows 및 macOS 빌드가 다음으로 계획되어 있습니다."
     },
     "donate": {
-      "title": "무료, 오픈 소스 & 후원 기반 운영",
-      "desc": "UwUChat은 Apache-2.0 라이선스입니다. 유료 계정이나 구독은 없으며, 개발은 커뮤니티의 자발적 후원으로 유지됩니다.",
+      "title": "무료, 오픈 소스 & 커뮤니티 지원",
+      "desc": "UwUChat은 유료 계정이나 구독이 없는 Apache-2.0 라이선스 프로젝트입니다. 개발은 커뮤니티의 자발적 후원으로 이루어집니다.",
       "source_btn": "GitHub의 UwUChat 소스",
       "linux_btn": "Linux 릴리스 (0.1.0)"
     },
     "limits": {
-      "title": "솔직한 제한 안내",
+      "title": "내 환경에 맞춘 설계",
       "items": [
-        "브라우저 모드는 브라우저의 localStorage에 데이터를 저장합니다 — 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요.",
-        "OpenRouter 사용 시 프롬프트는 OpenRouter로 직접 전송되며 OpenRouter의 약관 및 과금이 적용됩니다.",
-        "로컬 모델은 실행 가능한 하드웨어가 필요하며, Windows 및 macOS 데스크톱 번들은 아직 출시되지 않았습니다.",
-        "캐릭터는 18세 이상 엔터테인먼트 전용 AI 소프트웨어이며 전문적인 조언을 대체하지 않습니다."
+        "브라우저 모드는 채팅, 캐릭터, 기억을 기기의 IndexedDB에 직접 저장하며 언제든 원클릭 JSON 및 암호화 백업을 지원합니다.",
+        "자신의 OpenRouter 키를 연결하면 중간 마진 없이 OpenRouter 계정을 통해 직접 청구되는 클라우드 모델을 즉시 이용할 수 있습니다.",
+        "AI Runner 또는 Ollama로 내 GPU나 CPU에서 로컬 모델을 실행하세요. Linux 데스크톱 패키지는 지금 바로 사용할 수 있으며 Windows와 macOS 버전도 준비 중입니다.",
+        "맞춤형 AI 캐릭터, 음성, 기억, 로컬 이미지 생성 기능을 갖춘 성인(18세 이상)용 크리에이티브 채팅 및 롤플레이를 위해 제작되었습니다."
       ]
     }
   },
@@ -1034,7 +1051,7 @@
     "wipe_btn": "브라우저 데이터 영구 삭제",
     "wipe_confirm": "이 브라우저에 저장된 모든 로컬 UwUChat 캐릭터, 채팅 및 저장된 키를 영구 삭제하시겠습니까?",
     "notice_exported": "브라우저 로컬 데이터를 다운로드했습니다 (보안을 위해 API 키는 제외됨).",
-    "notice_wiped": "이 브라우저의 localStorage 및 sessionStorage에 있던 모든 UwUChat 데이터가 영구 삭제되었습니다.",
+    "notice_wiped": "이 브라우저의 IndexedDB, localStorage 및 sessionStorage에 있던 모든 UwUChat 데이터가 영구 삭제되었습니다.",
     "legacy_title": "기존 / 자체 호스팅 계정 및 개인정보 문의",
     "signed_in_as": "로컬/기존 서버 계정에 로그인됨: {{email}}.",
     "export_account_btn": "계정 데이터 내보내기",
@@ -1354,6 +1371,46 @@
     "export": {
       "include_images_label": "첨부/생성된 이미지를 백업에 포함",
       "images_size_warn": "이미지를 포함하면 백업 파일 크기가 훨씬 커질 수 있습니다."
+    },
+    "identity": {
+      "btn": "신원",
+      "title": "Capsize 신원 및 Nostr",
+      "subtitle": "선택 사항인 신원 및 Nostr 소셜 키입니다. UwUChat 대화는 로그인 없이도 작동하며 로컬 암호화 키는 항상 분리되어 유지됩니다.",
+      "capsize_heading": "Capsize 신원 (OIDC)",
+      "capsize_desc": "Capsize Identity(신원 서버의 비밀번호 또는 Nostr NIP-07)로 로그인하세요. 개인 채팅은 로컬에 머무르며 Capsize Identity를 거치지 않습니다.",
+      "capsize_connected": "{{label}}(으)로 연결됨",
+      "capsize_not_connected": "Capsize Identity에 연결되지 않았습니다.",
+      "capsize_unavailable": "이 오리진에 구성된 Capsize Identity 서버가 없습니다.",
+      "capsize_signin_btn": "Capsize로 로그인",
+      "capsize_disconnect_btn": "연결 해제",
+      "nostr_heading": "Nostr 신원 (브라우저 로컬)",
+      "nostr_desc": "NIP-07 브라우저 서명기(예: Alby 또는 nos2x)를 연결하거나 읽기 전용 npub를 연결하세요. 개인 키는 서명기 밖으로 절대 나가지 않습니다.",
+      "nostr_connect_nip07": "NIP-07 서명기 연결",
+      "nostr_nip07_missing": "NIP-07 브라우저 확장 프로그램이 감지되지 않았습니다. Nostr 서명기 확장을 설치하거나 아래에 읽기 전용 npub를 입력하세요.",
+      "nostr_readonly_label": "읽기 전용 공개 키 (npub1... 또는 64자 16진수)",
+      "nostr_readonly_placeholder": "npub1...",
+      "nostr_attach_btn": "npub 연결",
+      "nostr_disconnect_btn": "Nostr 연결 해제",
+      "nostr_connected_nip07": "NIP-07 서명기 연결됨",
+      "nostr_connected_readonly": "읽기 전용 Nostr 키 연결됨",
+      "nostr_relays_label": "Nostr 릴레이 (한 줄에 하나의 wss:// URL)",
+      "nostr_save_relays": "릴레이 저장",
+      "nostr_social_origin_label": "선택 사항 Capsize Social URL",
+      "nostr_social_origin_placeholder": "https://social.example.org",
+      "nostr_link_social_btn": "Nostr 키를 Capsize Social에 연결",
+      "nostr_unlink_social_btn": "Capsize Social에서 연결 해제",
+      "nostr_post_heading": "공개 Nostr 노트 게시",
+      "nostr_post_placeholder": "공개 노트를 작성하거나 캐릭터 카드 요약을 공유하세요 (개인 채팅은 절대 게시되지 않습니다)…",
+      "nostr_publish_btn": "서명 및 노트 게시",
+      "nostr_feed_btn": "최근 노트 불러오기",
+      "nostr_feed_empty": "불러온 공개 노트가 아직 없습니다.",
+      "nostr_published_ok": "서명된 노트를 {{count}}개 릴레이에 게시했습니다.",
+      "nostr_social_linked": "Nostr 키가 Capsize Social에 연결되었습니다.",
+      "nostr_social_unlinked": "Nostr 키가 Capsize Social에서 해제되었습니다.",
+      "nostr_err_invalid_key": "유효한 npub1... 키 또는 64자 16진수 공개 키를 입력하세요.",
+      "nostr_err_invalid_relay": "릴레이는 wss://(로컬 테스트의 경우 ws://127.0.0.1)를 사용해야 합니다.",
+      "nostr_err_needs_signer": "게시하거나 연결하려면 활성 NIP-07 브라우저 서명기가 필요합니다.",
+      "close_btn": "닫기"
     }
   },
   "landing": {

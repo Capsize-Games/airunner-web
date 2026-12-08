@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   background: rgba(11, 15, 29, 0.88);
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  border-inline-end: 1px solid rgba(148, 163, 184, 0.14);
   backdrop-filter: blur(18px);
 }
 
@@ -49,7 +49,7 @@
   background: rgba(20, 28, 52, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.16);
   color: #e2e8f0;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -111,7 +111,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: #cbd5e1;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
   overflow: hidden;
@@ -215,6 +215,7 @@
 }
 
 .headerLeft { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
+.headerMeta { min-width: 0; }
 .headerTitle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #f8fafc; white-space: nowrap; }
 .headerSub { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aiPill {
@@ -279,14 +280,14 @@
 .bubbleUser {
   background: linear-gradient(135deg, #0284c7, #6366f1);
   color: #f8fafc;
-  border-bottom-right-radius: 5px;
+  border-end-end-radius: 5px;
 }
 
 .bubbleBot {
   background: rgba(17, 24, 46, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.16);
   color: #e2e8f0;
-  border-bottom-left-radius: 5px;
+  border-end-start-radius: 5px;
 }
 
 .bubbleError {
@@ -302,6 +303,8 @@
   border-radius: 10px;
   padding: 10px 12px;
   overflow-x: auto;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .composerWrap {
@@ -447,6 +450,8 @@
   gap: 8px;
   margin-bottom: 12px;
   overflow-x: auto;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .modalFooter { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
@@ -480,8 +485,9 @@
 .toolBody {
   margin: 6px 0 0; white-space: pre-wrap; max-height: 160px; overflow: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+  direction: ltr; unicode-bidi: isolate;
 }
-.toolSources { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
+.toolSources { margin: 6px 0 0; padding-inline-start: 18px; font-size: 12px; }
 .voiceBadge {
   font-size: 11px; padding: 2px 7px; border-radius: 999px;
   background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
@@ -536,7 +542,7 @@
     #f8fafc;
   color: #0f172a;
 }
-.themeLight .sidebar { background: rgba(241, 245, 249, 0.95); border-right-color: rgba(15, 23, 42, 0.12); }
+.themeLight .sidebar { background: rgba(241, 245, 249, 0.95); border-inline-end-color: rgba(15, 23, 42, 0.12); }
 .themeLight .sideHead, .themeLight .sideFooter { border-color: rgba(15, 23, 42, 0.1); }
 .themeLight .brand, .themeLight .headerTitle, .themeLight .providerValue, .themeLight .rosterName, .themeLight .syncHeading { color: #0f172a; }
 .themeLight .providerLabel, .themeLight .headerSub, .themeLight .rosterPreview, .themeLight .sideBadge, .themeLight .msgTime, .themeLight .gapDivider, .themeLight .reasoning, .themeLight .searchCount, .themeLight .syncCounts, .themeLight .fileMime { color: #475569; }
@@ -581,12 +587,20 @@
   .btnText { display: none; }
   .sidebar {
     position: fixed;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
     z-index: 300;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
   }
-  .sidebarOpen { transform: translateX(0); }
+  :global([dir="rtl"]) .sidebar {
+    transform: translateX(100%);
+  }
+  .sidebarOpen,
+  :global([dir="rtl"]) .sidebarOpen {
+    transform: translateX(0);
+  }
   .tabs { grid-template-columns: 1fr; }
 }
 

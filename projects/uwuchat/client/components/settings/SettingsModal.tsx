@@ -13,6 +13,8 @@ import HostExecSection from "./sections/HostExecSection";
 import ModelSettingsSection from "./sections/ModelSettingsSection";
 import YourDataSection from "./sections/YourDataSection";
 import RecoveryKeyPanel from "./sections/RecoveryKeyPanel";
+import CapsizeIdentityPanel from "./sections/CapsizeIdentityPanel";
+import ClientKeysSection from "./sections/ClientKeysSection";
 import { useAppVersion } from "../../hooks/useAppVersion";
 import { useYourData } from "../../hooks/useYourData";
 import { useImmersion } from "../../hooks/useImmersion";
@@ -28,6 +30,7 @@ type SectionId =
   | "location"
   | "headlesscode"
   | "yourdata"
+  | "account"
   | "security"
   | "hostexec";
 
@@ -42,6 +45,7 @@ const NAV_ENTRY_DEFS: { id: SectionId; labelKey: string; icon: string }[] = [
   { id: "language",      labelKey: "settings.nav.language",      icon: "globe" },
   { id: "location",      labelKey: "settings.nav.location",      icon: "cloud-sun" },
   { id: "yourdata",      labelKey: "settings.nav.your_data",     icon: "save" },
+  { id: "account",       labelKey: "settings.nav.account",       icon: "key-round" },
   { id: "security",      labelKey: "settings.nav.security",      icon: "shield-check" },
 ];
 
@@ -99,6 +103,13 @@ export default function SettingsModal({
         return <HostExecSection />;
       case "yourdata":
         return <YourDataSection {...yourData} />;
+      case "account":
+        return (
+          <>
+            <CapsizeIdentityPanel />
+            <ClientKeysSection />
+          </>
+        );
       case "security":
         return <RecoveryKeyPanel />;
       default:

@@ -129,6 +129,23 @@
         "unavailable": "Capsize サインインは利用できません。",
         "unlink": "Capsize アカウントのリンクを解除",
         "unlinked": "Capsize サインインのリンクを解除しました。"
+      },
+      "client_keys": {
+        "title": "Local Node 暗号化キー",
+        "description": "この Local Node 上でチャットキーを保護するローカル暗号化パスフレーズを管理します。Capsize および Nostr サインインとは別に保持されます。",
+        "loading": "暗号化キーの状態を確認中…",
+        "ready": "クライアント管理の暗号化キーが有効です。",
+        "needs_migration": "旧形式のキーが検出されました。アップグレードするには専用のロック解除パスフレーズを設定してください。",
+        "current_secret": "現在のパスフレーズまたはパスワード",
+        "new_secret": "新しいロック解除パスフレーズ",
+        "recovery_key": "リカバリーキー",
+        "migrate_btn": "専用のロック解除パスフレーズを有効化",
+        "rewrap_btn": "ロック解除パスフレーズを変更",
+        "recover_btn": "リカバリーキーで復元",
+        "success_migrated": "暗号化キーをアップグレードしました。",
+        "success_rewrapped": "ロック解除パスフレーズを更新しました。",
+        "success_recovered": "暗号化キーを復元して再ラップしました。",
+        "action_failed": "暗号化キーを更新できませんでした。"
       }
     },
     "immersion": {
@@ -924,13 +941,13 @@
   },
   "landingV2": {
     "eyebrow": "無料 · オープンソース (Apache-2.0) · アカウント不要",
-    "hero_title": "本当にあなたのものになる、プライベートAIコンパニオン。",
-    "hero_lead": "uwuchat.com上でご自身のOpenRouterキーを使ってすぐチャット — 会話はすべてブラウザ内にローカル保存 — またはCapsize-Games/airunnerでローカル導入して100%オフラインのプライバシーを実現。ずっと無料。アカウントもサブスクも不要です。",
+    "hero_title": "あなただけのものになる、プライベートAIコンパニオン。",
+    "hero_lead": "uwuchat.comでご自身のOpenRouterキーを使ってブラウザ内にすべて保存しながらすぐチャットを始めることも、Capsize-Games/airunnerでローカル実行して完全なオフラインプライバシーを得ることもできます。無料・オープンソース・サブスク不要。",
     "cta_launch": "ブラウザで起動",
     "cta_install": "ローカルに導入",
     "meta_zero_bytes": "Capsizeサーバー保存データ 0バイト",
-    "meta_providers": "OpenRouter & AI Runner対応",
-    "meta_adult": "18歳以上向けエンターテインメント",
+    "meta_providers": "OpenRouter・AI Runner・Ollama対応",
+    "meta_adult": "18歳以上向けクリエイティブAIチャット",
     "preview": {
       "aria_label": "UwUChat インタラクティブプレビュー",
       "title": "UwU · AIコンパニオン",
@@ -938,90 +955,90 @@
       "status_openrouter": "OpenRouter BYOK · ブラウザから直接通信",
       "tab_local": "ローカルエンジン",
       "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "やあ！新しいキャラクターを作る？それとも物語の続きにする？すべてあなたの端末内に保存されるから、アカウントは不要だよ。",
-      "msg_user_local": "Capsize-Games/airunnerでローカル実行した場合、PCの外にデータは送信されますか？",
-      "msg_user_openrouter": "uwuchat.comで自分のOpenRouterキーを使うと、チャットはどこに保存されますか？",
-      "msg_bot_local": "何も外部には出ません。モデルはAI Runner経由でローカル実行され、履歴もあなたのドライブに留まります。",
-      "msg_bot_openrouter": "厳密にブラウザのlocalStorage内だけです。リクエストはOpenRouterへ直接送信され、Capsizeのサーバーにはチャットもキーも1バイトも保存されません。",
+      "msg_bot_1": "やあ！新しいキャラクターを作る？それとも前回の続きから始める？",
+      "msg_user_local": "Capsize-Games/airunnerでローカル実行しています。マシンの外に何か送信されますか？",
+      "msg_user_openrouter": "uwuchat.comで自分のOpenRouterキーを使った場合、チャットはどこに保存されますか？",
+      "msg_bot_local": "何もコンピュータの外には出ません。モデルはAI Runner経由でローカル実行され、履歴もドライブに留まります。",
+      "msg_bot_openrouter": "ブラウザのIndexedDBストレージに直接保存されます。リクエストはOpenRouterへ直接送信され、Capsizeのサーバーにはチャットもキーも0バイトしか保存されません。",
       "foot_local": "100% オフライン対応",
-      "foot_openrouter": "Capsizeサーバー保持ゼロ",
-      "foot_export": "JSON書き出し · 1クリック完全削除"
+      "foot_openrouter": "プロバイダーへ直接接続",
+      "foot_export": "暗号化＆JSONバックアップ"
     },
     "ways": {
       "title": "UwUChatを使う2つの方法",
-      "subtitle": "インストール不要のWebワークスペースをすぐ使うことも、ご自身のPCで完全ローカル運用することもできます。どちらも完全無料です。",
+      "subtitle": "インストール不要のWebワークスペースを起動するか、ご自身のPC上で完全ローカル実行するかを選べます。どちらも無料です。",
       "browser_title": "ブラウザで使う (uwuchat.com/chat)",
-      "browser_desc": "アカウントもログインもサーバーDBも不要。ブラウザがあなたのOpenRouter APIキーまたはローカルのAI Runnerエンジンへ直接接続します。",
+      "browser_desc": "登録不要・サーバーデータベース不要でそのままチャット。ブラウザがOpenRouter（ご自身のAPIキー使用）またはローカルのAI Runnerエンジンに直接接続します。",
       "browser_list": [
-        "すべてのチャットとキャラクターをブラウザのlocalStorageに保存",
-        "タブ終了時に消去されるsessionStorageキー保存も選択可能",
-        "1クリックでJSON書き出し・読み込み・完全削除"
+        "チャット、キャラクター、記憶、画像をIndexedDBにローカル保存",
+        "タブ終了時に消えるAPIキー保存も選択可能 (sessionStorage)",
+        "ワンクリックでJSONまたは暗号化バックアップの書き出し・読み込み・消去"
       ],
       "local_title": "ローカルに導入 (Local Node + AI Runner)",
-      "local_desc": "UwUChat Local NodeとCapsize-Games/airunnerを連携させ、ローカルGGUFモデル、オフラインSQLite履歴、暗号化バックアップ、任意のNostr鍵を利用できます。",
+      "local_desc": "Capsize-Games/airunnerと連携してUwUChat Local Nodeを動かし、ローカルGGUFモデル、オフラインSQLite履歴、暗号化バックアップ、任意のCapsize & Nostr IDを利用できます。",
       "local_list": [
         "ご自身のハードウェア上で100%オフライン動作",
-        "AI RunnerエンジンおよびOllamaを標準サポート",
+        "AI RunnerエンジンおよびOllamaをファーストクラスでサポート",
         "パスフレーズ暗号化バックアップとOSキーリング保護"
       ]
     },
     "arch": {
-      "title": "設計段階からのゼロデータ保持",
-      "subtitle": "Capsize LLCがあなたの会話を閲覧・販売・紛失・提出することが原理的にできないよう設計しました — そもそも一切収集しないためです。",
+      "title": "設計段階からのプライバシー保護",
+      "subtitle": "チャットはお使いの端末内に留まるか、選択したモデルプロバイダーへ直接送信されます。Capsizeが会話を収集・保存することは一切ありません。",
       "features": [
         {
           "title": "アカウント不要・サブスク不要",
-          "text": "登録画面もクレジットカードもプラン制限もありません。ご自身のOpenRouterキーを使うか、ローカル環境で無料実行できます。"
+          "text": "登録画面も有料壁もメッセージ上限もありません。ご自身のOpenRouterキーを使うか、ローカルで無料実行できます。"
         },
         {
-          "title": "サーバーデータ保持ゼロ",
-          "text": "ブラウザモードではチャット、キャラクター、APIキーがブラウザのlocalStorageのみに留まります。Capsizeサーバーには送信も保存もされません。"
+          "title": "ローカルファーストのブラウザ保存",
+          "text": "ブラウザモードでは、チャット、キャラクター、記憶、添付ファイルがブラウザのIndexedDBストレージに保存されます。Capsizeサーバーが見ることはありません。"
         },
         {
           "title": "Capsize-Games/airunnerによるローカルモデル",
-          "text": "127.0.0.1上のAI Runnerローカルエンジン（またはOllama）に直接接続し、ご自身のGPU/CPUで完全オフライン推論を実行できます。"
+          "text": "127.0.0.1上のAI Runnerローカルエンジン（またはOllama）に直接接続し、ご自身のGPUやCPUでプライベートなオフライン推論・音声・画像生成を実行できます。"
         },
         {
-          "title": "オープンソース＆自由なエクスポート",
-          "text": "Apache-2.0ライセンス。いつでもキャラクターと会話をJSON形式で書き出したり、ワンクリックでブラウザ内の全データを消去できます。"
+          "title": "オープンソース＆高い可搬性",
+          "text": "Apache-2.0ライセンス。いつでもキャラクターと会話をJSONやパスフレーズ暗号化Sync v2バックアップとして書き出したり、ワンクリックでローカルデータを消去できます。"
         }
       ]
     },
     "install": {
-      "title": "60秒でスタート",
-      "subtitle": "ブラウザですぐ始めるか、Capsize-Games/airunnerローカルモデルエンジンを接続するか、PCにUwUChat Local Nodeを導入できます。",
+      "title": "ブラウザですぐ始める、またはローカルで実行",
+      "subtitle": "ブラウザチャットへすぐ入るか、ご自身のCapsize-Games/airunnerローカルモデルエンジンを接続するか、PCにUwUChat Local Nodeを導入できます。",
       "tab_browser": "ブラウザで即利用 (OpenRouter / ローカル)",
       "tab_engine": "ローカルAIエンジン (Capsize-Games/airunner)",
       "tab_desktop": "Local Nodeアプリを導入",
       "copy": "コピー",
       "copied": "コピー完了",
-      "browser_title": "インストール不要・アカウント不要・サーバー保存ゼロ。",
-      "browser_desc": "uwuchat.com/chat を開き、OpenRouter APIキーを貼り付ける（または 127.0.0.1:8080 のローカルAI Runnerに接続する）だけですぐに会話できます。データはすべてブラウザのlocalStorage内に留まります。",
+      "browser_title": "ブラウザで開いてすぐチャットを開始",
+      "browser_desc": "uwuchat.com/chat を開き、OpenRouter APIキーを貼り付ける（または 127.0.0.1:8080 のローカルAI Runnerエンジンに接続する）だけですぐ会話できます。キャラクター、チャット、添付ファイルはブラウザのIndexedDBストレージに留まります。",
       "browser_open_chat": "ブラウザチャットを開く",
       "browser_get_key": "OpenRouterキーを取得",
       "engine_title": "Capsize-Games/airunnerでローカルモデルを実行",
-      "engine_desc": "AI RunnerはCapsize製のApache-2.0ヘッドレスローカルモデルエンジン（llama.cpp GGUF LLM・画像・音声）です。起動すると http://127.0.0.1:8080/v1 でOpenAI互換APIを公開し、uwuchat.com/chat やLocal Nodeから直接利用できます。",
+      "engine_desc": "AI RunnerはCapsizeのApache-2.0ヘッドレスローカルモデルエンジン（llama.cpp GGUF LLM、画像、音声）です。起動すると http://127.0.0.1:8080/v1 でOpenAI互換APIを提供し、uwuchat.com/chatやUwUChat Local Nodeから直接利用できます。",
       "engine_connect": "ブラウザチャットで接続",
       "engine_github": "GitHubでCapsize-Games/airunnerを見る",
       "desktop_title": "UwUChat Local Nodeを導入（オフラインSQLite + 暗号化バックアップ）",
-      "desktop_desc": "Linux向けビルド 0.1.0 はGitHub ReleasesにてAppImageとして公開されています。Python 3.13でソースから直接起動することも可能です。Windows/macOSパッケージはまだ公開されていません。",
+      "desktop_desc": "Linux AppImage 0.1.0がGitHub Releasesで公開中。Python 3.13のソースコードから直接起動することもできます。",
       "desktop_download": "Linux AppImageをダウンロード (0.1.0)",
       "desktop_github": "GitHubでソースコードを見る",
-      "desktop_note": "Linux版はGitHub Releasesで公開中です。Windows版・macOS版はまだ公開されていません。"
+      "desktop_note": "現在LinuxパッケージをGitHub Releasesで提供中。Windows版とmacOS版は順次予定しています。"
     },
     "donate": {
-      "title": "無料・オープンソース・寄付による開発支援",
-      "desc": "UwUChatはApache-2.0ライセンスです。有料アカウントやサブスクリプションはありません — 開発はコミュニティからの任意の寄付によって支えられています。",
+      "title": "無料・オープンソース＆コミュニティ支援",
+      "desc": "UwUChatはApache-2.0ライセンスで提供され、有料アカウントやサブスクリプションはありません。開発はコミュニティからの任意の寄付によって支えられています。",
       "source_btn": "GitHubでUwUChatソースを見る",
       "linux_btn": "Linux版リリース (0.1.0)"
     },
     "limits": {
-      "title": "正直な制限事項",
+      "title": "あなたの環境に合わせて設計",
       "items": [
-        "ブラウザモードはブラウザのlocalStorageに保存します — サイトデータを消去する前にJSONバックアップを書き出してください。",
-        "OpenRouter利用時、プロンプトはOpenRouterへ直接送信され、OpenRouterの規約と課金体系が適用されます。",
-        "ローカルモデルには対応ハードウェアが必要です。WindowsおよびmacOS向けデスクトップバンドルはまだ公開されていません。",
-        "キャラクターは18歳以上の娯楽専用AIソフトウェアであり、専門家の助言に代わるものではありません。"
+        "ブラウザモードではチャット、キャラクター、記憶を端末のIndexedDBに直接保存し、いつでもワンクリックでJSONや暗号化バックアップを作成できます。",
+        "ご自身のOpenRouterキーを接続すれば、仲介手数料なしでOpenRouterアカウントへ直接請求されるクラウドモデルを即座に利用できます。",
+        "AI RunnerやOllamaを使い、ご自身のGPUまたはCPUでローカルモデルを実行可能。Linuxデスクトップパッケージは公開済みで、WindowsとmacOSも準備中です。",
+        "カスタマイズ可能なAIキャラクター、音声、記憶、ローカル画像生成を備えた、成人（18歳以上）向けのクリエイティブチャットおよびロールプレイ用アプリです。"
       ]
     }
   },
@@ -1034,7 +1051,7 @@
     "wipe_btn": "ブラウザデータを完全消去",
     "wipe_confirm": "このブラウザに保存されたUwUChatのキャラクター、チャット履歴、保存済みキーをすべて完全に削除しますか？",
     "notice_exported": "ブラウザ内のローカルデータをダウンロードしました（安全のためAPIキーは除外されています）。",
-    "notice_wiped": "このブラウザ内のlocalStorageおよびsessionStorageにあるUwUChatデータは完全に消去されました。",
+    "notice_wiped": "このブラウザ内の IndexedDB、localStorage、および sessionStorage にあるすべての UwUChat データが完全に消去されました。",
     "legacy_title": "旧サーバーアカウント・セルフホストおよびプライバシー問い合わせ",
     "signed_in_as": "ローカル／旧サーバーアカウント（{{email}}）としてサインイン中。",
     "export_account_btn": "アカウントデータを書き出す",
@@ -1354,6 +1371,46 @@
     "export": {
       "include_images_label": "添付・生成した画像をバックアップに含める",
       "images_size_warn": "画像を含めるとバックアップファイルが非常に大きくなることがあります。"
+    },
+    "identity": {
+      "btn": "ID",
+      "title": "Capsize ID と Nostr",
+      "subtitle": "任意のIDおよびNostrソーシャルキー。UwUChatのチャットはサインインなしで動作し、ローカル暗号化キーは常に分離して保持されます。",
+      "capsize_heading": "Capsize ID (OIDC)",
+      "capsize_desc": "Capsize Identity（パスワードまたはIDサーバー上のNostr NIP-07）でサインインします。プライベートチャットはローカルに留まり、Capsize Identityを経由することはありません。",
+      "capsize_connected": "{{label}} として接続済み",
+      "capsize_not_connected": "Capsize Identity に接続されていません。",
+      "capsize_unavailable": "このオリジンには Capsize Identity サーバーが設定されていません。",
+      "capsize_signin_btn": "Capsize でサインイン",
+      "capsize_disconnect_btn": "切断",
+      "nostr_heading": "Nostr ID（ブラウザローカル）",
+      "nostr_desc": "NIP-07ブラウザ署名拡張（Albyやnos2xなど）を接続するか、読み取り専用のnpubを紐付けます。秘密鍵が署名ツールの外に出ることはありません。",
+      "nostr_connect_nip07": "NIP-07 署名ツールを接続",
+      "nostr_nip07_missing": "NIP-07ブラウザ拡張が見つかりません。Nostr署名拡張をインストールするか、下に読み取り専用npubを入力してください。",
+      "nostr_readonly_label": "読み取り専用公開鍵（npub1... または 64文字の16進数）",
+      "nostr_readonly_placeholder": "npub1...",
+      "nostr_attach_btn": "npub を紐付け",
+      "nostr_disconnect_btn": "Nostr を切断",
+      "nostr_connected_nip07": "NIP-07 署名ツール接続済み",
+      "nostr_connected_readonly": "読み取り専用 Nostr キー紐付け済み",
+      "nostr_relays_label": "Nostr リレー（1行につき1つの wss:// URL）",
+      "nostr_save_relays": "リレーを保存",
+      "nostr_social_origin_label": "任意の Capsize Social URL",
+      "nostr_social_origin_placeholder": "https://social.example.org",
+      "nostr_link_social_btn": "Nostr キーを Capsize Social に連携",
+      "nostr_unlink_social_btn": "Capsize Social から連携解除",
+      "nostr_post_heading": "公開 Nostr ノートを投稿",
+      "nostr_post_placeholder": "公開ノートを書くかキャラクターカードの概要を共有（プライベートチャットは公開されません）…",
+      "nostr_publish_btn": "署名してノートを公開",
+      "nostr_feed_btn": "最近のノートを読み込む",
+      "nostr_feed_empty": "公開ノートはまだ読み込まれていません。",
+      "nostr_published_ok": "署名済みノートを {{count}} 件のリレーに公開しました。",
+      "nostr_social_linked": "Nostr キーを Capsize Social に連携しました。",
+      "nostr_social_unlinked": "Capsize Social から Nostr キーの連携を解除しました。",
+      "nostr_err_invalid_key": "有効な npub1... キーまたは 64文字の16進数公開鍵を入力してください。",
+      "nostr_err_invalid_relay": "リレーには wss://（ローカルテスト時は ws://127.0.0.1）を使用してください。",
+      "nostr_err_needs_signer": "投稿や連携には有効な NIP-07 ブラウザ署名ツールが必要です。",
+      "close_btn": "閉じる"
     }
   },
   "landing": {

@@ -1,4 +1,4 @@
-import { Brain, Menu, Pencil, Settings2, Trash2 } from "lucide-react";
+import { Brain, KeyRound, Menu, Pencil, Settings2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LocalCharacter } from "../../local_workspace/types";
 import CharacterAvatar from "./CharacterAvatar";
@@ -11,6 +11,7 @@ interface Props {
   onClearThread: () => void;
   onOpenProvider: () => void;
   onOpenMemory: () => void;
+  onOpenIdentity?: () => void;
 }
 
 export default function LocalChatHeader({
@@ -20,6 +21,7 @@ export default function LocalChatHeader({
   onClearThread,
   onOpenProvider,
   onOpenMemory,
+  onOpenIdentity,
 }: Props) {
   const { t } = useTranslation();
 
@@ -35,7 +37,7 @@ export default function LocalChatHeader({
           <Menu size={16} />
         </button>
         <CharacterAvatar character={character} />
-        <div style={{ minWidth: 0 }}>
+        <div className={styles.headerMeta}>
           <div className={styles.headerTitle}>
             <span>{character.name}</span>
             <span className={styles.aiPill}>{t("localChat.header.ai_badge")}</span>
@@ -85,6 +87,18 @@ export default function LocalChatHeader({
           <Settings2 size={13} />{" "}
           <span className={styles.btnText}>{t("localChat.header.model_btn")}</span>
         </button>
+        {onOpenIdentity && (
+          <button
+            type="button"
+            className={styles.ghostBtn}
+            title={t("localChat.identity.title")}
+            aria-label={t("localChat.identity.btn")}
+            onClick={onOpenIdentity}
+          >
+            <KeyRound size={13} />{" "}
+            <span className={styles.btnText}>{t("localChat.identity.btn")}</span>
+          </button>
+        )}
       </div>
     </header>
   );

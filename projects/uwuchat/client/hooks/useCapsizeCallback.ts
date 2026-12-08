@@ -8,7 +8,11 @@ import {
   loginWithCapsize,
   unlockCapsizeLogin,
 } from "../api/capsize";
-import { completeCapsizeAuthorization } from "../auth/capsizeOidc";
+import {
+  clearCapsizeReturnTo,
+  completeCapsizeAuthorization,
+  getCapsizeReturnTo,
+} from "../auth/capsizeOidc";
 import type { CapsizeConfig } from "../api/capsize";
 import { useAuth } from "./useAuth";
 import { useCapsizeOAuth } from "./useCapsizeOAuth";
@@ -48,10 +52,6 @@ export function useCapsizeCallback(): CapsizeCallbackState {
   useEffect(() => {
     if (started.current || auth.isCheckingAuth || loading) return;
     started.current = true;
-    if (!config?.enabled) {
-      setState((value) => ({ ...value, phase: "error", error: t("auth.capsize.unavailable") }));
-      return;
-    }
     void finishAuthorization(config, auth, t, setState);
   }, [auth, config, loading, t]);
   const submit = useCallback(
@@ -79,14 +79,20 @@ interface CallbackStateData {
 function initialState(): CallbackStateData {
   return {
     phase: "loading", flow: "login", password: "", busy: false,
-    error: "", externalAccessToken: "", lockedPair: null, returnTo: "/",
+    error: "", externalAccessToken: "", lockedPair: null,
+    returnTo: getCapsizeReturnTo(),
   };
 }
 
 async function finishAuthorization(
-  config: CapsizeConfig, auth: CallbackAuth, t: Translate,
+  config: CapsizeConfig | null, auth: CallbackAuth, t: Translate,
   setState: SetCallbackState,
 ): Promise<void> {
+  if (!config?.enabled) {
+    await Promise.resolve();
+    setState((value) => ({ ...value, phase: "error", error: t("auth.capsize.unavailable") }));
+    return;
+  }
   try {
     const result = await completeCapsizeAuthorization(config, window.location.search);
     if (result.flow === "link" && (!auth.isAuthenticated || !auth.accessToken)) {
@@ -143,6 +149,7 @@ async function submitCredentials(
 ): Promise<void> {
   if (state.flow === "link" && auth.accessToken) {
     await linkCapsizeIdentity(state.externalAccessToken, state.password, auth.accessToken);
+    clearCapsizeReturnTo();
     window.dispatchEvent(new CustomEvent("airunner:open-settings-section", { detail: { section: "account" } }));
     navigate(state.returnTo);
     return;
@@ -150,5 +157,6 @@ async function submitCredentials(
   if (!state.lockedPair) throw new Error(t("auth.capsize.login_failed"));
   const pair = await unlockCapsizeLogin(state.lockedPair.access_token, state.password);
   await auth.acceptTokens(pair.access_token, pair.refresh_token);
+  clearCapsizeReturnTo();
   navigate(state.returnTo);
 }

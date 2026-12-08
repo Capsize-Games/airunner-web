@@ -51,8 +51,15 @@ export async function listArtModels(
     headers: authHeaders(token),
   });
   if (!res.ok) throw new Error(`Art models failed: ${res.status}.`);
-  const json = (await res.json()) as { data?: Array<{ id?: string }> };
-  return (json.data ?? []).map((m) => String(m.id ?? "")).filter(Boolean);
+  const json = (await res.json()) as {
+    data?: Array<{ id?: string }>;
+    models?: Array<{ id?: string; name?: string; path?: string }>;
+  };
+  const fromData = (json.data ?? []).map((m) => String(m.id ?? ""));
+  const fromModels = (json.models ?? []).map((m) =>
+    String(m.path || m.id || m.name || ""),
+  );
+  return [...new Set([...fromData, ...fromModels].filter(Boolean))];
 }
 
 export async function startArtJob(

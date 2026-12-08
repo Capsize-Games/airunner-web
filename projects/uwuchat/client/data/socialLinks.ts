@@ -57,10 +57,11 @@ export type SocialLinksMap = Record<string, string>;
 
 /** Build a full URL from a service definition and a stored value. */
 export function buildSocialUrl(service: SocialService, value: string): string {
-  if (/^https?:\/\//i.test(value)) {
-    return value;
+  const clean = service.key === "nostr" ? value.trim().replace(/^nostr:/i, "") : value;
+  if (/^https?:\/\//i.test(clean)) {
+    return clean;
   }
-  return service.baseUrl.replace("{}", encodeURIComponent(value));
+  return service.baseUrl.replace("{}", encodeURIComponent(clean));
 }
 
 /** Extract a username from a stored value (null if it's a full URL). */
@@ -96,6 +97,13 @@ export const ALL_SERVICES: SocialService[] = [
     label: "Bluesky",
     baseUrl: "https://bsky.app/profile/{}",
     color: "#1185FE",
+    category: "social",
+  },
+  {
+    key: "nostr",
+    label: "Nostr",
+    baseUrl: "https://njump.me/{}",
+    color: "#8E30EB",
     category: "social",
   },
   {

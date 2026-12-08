@@ -8,37 +8,82 @@
     {
       "name": "i18n-en",
       "status": "pass",
-      "detail": "1250 key(s) present"
+      "detail": "1305 key(s) present"
     },
     {
       "name": "i18n-de",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
     },
     {
       "name": "i18n-es",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
     },
     {
       "name": "i18n-id",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
     },
     {
       "name": "i18n-ja",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
     },
     {
       "name": "i18n-ko",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
     },
     {
       "name": "i18n-pt",
       "status": "pass",
-      "detail": "1251 key(s) present"
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-fr",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-it",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-nl",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-ru",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-zh",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-ar",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-hi",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-tr",
+      "status": "pass",
+      "detail": "1306 key(s) present"
+    },
+    {
+      "name": "i18n-pl",
+      "status": "pass",
+      "detail": "1306 key(s) present"
     },
     {
       "name": "safari15-build",
