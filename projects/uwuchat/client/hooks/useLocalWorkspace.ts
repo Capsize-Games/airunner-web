@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { deleteAvatarBlob, revokeAvatarUrl } from "../local_workspace/avatarStore";
 import {
   DEFAULT_CONSENT,
   DEFAULT_PROVIDER,
+  EMPTY_TOOL_PERMISSIONS,
   STARTER_CHARACTERS,
 } from "../local_workspace/defaults";
 import { listBranches, visibleMessages } from "../local_workspace/messageOps";
+import {
+  KEY_MEMORIES,
+  KEY_SUMMARIES,
+  deleteCharacterFacts,
+  deleteCharacterSummaries,
+} from "../local_workspace/memory";
 import {
   KEY_ACTIVE_ID,
   KEY_CONSENT,
   hasStoredUwUChatData,
   loadStoredConsent,
   loadStoredProvider,
+  migrateLocalCharacter,
   normalizeImportedWorkspace,
   persistStoredProvider,
   readStorageJson,
@@ -24,7 +33,7 @@ import {
   migrateLegacyToIDB,
 } from "../local_workspace/workspaceStore";
 import type {
-  LocalConsent,
+  LocalCharacter,
   LocalMessage,
   LocalProviderConfig,
 } from "../local_workspace/types";
@@ -75,7 +84,7 @@ export function useLocalWorkspace() {
       const ids = new Set(loaded.characters.map((c) => c.id));
       const savedId = readStorageJson<string>(KEY_ACTIVE_ID, "");
       roster.adoptCharacters(
-        loaded.characters,
+        loaded.characters.map(migrateLocalCharacter),
         savedId,
         ids.has(savedId) ? savedId : (loaded.characters[0]?.id ?? ""),
       );
@@ -105,7 +114,7 @@ export function useLocalWorkspace() {
         const fallback = loaded.characters[0]?.id ?? STARTER_CHARACTERS[0].id;
         const ids = new Set(loaded.characters.map((c) => c.id));
         roster.adoptCharacters(
-          loaded.characters,
+          loaded.characters.map(migrateLocalCharacter),
           savedId,
           ids.has(savedId) ? savedId : fallback,
         );
@@ -140,6 +149,44 @@ export function useLocalWorkspace() {
     writeStorageJson(KEY_CONSENT, next);
   }, []);
 
+  const createCharacter = useCallback(
+    (input: Omit<LocalCharacter, "id" | "createdAt">) => {
+      const withDefaults: Omit<LocalCharacter, "id" | "createdAt"> = {
+        exampleDialogues: [],
+        lore: [],
+        toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
+        ...input,
+        updatedAt: new Date().toISOString(),
+      };
+      return roster.createCharacter(withDefaults);
+    },
+    [roster],
+  );
+
+  const updateCharacter = useCallback(
+    (updated: LocalCharacter) => {
+      roster.updateCharacter({
+        ...updated,
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    [roster],
+  );
+
+  const deleteCharacter = useCallback(
+    (id: string) => {
+      const target = characters.find((item) => item.id === id);
+      if (target?.avatarBlobId) {
+        revokeAvatarUrl(target.avatarBlobId);
+        void deleteAvatarBlob(target.avatarBlobId).catch(() => {});
+      }
+      deleteCharacterFacts(id);
+      deleteCharacterSummaries(id);
+      roster.deleteCharacter(id);
+    },
+    [characters, roster],
+  );
+
   const importWorkspaceJson = useCallback(
     async (raw: string): Promise<string> => {
       const normalized = normalizeImportedWorkspace(raw);
@@ -150,6 +197,8 @@ export function useLocalWorkspace() {
         normalized.characters[0].id,
       );
       ops.replaceThreads(normalized.threads);
+      writeStorageJson(KEY_MEMORIES, normalized.memories);
+      writeStorageJson(KEY_SUMMARIES, normalized.summaries);
       writeStorageJson(KEY_ACTIVE_ID, normalized.characters[0].id);
       return t("localChat.banners.imported_note", {
         count: normalized.characters.length,
@@ -205,9 +254,9 @@ export function useLocalWorkspace() {
     saveProvider,
     consent,
     acceptConsent,
-    createCharacter: roster.createCharacter,
-    updateCharacter: roster.updateCharacter,
-    deleteCharacter: roster.deleteCharacter,
+    createCharacter,
+    updateCharacter,
+    deleteCharacter,
     setThreadMessages: ops.setThreadMessages,
     clearThread: ops.clearThread,
     editMessage: ops.editMessage,
@@ -219,3 +268,4 @@ export function useLocalWorkspace() {
     wipeAllData,
   };
 }
+

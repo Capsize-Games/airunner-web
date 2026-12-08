@@ -47,6 +47,14 @@ export const DEFAULT_PROVIDER: LocalProviderConfig = {
   model: DEFAULT_MODELS.openrouter,
   apiKey: "",
   sessionOnlyKey: false,
+  autoSummarize: false,
+  summarizerModel: "",
+  contextLengthOverride: 0,
+};
+
+export const EMPTY_TOOL_PERMISSIONS = {
+  browserTools: false,
+  codeExecution: false,
 };
 
 export const DEFAULT_CONSENT: LocalConsent = {
@@ -75,6 +83,10 @@ export const STARTER_CHARACTERS: LocalCharacter[] = [
     temperature: 0.75,
     createdAt: "2026-12-07T00:00:00.000Z",
     isStarter: true,
+    exampleDialogues: [],
+    lore: [],
+    toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
+    updatedAt: "2026-12-07T00:00:00.000Z",
   },
   {
     id: "lyra-starter",
@@ -92,5 +104,9 @@ export const STARTER_CHARACTERS: LocalCharacter[] = [
     temperature: 0.85,
     createdAt: "2026-12-07T00:00:00.000Z",
     isStarter: true,
+    exampleDialogues: [],
+    lore: [],
+    toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
+    updatedAt: "2026-12-07T00:00:00.000Z",
   },
 ];

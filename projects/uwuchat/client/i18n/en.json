@@ -1121,7 +1121,9 @@
       "model_btn": "Model",
       "edit_title": "Edit character",
       "clear_title": "Reset conversation",
-      "model_title": "Model setup"
+      "model_title": "Model setup",
+      "memory_btn": "Memory",
+      "memory_title": "Character memory"
     },
     "composer": {
       "placeholder": "Message {{name}} (AI)…",
@@ -1180,7 +1182,17 @@
       "test_btn": "Test Connection",
       "testing_btn": "Testing…",
       "cancel_btn": "Cancel",
-      "save_btn": "Save & Use"
+      "save_btn": "Save & Use",
+      "memory_title": "Context & memory",
+      "memory_desc": "Bounded prompts and per-character memory. Nothing runs in the background unless you opt in below.",
+      "auto_summarize_label": "Let my provider summarize long chats (uses my key/credits)",
+      "auto_summarize_hint": "Off by default. When on, overflow turns are summarized with your configured provider — this spends your BYOK credits.",
+      "summarizer_model_label": "Cheaper summarizer model (optional)",
+      "summarizer_model_hint": "e.g. openai/gpt-4o-mini",
+      "context_override_label": "Context window override (tokens, optional)",
+      "context_override_hint": "Leave empty to use the probed model context, or 8192 when unknown.",
+      "capabilities_title": "Detected model capabilities",
+      "capabilities_empty": "Test the connection to detect context length, vision, tool, and pricing support."
     },
     "character": {
       "create_title": "Create an AI Character",
@@ -1201,7 +1213,36 @@
       "save_btn": "Save Character",
       "default_tagline": "Custom AI companion",
       "default_prompt": "You are {{name}}, a friendly AI character for creative entertainment.",
-      "default_greeting": "Hi! I'm {{name}}. What should we talk about today?"
+      "default_greeting": "Hi! I'm {{name}}. What should we talk about today?",
+      "avatar_label": "Avatar image",
+      "avatar_hint": "Square JPEG, PNG, or WebP up to 8 MB. SVG and HTML are blocked. Stored privately in this browser.",
+      "avatar_choose": "Choose image",
+      "avatar_remove": "Remove",
+      "avatar_err_too_large": "Image is too large (max 8 MB).",
+      "avatar_err_bad_type": "Unsupported image type — use JPEG, PNG, or WebP.",
+      "avatar_err_bad_bytes": "File contents are not a valid JPEG, PNG, or WebP image.",
+      "avatar_err_blocked_svg_html": "SVG and HTML uploads are blocked for safety.",
+      "template_label": "Start from a template",
+      "template_hint": "Templates reuse the UwU creator trait lists. Picking one fills the persona; Generate writes a bio and greeting.",
+      "template_none": "No template",
+      "generate_bio_btn": "Generate bio & greeting",
+      "generate_hint": "Uses your connected provider to draft a bio and greeting from the template.",
+      "generating_bio": "Generating…",
+      "generate_failed": "Could not generate — check your provider connection and try again.",
+      "dialogue_label": "Example dialogue",
+      "dialogue_hint": "Short exchanges showing how this character talks. Used only for this character, under the token budget.",
+      "dialogue_user_ph": "User says…",
+      "dialogue_asst_ph": "Character replies…",
+      "dialogue_add": "Add exchange",
+      "dialogue_remove": "Remove exchange",
+      "lore_label": "Lore",
+      "lore_hint": "Facts about this character’s world. Yield to pinned memories when the budget is tight.",
+      "lore_placeholder": "e.g. Keeps a lighthouse above a quiet sea",
+      "lore_add": "Add lore",
+      "lore_remove": "Remove lore",
+      "tools_label": "Tool permissions",
+      "tools_browser": "Allow browser tools (used by /chat tools, #21)",
+      "tools_code": "Allow code execution (used by /chat tools, #21)"
     },
     "message": {
       "copy": "Copy",
@@ -1232,6 +1273,22 @@
       "banner_title": "Browser storage unavailable",
       "banner_body": "Chats cannot be saved right now. Your messages stay in memory — nothing is lost yet. Free space or allow site storage, then retry.",
       "retry": "Retry save"
+    },
+    "memory": {
+      "title": "{{name}}’s memory",
+      "desc": "Facts remembered for this character only. Pinned facts are always included; others are recalled by keyword. Never shared with other characters.",
+      "add_label": "Remember a fact",
+      "add_placeholder": "e.g. Loves rainy-day tea rituals",
+      "add_btn": "Remember",
+      "empty": "No facts yet — add the first one above.",
+      "pin_btn": "Pin",
+      "unpin_btn": "Unpin",
+      "edit_btn": "Edit",
+      "save_btn": "Save",
+      "cancel_btn": "Cancel",
+      "delete_btn": "Delete",
+      "close_btn": "Close",
+      "add_failed": "Could not save that fact."
     }
   }
 }

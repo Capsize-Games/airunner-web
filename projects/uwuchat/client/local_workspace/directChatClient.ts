@@ -1,9 +1,12 @@
 import { DEFAULT_MODELS } from "./defaults";
 import {
+  buildHeaders,
   formatConnectionError,
   normalizedBaseUrl,
   readErrorBody,
-} from "./directChatErrors";
+  type DirectChatMessage,
+} from "./directChatHttp";
+import { fetchModelCapabilities } from "./modelCapabilities";
 import { messageText } from "./types";
 import { validateDirectBaseUrl } from "./urlValidation";
 import type {
@@ -14,30 +17,7 @@ import type {
 } from "./types";
 
 export { validateDirectBaseUrl };
-
-interface OpenAIMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
-}
-
-function buildHeaders(config: LocalProviderConfig): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "text/event-stream, application/json",
-  };
-  const key = config.apiKey.trim();
-  if (key) {
-    headers.Authorization = `Bearer ${key}`;
-    if (config.kind === "airunner") {
-      headers["X-AIRunner-Token"] = key;
-    }
-  }
-  if (config.kind === "openrouter") {
-    headers["HTTP-Referer"] = "https://uwuchat.com";
-    headers["X-Title"] = "UwUChat";
-  }
-  return headers;
-}
+export type { DirectChatMessage };
 
 function parseDeltaContent(line: string): { text: string; done: boolean } {
   const trimmed = line.trim();
@@ -63,6 +43,24 @@ function parseDeltaContent(line: string): { text: string; done: boolean } {
     if (err instanceof Error && !err.message.includes("JSON")) throw err;
     return { text: "", done: false };
   }
+}
+
+export function buildDirectChatMessages(params: {
+  character: LocalCharacter;
+  history: LocalMessage[];
+}): DirectChatMessage[] {
+  const { character, history } = params;
+  const messages: DirectChatMessage[] = [];
+  if (character.systemPrompt.trim()) {
+    messages.push({ role: "system", content: character.systemPrompt.trim() });
+  }
+  for (const msg of history) {
+    if (msg.error || msg.deletedAt) continue;
+    const text = messageText(msg).trim();
+    if (!text) continue;
+    messages.push({ role: msg.role, content: text });
+  }
+  return messages;
 }
 
 export async function probeDirectProvider(
@@ -102,9 +100,12 @@ export async function probeDirectProvider(
       .map((item) => String(item.id ?? "").trim())
       .filter(Boolean)
       .slice(0, 60);
+    const capabilities = await fetchModelCapabilities(config);
+    const withMeta = capabilities.length > 0 ? capabilities : undefined;
     return {
       ok: true,
       models,
+      capabilities: withMeta,
       message: models.length
         ? `Connected (${models.length} model${models.length === 1 ? "" : "s"} available).`
         : "Connected to provider.",
@@ -122,6 +123,7 @@ export async function streamDirectChat(params: {
   config: LocalProviderConfig;
   character: LocalCharacter;
   history: LocalMessage[];
+  preparedMessages?: DirectChatMessage[];
   signal?: AbortSignal;
   onToken: (accumulated: string) => void;
 }): Promise<string> {
@@ -132,16 +134,8 @@ export async function streamDirectChat(params: {
       "in Provider Setup before sending a message.",
     );
   }
-  const messages: OpenAIMessage[] = [];
-  if (character.systemPrompt.trim()) {
-    messages.push({ role: "system", content: character.systemPrompt.trim() });
-  }
-  for (const msg of history) {
-    if (msg.error || msg.deletedAt) continue;
-    const text = messageText(msg).trim();
-    if (!text) continue;
-    messages.push({ role: msg.role, content: text });
-  }
+  const messages =
+    params.preparedMessages ?? buildDirectChatMessages({ character, history });
   const url = `${normalizedBaseUrl(config)}/chat/completions`;
   let res: Response;
   try {

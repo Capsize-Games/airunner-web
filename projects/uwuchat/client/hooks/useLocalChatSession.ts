@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  buildAssembledContext,
+  persistRollingSummary,
+} from "../local_workspace/assembledChat";
 import { detectCrisisTheme } from "../local_workspace/crisisDetector";
-import { streamDirectChat } from "../local_workspace/directChatClient";
+import {
+  streamDirectChat,
+  type DirectChatMessage,
+} from "../local_workspace/directChatClient";
 import { messageText } from "../local_workspace/types";
 import type {
   LocalCharacter,
@@ -76,11 +83,22 @@ export function useLocalChatSession(opts: SessionOpts) {
           ),
         );
       };
+      let preparedMessages: DirectChatMessage[] | undefined;
+      try {
+        preparedMessages = buildAssembledContext({
+          character: char,
+          history,
+          provider: opts.provider,
+        }).messages;
+      } catch {
+        preparedMessages = undefined;
+      }
       try {
         const full = await streamDirectChat({
           config: opts.provider,
           character: char,
           history,
+          preparedMessages,
           signal: controller.signal,
           onToken: updateAcc,
         });
@@ -91,6 +109,19 @@ export function useLocalChatSession(opts: SessionOpts) {
           return;
         }
         if (detectCrisisTheme(full)) opts.onCrisis();
+        persistRollingSummary({
+          character: char,
+          finalHistory: [
+            ...history,
+            {
+              id: replyId,
+              role: "assistant",
+              parts: [{ kind: "text", text: full }],
+              createdAt: new Date().toISOString(),
+            },
+          ],
+          provider: opts.provider,
+        });
       } catch (err) {
         const text =
           err instanceof Error ? err.message : opts.requestFailedText;

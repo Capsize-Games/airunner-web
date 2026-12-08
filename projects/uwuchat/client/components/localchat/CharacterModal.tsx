@@ -1,33 +1,67 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CHARACTER_ACCENTS } from "../../local_workspace/defaults";
-import type { LocalCharacter } from "../../local_workspace/types";
+import { useAvatarUrl } from "../../hooks/useAvatarUrl";
+import {
+  canProcessImages,
+  cropSquareResize,
+  deleteAvatarBlob,
+  saveAvatarBlob,
+  validateAvatarFile,
+  type AvatarRejection,
+} from "../../local_workspace/avatarStore";
+import { CHARACTER_ACCENTS, EMPTY_TOOL_PERMISSIONS } from "../../local_workspace/defaults";
+import type {
+  ExampleDialogue,
+  LocalCharacter,
+  LocalProviderConfig,
+} from "../../local_workspace/types";
+import CharacterAvatarField from "./CharacterAvatarField";
+import CharacterBasicFields from "./CharacterBasicFields";
+import CharacterStoryFields from "./CharacterStoryFields";
+import CharacterStyleFields from "./CharacterStyleFields";
+import CharacterToolsFields from "./CharacterToolsFields";
+import CharacterTemplatePicker from "./CharacterTemplatePicker";
 import styles from "./LocalChatWorkspace.module.css";
 
 interface Props {
   editing: LocalCharacter | null;
+  provider: LocalProviderConfig;
+  providerReady: boolean;
   onClose: () => void;
   onSave: (data: Omit<LocalCharacter, "id" | "createdAt">) => void;
   onDelete?: (id: string) => void;
 }
 
-export default function CharacterModal({
-  editing,
-  onClose,
-  onSave,
-  onDelete,
-}: Props) {
+interface PendingAvatar {
+  blob: Blob;
+  mime: string;
+  previewUrl: string;
+}
+
+export default function CharacterModal(props: Props) {
+  const { editing, provider, providerReady, onClose, onSave, onDelete } = props;
   const { t } = useTranslation();
   const [name, setName] = useState(editing?.name ?? "");
   const [tagline, setTagline] = useState(editing?.tagline ?? "");
-  const [systemPrompt, setSystemPrompt] = useState(
-    editing?.systemPrompt ?? "",
-  );
+  const [systemPrompt, setSystemPrompt] = useState(editing?.systemPrompt ?? "");
   const [greeting, setGreeting] = useState(editing?.greeting ?? "");
-  const [accent, setAccent] = useState(
-    editing?.accent ?? CHARACTER_ACCENTS[0],
-  );
+  const [accent, setAccent] = useState(editing?.accent ?? CHARACTER_ACCENTS[0]);
   const [temperature, setTemperature] = useState(editing?.temperature ?? 0.8);
+  const [avatarBlobId, setAvatarBlobId] = useState(editing?.avatarBlobId);
+  const [pending, setPending] = useState<PendingAvatar | null>(null);
+  const [avatarError, setAvatarError] = useState<AvatarRejection | null>(null);
+  const [dialogues, setDialogues] = useState<ExampleDialogue[]>(
+    editing?.exampleDialogues ?? [],
+  );
+  const [lore, setLore] = useState<string[]>(editing?.lore ?? []);
+  const [permissions, setPermissions] = useState(
+    editing?.toolPermissions ?? { ...EMPTY_TOOL_PERMISSIONS },
+  );
+  const [templateIdx, setTemplateIdx] = useState(-1);
+  const [saving, setSaving] = useState(false);
+
+  const savedAvatarUrl = useAvatarUrl(avatarBlobId);
+  const previewUrl = pending?.previewUrl ?? savedAvatarUrl;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,22 +71,64 @@ export default function CharacterModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const handleSubmit = () => {
-    const cleanName = name.trim();
-    if (!cleanName) return;
-    onSave({
-      name: cleanName,
-      tagline: tagline.trim() || t("localChat.character.default_tagline"),
-      systemPrompt:
-        systemPrompt.trim() ||
-        t("localChat.character.default_prompt", { name: cleanName }),
-      greeting:
-        greeting.trim() ||
-        t("localChat.character.default_greeting", { name: cleanName }),
-      accent,
-      temperature,
+  useEffect(() => () => {
+    if (pending) URL.revokeObjectURL(pending.previewUrl);
+  }, [pending]);
+
+  const handleFile = async (file: File) => {
+    setAvatarError(null);
+    const checked = await validateAvatarFile(file);
+    if (!checked.blob || !checked.mime || checked.error) {
+      setAvatarError(checked.error ?? "bad_bytes");
+      return;
+    }
+    if (pending) URL.revokeObjectURL(pending.previewUrl);
+    setPending({
+      blob: checked.blob,
+      mime: checked.mime,
+      previewUrl: URL.createObjectURL(checked.blob),
     });
-    onClose();
+  };
+
+  const handleSubmit = async () => {
+    const cleanName = name.trim();
+    if (!cleanName || saving) return;
+    setSaving(true);
+    try {
+      let finalAvatarId = avatarBlobId;
+      if (pending) {
+        const processed = canProcessImages()
+          ? await cropSquareResize(pending.blob)
+          : pending.blob;
+        finalAvatarId = await saveAvatarBlob(processed, pending.mime);
+        if (editing?.avatarBlobId && editing.avatarBlobId !== finalAvatarId) {
+          await deleteAvatarBlob(editing.avatarBlobId).catch(() => {});
+        }
+      }
+      onSave({
+        name: cleanName,
+        tagline: tagline.trim() || t("localChat.character.default_tagline"),
+        systemPrompt:
+          systemPrompt.trim() ||
+          t("localChat.character.default_prompt", { name: cleanName }),
+        greeting:
+          greeting.trim() ||
+          t("localChat.character.default_greeting", { name: cleanName }),
+        accent,
+        temperature,
+        avatarBlobId: finalAvatarId,
+        exampleDialogues: dialogues
+          .map((d) => ({ user: d.user.trim(), assistant: d.assistant.trim() }))
+          .filter((d) => d.user && d.assistant)
+          .slice(0, 20),
+        lore: lore.map((l) => l.trim()).filter(Boolean).slice(0, 50),
+        toolPermissions: { ...permissions },
+        updatedAt: new Date().toISOString(),
+      });
+      onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -65,88 +141,64 @@ export default function CharacterModal({
         </h2>
         <p className={styles.modalDesc}>{t("localChat.character.desc")}</p>
 
-        <label className={styles.field}>
-          <span>{t("localChat.character.name_label")}</span>
-          <input
-            className={styles.input}
-            value={name}
-            placeholder={t("localChat.character.name_placeholder")}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
+        <CharacterBasicFields
+          name={name}
+          onName={setName}
+          tagline={tagline}
+          onTagline={setTagline}
+          systemPrompt={systemPrompt}
+          onSystemPrompt={setSystemPrompt}
+          greeting={greeting}
+          onGreeting={setGreeting}
+        />
 
-        <label className={styles.field}>
-          <span>{t("localChat.character.tagline_label")}</span>
-          <input
-            className={styles.input}
-            value={tagline}
-            placeholder={t("localChat.character.tagline_placeholder")}
-            onChange={(e) => setTagline(e.target.value)}
-          />
-        </label>
+        <CharacterAvatarField
+          previewUrl={previewUrl}
+          fallbackName={name}
+          fallbackAccent={accent}
+          hasAvatar={Boolean(pending ?? avatarBlobId)}
+          error={avatarError ? t(`localChat.character.avatar_err_${avatarError}`) : null}
+          onFile={(file) => void handleFile(file)}
+          onRemove={() => {
+            if (pending) URL.revokeObjectURL(pending.previewUrl);
+            setPending(null);
+            setAvatarBlobId(undefined);
+          }}
+        />
 
-        <label className={styles.field}>
-          <span>{t("localChat.character.prompt_label")}</span>
-          <textarea
-            className={styles.input}
-            rows={4}
-            value={systemPrompt}
-            placeholder={t("localChat.character.prompt_placeholder")}
-            onChange={(e) => setSystemPrompt(e.target.value)}
-          />
-        </label>
+        <CharacterTemplatePicker
+          selected={templateIdx}
+          name={name}
+          config={provider}
+          providerReady={providerReady && Boolean(name.trim())}
+          onPick={(idx, preset) => {
+            setTemplateIdx(idx);
+            if (preset) {
+              setSystemPrompt(preset.systemPrompt);
+              setTagline(preset.tagline);
+            }
+          }}
+          onGenerated={(draft) => {
+            setSystemPrompt(draft.systemPrompt);
+            setGreeting(draft.greeting);
+          }}
+        />
 
-        <label className={styles.field}>
-          <span>{t("localChat.character.greeting_label")}</span>
-          <textarea
-            className={styles.input}
-            rows={2}
-            value={greeting}
-            placeholder={t("localChat.character.greeting_placeholder")}
-            onChange={(e) => setGreeting(e.target.value)}
-          />
-        </label>
+        <CharacterStoryFields
+          dialogues={dialogues}
+          onDialogues={setDialogues}
+          lore={lore}
+          onLore={setLore}
+        />
 
-        <div className={styles.field}>
-          <span>{t("localChat.character.accent_label")}</span>
-          <div className={styles.chips}>
-            {CHARACTER_ACCENTS.map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                aria-label={`Color ${hex}`}
-                onClick={() => setAccent(hex)}
-                style={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: 999,
-                  background: hex,
-                  border:
-                    accent === hex
-                      ? "2px solid #fff"
-                      : "2px solid transparent",
-                  cursor: "pointer",
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <CharacterToolsFields permissions={permissions} onChange={setPermissions} />
 
-        <label className={styles.field}>
-          <span>
-            {t("localChat.character.temperature_label", {
-              value: temperature.toFixed(2),
-            })}
-          </span>
-          <input
-            type="range"
-            min={0.1}
-            max={1.4}
-            step={0.05}
-            value={temperature}
-            onChange={(e) => setTemperature(parseFloat(e.target.value))}
-          />
-        </label>
+        <CharacterStyleFields
+          accent={accent}
+          onAccent={setAccent}
+          temperature={temperature}
+          onTemperature={setTemperature}
+        />
 
         <div className={styles.modalFooter}>
           {editing && onDelete && (
@@ -168,8 +220,8 @@ export default function CharacterModal({
           <button
             type="button"
             className={styles.sendBtn}
-            disabled={!name.trim()}
-            onClick={handleSubmit}
+            disabled={!name.trim() || saving}
+            onClick={() => void handleSubmit()}
           >
             {t("localChat.character.save_btn")}
           </button>

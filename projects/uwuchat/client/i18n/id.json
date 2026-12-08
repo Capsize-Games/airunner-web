@@ -924,7 +924,9 @@
       "model_btn": "Model",
       "edit_title": "Ubah karakter",
       "clear_title": "Atur ulang percakapan",
-      "model_title": "Pengaturan model"
+      "model_title": "Pengaturan model",
+      "memory_btn": "Memori",
+      "memory_title": "Memori karakter"
     },
     "composer": {
       "placeholder": "Pesan ke {{name}} (AI)…",
@@ -983,7 +985,17 @@
       "test_btn": "Uji Koneksi",
       "testing_btn": "Menguji…",
       "cancel_btn": "Batal",
-      "save_btn": "Simpan & Gunakan"
+      "save_btn": "Simpan & Gunakan",
+      "memory_title": "Konteks & memori",
+      "memory_desc": "Prompt terbatas dan memori per karakter. Tidak ada yang berjalan di latar tanpa izinmu.",
+      "auto_summarize_label": "Biarkan penyediaku meringkas chat panjang (memakai kunci/kreditku)",
+      "auto_summarize_hint": "Mati secara default. Saat aktif, bagian lama diringkas via penyediamu — ini memakai kredit BYOK.",
+      "summarizer_model_label": "Model peringkas yang lebih murah (opsional)",
+      "summarizer_model_hint": "mis. openai/gpt-4o-mini",
+      "context_override_label": "Timpa jendela konteks (token, opsional)",
+      "context_override_hint": "Kosongkan untuk memakai konteks terdeteksi, atau 8192 bila tak diketahui.",
+      "capabilities_title": "Kemampuan model terdeteksi",
+      "capabilities_empty": "Uji koneksi untuk mendeteksi panjang konteks, visi, alat, dan dukungan harga."
     },
     "character": {
       "create_title": "Buat Karakter AI",
@@ -1004,7 +1016,36 @@
       "save_btn": "Simpan Karakter",
       "default_tagline": "Pendamping AI kustom",
       "default_prompt": "Kamu adalah {{name}}, karakter AI yang ramah untuk hiburan kreatif.",
-      "default_greeting": "Hai! Aku {{name}}. Kita mau ngobrol soal apa hari ini?"
+      "default_greeting": "Hai! Aku {{name}}. Kita mau ngobrol soal apa hari ini?",
+      "avatar_label": "Gambar avatar",
+      "avatar_hint": "JPEG, PNG, atau WebP persegi hingga 8 MB. SVG dan HTML diblokir. Disimpan privat di browser ini.",
+      "avatar_choose": "Pilih gambar",
+      "avatar_remove": "Hapus",
+      "avatar_err_too_large": "Gambar terlalu besar (maks. 8 MB).",
+      "avatar_err_bad_type": "Jenis gambar tidak didukung — gunakan JPEG, PNG, atau WebP.",
+      "avatar_err_bad_bytes": "Isi file bukan gambar JPEG, PNG, atau WebP yang valid.",
+      "avatar_err_blocked_svg_html": "Unggahan SVG dan HTML diblokir demi keamanan.",
+      "template_label": "Mulai dari templat",
+      "template_hint": "Templat memakai ulang daftar sifat pembuat UwU. Memilih akan mengisi persona; Buat akan menulis bio dan sapaan.",
+      "template_none": "Tanpa templat",
+      "generate_bio_btn": "Buat bio & sapaan",
+      "generate_hint": "Memakai penyedia yang terhubung untuk merancang bio dan sapaan dari templat.",
+      "generating_bio": "Membuat…",
+      "generate_failed": "Tidak dapat membuat — periksa koneksi lalu coba lagi.",
+      "dialogue_label": "Contoh dialog",
+      "dialogue_hint": "Pertukaran singkat yang menunjukkan gaya bicara karakter. Hanya untuk karakter ini, dalam anggaran token.",
+      "dialogue_user_ph": "Pengguna berkata…",
+      "dialogue_asst_ph": "Karakter menjawab…",
+      "dialogue_add": "Tambah pertukaran",
+      "dialogue_remove": "Hapus pertukaran",
+      "lore_label": "Latar",
+      "lore_hint": "Fakta tentang dunia karakter. Mengalah pada memori yang disematkan saat anggaran ketat.",
+      "lore_placeholder": "mis. Menjaga mercusuar di atas laut yang tenang",
+      "lore_add": "Tambah latar",
+      "lore_remove": "Hapus latar",
+      "tools_label": "Izin alat",
+      "tools_browser": "Izinkan alat browser (untuk alat /chat, #21)",
+      "tools_code": "Izinkan eksekusi kode (untuk alat /chat, #21)"
     },
     "message": {
       "copy": "Salin",
@@ -1035,6 +1076,22 @@
       "banner_title": "Penyimpanan browser tidak tersedia",
       "banner_body": "Chat tidak dapat disimpan saat ini. Pesanmu tetap ada di memori — belum ada yang hilang. Kosongkan ruang atau izinkan penyimpanan situs, lalu coba lagi.",
       "retry": "Coba simpan lagi"
+    },
+    "memory": {
+      "title": "Memori {{name}}",
+      "desc": "Fakta yang diingat hanya untuk karakter ini. Fakta tersemat selalu disertakan; lainnya diingat via kata kunci. Tak pernah dibagikan.",
+      "add_label": "Ingat fakta",
+      "add_placeholder": "mis. Suka ritual teh di hari hujan",
+      "add_btn": "Ingat",
+      "empty": "Belum ada fakta — tambahkan yang pertama di atas.",
+      "pin_btn": "Sematkan",
+      "unpin_btn": "Lepas",
+      "edit_btn": "Ubah",
+      "save_btn": "Simpan",
+      "cancel_btn": "Batal",
+      "delete_btn": "Hapus",
+      "close_btn": "Tutup",
+      "add_failed": "Fakta itu tidak dapat disimpan."
     }
   }
 }

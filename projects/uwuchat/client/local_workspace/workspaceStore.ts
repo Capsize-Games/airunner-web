@@ -6,6 +6,10 @@
  * `storage.ts` (localStorage/sessionStorage).
  */
 
+import {
+  deleteAvatarDatabase,
+  revokeAllAvatarUrls,
+} from "./avatarStore";
 import { STARTER_CHARACTERS } from "./defaults";
 import {
   STORE_CHARACTERS,
@@ -20,13 +24,16 @@ import {
 } from "./idb";
 import type { ThreadMeta } from "./idb";
 import { notifyLocalTabs } from "./localSync";
+import { readAllFacts, readAllSummaries } from "./memory";
 import { buildInitialThreads, normalizeImportedWorkspace } from "./sanitize";
 import { loadStoredProvider } from "./storage";
 import {
   ALL_LOCAL_KEYS,
   KEY_CHARS,
+  KEY_MEMORIES,
   KEY_MIGRATED,
   KEY_SESSION_API_KEY,
+  KEY_SUMMARIES,
   KEY_THREADS,
   readStorageJson,
   writeStorageJson,
@@ -64,6 +71,8 @@ export async function migrateLegacyToIDB(): Promise<boolean> {
     JSON.stringify({ characters: legacyChars, threads: legacyThreads }),
   );
   await saveWorkspaceToIDB(normalized.characters, normalized.threads, {});
+  writeStorageJson(KEY_MEMORIES, normalized.memories);
+  writeStorageJson(KEY_SUMMARIES, normalized.summaries);
   try {
     window.localStorage.removeItem(KEY_CHARS);
     window.localStorage.removeItem(KEY_THREADS);
@@ -157,6 +166,12 @@ export async function clearAllBrowserUwUChatData(): Promise<void> {
   } catch {
     // Fall through to key removal; IDB may be unavailable in this context.
   }
+  revokeAllAvatarUrls();
+  try {
+    await deleteAvatarDatabase();
+  } catch {
+    // Avatar store may be unavailable; keys are still removed below.
+  }
   try {
     for (const key of ALL_LOCAL_KEYS) {
       window.localStorage.removeItem(key);
@@ -217,6 +232,8 @@ export async function exportBrowserWorkspaceJson(
     exportedAt: new Date().toISOString(),
     characters,
     threads,
+    memories: readAllFacts(),
+    summaries: readAllSummaries(),
     provider: includeApiKey ? provider : { ...provider, apiKey: undefined },
   };
   return JSON.stringify(payload, null, 2);

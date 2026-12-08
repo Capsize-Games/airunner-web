@@ -15,6 +15,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkMath from "remark-math";
 import { messageText } from "../../local_workspace/types";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
+import CharacterAvatar from "./CharacterAvatar";
 import styles from "./LocalChatWorkspace.module.css";
 import { GFM_PLUGINS } from "../../utils/markdownPlugins";
 
@@ -107,15 +108,7 @@ export default function LocalMessageBubble(props: Props) {
   const body = messageText(message);
   return (
     <div className={rowClass} id={`msg-${message.id}`}>
-      {!isUser && (
-        <div
-          className={styles.avatar}
-          style={{ background: props.character.accent }}
-          aria-hidden="true"
-        >
-          {props.character.name.slice(0, 1).toUpperCase()}
-        </div>
-      )}
+      {!isUser && <CharacterAvatar character={props.character} />}
       <div style={{ minWidth: 0 }}>
         <div className={bubbleClass} role={message.error ? "alert" : undefined}>
           {editing ? (

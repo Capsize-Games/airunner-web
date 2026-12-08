@@ -15,6 +15,7 @@ import styles from "./LocalChatWorkspace.module.css";
 import LocalSidebar from "./LocalSidebar";
 import LocalThreadView from "./LocalThreadView";
 import LocalThreadTools from "./LocalThreadTools";
+import MemoryPanel from "./MemoryPanel";
 
 export default function LocalChatWorkspace() {
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export default function LocalChatWorkspace() {
   }>({ open: false, editing: null });
   const [statusNote, setStatusNote] = useState("");
   const [crisisVisible, setCrisisVisible] = useState(false);
+  const [showMemory, setShowMemory] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const char = ws.activeCharacter;
@@ -166,6 +168,7 @@ export default function LocalChatWorkspace() {
           onEditCharacter={() => setCharModal({ open: true, editing: char })}
           onClearThread={() => char && ws.clearThread(char)}
           onOpenProvider={() => setShowProvider(true)}
+          onOpenMemory={() => setShowMemory(true)}
         />
 
         <LocalChatBanners
@@ -241,6 +244,13 @@ export default function LocalChatWorkspace() {
         }
         onDeleteCharacter={ws.deleteCharacter}
       />
+      {showMemory && char && (
+        <MemoryPanel
+          characterId={char.id}
+          characterName={char.name}
+          onClose={() => setShowMemory(false)}
+        />
+      )}
     </div>
   );
 }

@@ -17,11 +17,7 @@ function isPrivateOrLoopbackHost(hostname: string): boolean {
   return false;
 }
 
-export function validateDirectBaseUrl(
-  kind: LocalProviderKind,
-  rawUrl: string,
-): string {
-  if (kind === "openrouter") return DEFAULT_ENDPOINTS.openrouter;
+function parseDirectUrl(kind: LocalProviderKind, rawUrl: string): URL {
   const candidate = (rawUrl || DEFAULT_ENDPOINTS[kind]).trim();
   let parsed: URL;
   try {
@@ -40,6 +36,29 @@ export function validateDirectBaseUrl(
       "Local engine URL must target loopback (127.0.0.1 / localhost) or private LAN.",
     );
   }
+  return parsed;
+}
+
+/**
+ * Validated origin (no trailing path) for native `/api/v1/*` endpoints.
+ * OpenRouter has no native endpoints, so its default origin is returned.
+ */
+export function validateDirectOrigin(
+  kind: LocalProviderKind,
+  rawUrl: string,
+): string {
+  if (kind === "openrouter") {
+    return new URL(DEFAULT_ENDPOINTS.openrouter).origin;
+  }
+  return parseDirectUrl(kind, rawUrl).origin;
+}
+
+export function validateDirectBaseUrl(
+  kind: LocalProviderKind,
+  rawUrl: string,
+): string {
+  if (kind === "openrouter") return DEFAULT_ENDPOINTS.openrouter;
+  const parsed = parseDirectUrl(kind, rawUrl);
   const clean = `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
   return clean.endsWith("/v1") ? clean : `${clean}/v1`;
 }

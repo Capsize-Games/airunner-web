@@ -18,6 +18,7 @@ import type {
 import { messageText } from "../../local_workspace/types";
 import { stripMarkdownPreview } from "../../utils/stripMarkdownPreview";
 import { LanguageSwitcher } from "../layout/LanguageSwitcher";
+import CharacterAvatar from "./CharacterAvatar";
 import styles from "./LocalChatWorkspace.module.css";
 
 interface Props {
@@ -142,13 +143,7 @@ export default function LocalSidebar(props: Props) {
                 props.onCloseMobile();
               }}
             >
-              <span
-                className={styles.avatar}
-                style={{ background: char.accent }}
-                aria-hidden="true"
-              >
-                {char.name.slice(0, 1).toUpperCase()}
-              </span>
+              <CharacterAvatar character={char} />
               <span className={styles.rosterText}>
                 <span className={styles.rosterName}>{char.name}</span>
                 <span className={styles.rosterPreview}>{last}</span>

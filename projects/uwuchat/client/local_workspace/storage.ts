@@ -5,11 +5,17 @@ import {
   RETIRED_OPENROUTER_MODELS,
 } from "./defaults";
 import type {
+  LocalCharacter,
   LocalConsent,
   LocalProviderConfig,
 } from "./types";
 
-export { buildInitialThreads, normalizeImportedWorkspace } from "./sanitize";
+export {
+  buildInitialThreads,
+  migrateLocalCharacter,
+  normalizeImportedWorkspace,
+} from "./sanitize";
+import { migrateLocalCharacter } from "./sanitize";
 import {
   ALL_LOCAL_KEYS,
   KEY_ACTIVE_ID,
@@ -85,6 +91,13 @@ export function persistStoredProvider(next: LocalProviderConfig): void {
       // Ignore sessionStorage exceptions.
     }
   }
+}
+
+/** Fill empty v2 defaults for characters stored before CharacterCard v2. */
+export function loadStoredCharacters(): LocalCharacter[] {
+  return readStorageJson<LocalCharacter[]>(KEY_CHARS, []).map(
+    migrateLocalCharacter,
+  );
 }
 
 export function loadStoredConsent(): LocalConsent {

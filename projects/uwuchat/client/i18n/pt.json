@@ -924,7 +924,9 @@
       "model_btn": "Modelo",
       "edit_title": "Editar personagem",
       "clear_title": "Reiniciar conversa",
-      "model_title": "Configurar modelo"
+      "model_title": "Configurar modelo",
+      "memory_btn": "Memória",
+      "memory_title": "Memória do personagem"
     },
     "composer": {
       "placeholder": "Mensagem para {{name}} (IA)…",
@@ -983,7 +985,17 @@
       "test_btn": "Testar Conexão",
       "testing_btn": "Testando…",
       "cancel_btn": "Cancelar",
-      "save_btn": "Salvar e Usar"
+      "save_btn": "Salvar e Usar",
+      "memory_title": "Contexto e memória",
+      "memory_desc": "Prompts limitados e memória por personagem. Nada é executado em segundo plano sem sua permissão.",
+      "auto_summarize_label": "Permitir que meu provedor resuma chats longos (usa minha chave/créditos)",
+      "auto_summarize_hint": "Desativado por padrão. Quando ativado, trechos antigos são resumidos pelo seu provedor — isso consome créditos BYOK.",
+      "summarizer_model_label": "Modelo resumidor mais barato (opcional)",
+      "summarizer_model_hint": "ex.: openai/gpt-4o-mini",
+      "context_override_label": "Substituir janela de contexto (tokens, opcional)",
+      "context_override_hint": "Vazio usa o contexto detectado, ou 8192 se desconhecido.",
+      "capabilities_title": "Capacidades detectadas do modelo",
+      "capabilities_empty": "Teste a conexão para detectar tamanho de contexto, visão, ferramentas e preços."
     },
     "character": {
       "create_title": "Criar Personagem de IA",
@@ -1004,7 +1016,36 @@
       "save_btn": "Salvar Personagem",
       "default_tagline": "Companheiro de IA personalizado",
       "default_prompt": "Você é {{name}}, um personagem de IA amigável para entretenimento criativo.",
-      "default_greeting": "Oi! Eu sou {{name}}. Sobre o que vamos conversar hoje?"
+      "default_greeting": "Oi! Eu sou {{name}}. Sobre o que vamos conversar hoje?",
+      "avatar_label": "Imagem do avatar",
+      "avatar_hint": "JPEG, PNG ou WebP quadrado de até 8 MB. SVG e HTML são bloqueados. Salvo em privado neste navegador.",
+      "avatar_choose": "Escolher imagem",
+      "avatar_remove": "Remover",
+      "avatar_err_too_large": "A imagem é grande demais (máx. 8 MB).",
+      "avatar_err_bad_type": "Tipo de imagem não suportado — use JPEG, PNG ou WebP.",
+      "avatar_err_bad_bytes": "O conteúdo não é uma imagem JPEG, PNG ou WebP válida.",
+      "avatar_err_blocked_svg_html": "Envios de SVG e HTML são bloqueados por segurança.",
+      "template_label": "Começar de um modelo",
+      "template_hint": "Modelos reutilizam as listas de características do criador UwU. Escolher preenche a persona; Gerar escreve bio e saudação.",
+      "template_none": "Sem modelo",
+      "generate_bio_btn": "Gerar bio e saudação",
+      "generate_hint": "Usa seu provedor conectado para redigir bio e saudação a partir do modelo.",
+      "generating_bio": "Gerando…",
+      "generate_failed": "Não foi possível gerar — verifique a conexão e tente de novo.",
+      "dialogue_label": "Diálogo de exemplo",
+      "dialogue_hint": "Trocas curtas que mostram como o personagem fala. Só para este personagem, dentro do orçamento de tokens.",
+      "dialogue_user_ph": "Você diz…",
+      "dialogue_asst_ph": "O personagem responde…",
+      "dialogue_add": "Adicionar troca",
+      "dialogue_remove": "Remover troca",
+      "lore_label": "História",
+      "lore_hint": "Fatos sobre o mundo do personagem. Cedem a memórias fixadas com orçamento apertado.",
+      "lore_placeholder": "ex.: Guarda um farol sobre um mar tranquilo",
+      "lore_add": "Adicionar história",
+      "lore_remove": "Remover história",
+      "tools_label": "Permissões de ferramentas",
+      "tools_browser": "Permitir ferramentas do navegador (para ferramentas do /chat, #21)",
+      "tools_code": "Permitir execução de código (para ferramentas do /chat, #21)"
     },
     "message": {
       "copy": "Copiar",
@@ -1035,6 +1076,22 @@
       "banner_title": "Armazenamento do navegador indisponível",
       "banner_body": "Os chats não podem ser salvos agora. Suas mensagens permanecem na memória — nada foi perdido. Libere espaço ou permita o armazenamento do site e tente de novo.",
       "retry": "Tentar salvar"
+    },
+    "memory": {
+      "title": "Memória de {{name}}",
+      "desc": "Fatos lembrados apenas para este personagem. Os fixados entram sempre; os demais são lembrados por palavra-chave. Nunca compartilhados.",
+      "add_label": "Lembrar um fato",
+      "add_placeholder": "ex.: Adora rituais de chá em dias de chuva",
+      "add_btn": "Lembrar",
+      "empty": "Ainda sem fatos — adicione o primeiro acima.",
+      "pin_btn": "Fixar",
+      "unpin_btn": "Soltar",
+      "edit_btn": "Editar",
+      "save_btn": "Salvar",
+      "cancel_btn": "Cancelar",
+      "delete_btn": "Excluir",
+      "close_btn": "Fechar",
+      "add_failed": "Não foi possível salvar esse fato."
     }
   }
 }

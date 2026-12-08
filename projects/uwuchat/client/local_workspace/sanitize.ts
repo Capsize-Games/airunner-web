@@ -1,10 +1,14 @@
-import { CHARACTER_ACCENTS } from "./defaults";
+import { CHARACTER_ACCENTS, EMPTY_TOOL_PERMISSIONS } from "./defaults";
 import { messageText } from "./types";
+import { sanitizeFacts, sanitizeSummaries } from "./sanitizeMemory";
 import type {
+  ExampleDialogue,
   LocalCharacter,
   LocalMessage,
   LocalWorkspaceBackup,
+  MemoryFact,
   MessagePart,
+  ThreadSummary,
 } from "./types";
 
 const MAX_IMPORT_CHARS = 5_000_000;
@@ -114,6 +118,40 @@ function sanitizeMessage(raw: unknown, charId: string, idx: number): LocalMessag
   return out;
 }
 
+function sanitizeDialogues(raw: unknown): ExampleDialogue[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ExampleDialogue[] = [];
+  for (const entry of raw.slice(0, 20)) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const pair = entry as Record<string, unknown>;
+    if (typeof pair.user !== "string" || typeof pair.assistant !== "string") {
+      continue;
+    }
+    const user = pair.user.trim().slice(0, 2000);
+    const assistant = pair.assistant.trim().slice(0, 2000);
+    if (user && assistant) out.push({ user, assistant });
+  }
+  return out;
+}
+
+function sanitizeLore(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const entry of raw.slice(0, 50)) {
+    if (typeof entry !== "string") continue;
+    const line = entry.trim().slice(0, 1000);
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+function sanitizeIdRef(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const clean = raw.trim();
+  if (!clean || RESERVED_IDS.has(clean) || clean.length > 96) return undefined;
+  return clean;
+}
+
 function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const item = raw as Record<string, unknown>;
@@ -123,6 +161,10 @@ function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
     typeof item.accent === "string" && HEX_COLOR_RE.test(item.accent.trim())
       ? item.accent.trim()
       : CHARACTER_ACCENTS[idx % CHARACTER_ACCENTS.length];
+  const perms =
+    item.toolPermissions && typeof item.toolPermissions === "object"
+      ? (item.toolPermissions as Record<string, unknown>)
+      : {};
   return {
     id: safeId(item.id, "imported", idx),
     name: name.slice(0, 80),
@@ -143,6 +185,39 @@ function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
         ? item.createdAt
         : new Date().toISOString(),
     isStarter: Boolean(item.isStarter),
+    avatarBlobId: sanitizeIdRef(item.avatarBlobId),
+    voiceId:
+      typeof item.voiceId === "string"
+        ? item.voiceId.trim().slice(0, 120) || undefined
+        : undefined,
+    exampleDialogues: sanitizeDialogues(item.exampleDialogues),
+    lore: sanitizeLore(item.lore),
+    toolPermissions: {
+      browserTools: perms.browserTools === true,
+      codeExecution: perms.codeExecution === true,
+    },
+    updatedAt:
+      typeof item.updatedAt === "string" && item.updatedAt
+        ? item.updatedAt
+        : new Date().toISOString(),
+    deletedAt:
+      typeof item.deletedAt === "string" && item.deletedAt
+        ? item.deletedAt
+        : undefined,
+  };
+}
+
+/** Fill empty v2 defaults for characters stored before CharacterCard v2. */
+export function migrateLocalCharacter(char: LocalCharacter): LocalCharacter {
+  return {
+    ...char,
+    avatarBlobId: char.avatarBlobId ?? undefined,
+    voiceId: char.voiceId ?? undefined,
+    exampleDialogues: char.exampleDialogues ?? [],
+    lore: char.lore ?? [],
+    toolPermissions: char.toolPermissions ?? { ...EMPTY_TOOL_PERMISSIONS },
+    updatedAt: char.updatedAt ?? char.createdAt,
+    deletedAt: char.deletedAt ?? undefined,
   };
 }
 
@@ -186,6 +261,8 @@ export function buildInitialThreads(
 export function normalizeImportedWorkspace(raw: string): {
   characters: LocalCharacter[];
   threads: Record<string, LocalMessage[]>;
+  memories: MemoryFact[];
+  summaries: ThreadSummary[];
 } {
   if (raw.length > MAX_IMPORT_CHARS) {
     throw new Error("Backup file exceeds the 5 MB safety limit.");
@@ -224,9 +301,14 @@ export function normalizeImportedWorkspace(raw: string): {
       threads[ch.id] = sanitizeThreadList(rawThreads[ch.id], ch.id);
     }
   }
+  const ids = new Set(characters.map((c) => c.id));
   return {
     characters,
     threads: buildInitialThreads(characters, threads),
+    memories: sanitizeFacts(obj.memories).filter((f) => ids.has(f.characterId)),
+    summaries: sanitizeSummaries(obj.summaries).filter((s) =>
+      ids.has(s.characterId),
+    ),
   };
 }
 
