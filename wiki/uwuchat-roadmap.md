@@ -306,6 +306,12 @@ and the next useful step. Distinguish source changes, passing tests, installed
 packages, and observed runtime behavior. Avoid marking planned capabilities
 as shipped or broadening a local milestone into a production launch.
 
+Phase 3 spike reports (2026-12-08, issues #26/#27/#28, owner go/no-go
+pending — features remain planned, not shipped):
+[living-world spike](uwuchat-spike-26-living-world.md),
+[ghost-companion spike](uwuchat-spike-27-ghost-companion.md),
+[desktop-awareness design](uwuchat-spike-28-desktop-awareness.md).
+
 Related design references: [essential-features architecture](uwuchat-essential-features-architecture.md)
 (tracked by GitHub epic #14), [conversation architecture](../plans/uwuchat-conversation-architecture.md),
 [edge/cloud deployment](../plans/edge-cloud-deployment-architecture.md), and
