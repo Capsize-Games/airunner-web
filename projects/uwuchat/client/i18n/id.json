@@ -899,7 +899,8 @@
     "response_time": "Kami menanggapi semua permintaan privasi dalam 30 hari.",
     "export_failed": "Gagal mengekspor data akun.",
     "delete_failed": "Penghapusan gagal.",
-    "not_authenticated": "Belum terautentikasi"
+    "not_authenticated": "Belum terautentikasi",
+    "local_loading": "Mengukur penyimpanan browser…"
   },
   "localChat": {
     "sidebar": {
@@ -958,7 +959,7 @@
       "terms_link": "Ketentuan Layanan",
       "and_word": "dan",
       "privacy_link": "Kebijakan Privasi",
-      "check_terms_suffix": ", serta memahami bahwa obrolan dan kunci API saya hanya ada di penyimpanan lokal browser saya kecuali saya mengekspor cadangan.",
+      "check_terms_suffix": ", serta memahami bahwa chat saya (disimpan di IndexedDB) dan pengaturan hanya ada di browser ini kecuali saya mengekspor cadangan.",
       "back_home": "Kembali ke Beranda",
       "enter_chat": "Masuk Obrolan Privat"
     },
@@ -1004,6 +1005,36 @@
       "default_tagline": "Pendamping AI kustom",
       "default_prompt": "Kamu adalah {{name}}, karakter AI yang ramah untuk hiburan kreatif.",
       "default_greeting": "Hai! Aku {{name}}. Kita mau ngobrol soal apa hari ini?"
+    },
+    "message": {
+      "copy": "Salin",
+      "copied": "Disalin",
+      "edit": "Edit",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "delete": "Hapus",
+      "delete_confirm": "Hapus pesan ini? Pesan tetap menjadi tombstone pribadi untuk sinkronisasi dan disembunyikan dari chat.",
+      "retry": "Coba lagi",
+      "regenerate": "Regenerasi dari sini",
+      "branch": "Cabang {{n}}",
+      "branch_main": "Utama",
+      "edited": "(diedit)",
+      "empty_error": "Pesan tidak boleh kosong."
+    },
+    "search": {
+      "label": "Cari",
+      "placeholder": "Cari pesan…",
+      "global": "Semua karakter",
+      "no_results": "Tidak ada hasil.",
+      "results": "{{current}} dari {{count}}",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "close": "Tutup pencarian"
+    },
+    "storage": {
+      "banner_title": "Penyimpanan browser tidak tersedia",
+      "banner_body": "Chat tidak dapat disimpan saat ini. Pesanmu tetap ada di memori — belum ada yang hilang. Kosongkan ruang atau izinkan penyimpanan situs, lalu coba lagi.",
+      "retry": "Coba simpan lagi"
     }
   }
 }

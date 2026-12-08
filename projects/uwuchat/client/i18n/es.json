@@ -899,7 +899,8 @@
     "response_time": "Respondemos a todas las solicitudes en un plazo de 30 días.",
     "export_failed": "No se pudieron exportar los datos de la cuenta.",
     "delete_failed": "Error al eliminar la cuenta.",
-    "not_authenticated": "No autenticado"
+    "not_authenticated": "No autenticado",
+    "local_loading": "Midiendo el almacenamiento del navegador…"
   },
   "localChat": {
     "sidebar": {
@@ -958,7 +959,7 @@
       "terms_link": "Términos de Servicio",
       "and_word": "y la",
       "privacy_link": "Política de Privacidad",
-      "check_terms_suffix": ", y entiendo que mis chats y claves API viven solo en el almacenamiento local de mi navegador salvo que exporte una copia.",
+      "check_terms_suffix": ", y entiendo que mis chats (guardados en IndexedDB) y ajustes solo viven en este navegador salvo que exporte una copia.",
       "back_home": "Volver al Inicio",
       "enter_chat": "Entrar al Chat Privado"
     },
@@ -1004,6 +1005,36 @@
       "default_tagline": "Compañero IA personalizado",
       "default_prompt": "Eres {{name}}, un personaje de IA amigable para entretenimiento creativo.",
       "default_greeting": "¡Hola! Soy {{name}}. ¿De qué te gustaría hablar hoy?"
+    },
+    "message": {
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "delete_confirm": "¿Eliminar este mensaje? Quedará como tumba privada para sincronización y se ocultará del chat.",
+      "retry": "Reintentar",
+      "regenerate": "Regenerar desde aquí",
+      "branch": "Rama {{n}}",
+      "branch_main": "Principal",
+      "edited": "(editado)",
+      "empty_error": "El mensaje no puede estar vacío."
+    },
+    "search": {
+      "label": "Buscar",
+      "placeholder": "Buscar mensajes…",
+      "global": "Todos los personajes",
+      "no_results": "Sin resultados.",
+      "results": "{{current}} de {{count}}",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "close": "Cerrar búsqueda"
+    },
+    "storage": {
+      "banner_title": "Almacenamiento del navegador no disponible",
+      "banner_body": "Los chats no se pueden guardar ahora. Tus mensajes permanecen en memoria — nada se ha perdido. Libera espacio o permite el almacenamiento del sitio e inténtalo de nuevo.",
+      "retry": "Reintentar guardar"
     }
   }
 }

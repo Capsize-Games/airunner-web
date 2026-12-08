@@ -899,7 +899,8 @@
     "response_time": "모든 개인정보 문의는 30일 이내에 답변합니다.",
     "export_failed": "계정 데이터를 내보내지 못했습니다.",
     "delete_failed": "삭제에 실패했습니다.",
-    "not_authenticated": "인증되지 않았습니다"
+    "not_authenticated": "인증되지 않았습니다",
+    "local_loading": "브라우저 저장소 측정 중…"
   },
   "localChat": {
     "sidebar": {
@@ -958,7 +959,7 @@
       "terms_link": "이용약관",
       "and_word": "및",
       "privacy_link": "개인정보 처리방침",
-      "check_terms_suffix": "에 동의하며, 백업을 내보내지 않는 한 채팅과 API 키가 브라우저의 로컬 저장소에만 보관됨을 이해합니다.",
+      "check_terms_suffix": " 에 동의하며, 백업을 내보내지 않는 한 내 채팅(IndexedDB에 저장)과 설정은 이 브라우저에만 존재함을 이해합니다.",
       "back_home": "홈으로",
       "enter_chat": "프라이빗 채팅 시작"
     },
@@ -1004,6 +1005,36 @@
       "default_tagline": "사용자 지정 AI 컴패니언",
       "default_prompt": "당신은 {{name}}이며, 창의적인 엔터테인먼트를 위한 친근한 AI 캐릭터입니다.",
       "default_greeting": "안녕! 나는 {{name}}이야. 오늘 어떤 이야기를 나눠볼까?"
+    },
+    "message": {
+      "copy": "복사",
+      "copied": "복사됨",
+      "edit": "편집",
+      "save": "저장",
+      "cancel": "취소",
+      "delete": "삭제",
+      "delete_confirm": "이 메시지를 삭제할까요? 동기화용 비공개 툴스톤으로 남아 채팅에서 숨겨집니다.",
+      "retry": "다시 시도",
+      "regenerate": "여기부터 다시 생성",
+      "branch": "분기 {{n}}",
+      "branch_main": "메인",
+      "edited": "(편집됨)",
+      "empty_error": "메시지는 비워 둘 수 없습니다."
+    },
+    "search": {
+      "label": "검색",
+      "placeholder": "메시지 검색…",
+      "global": "모든 캐릭터",
+      "no_results": "일치 없음.",
+      "results": "{{count}}개 중 {{current}}",
+      "prev": "이전 일치",
+      "next": "다음 일치",
+      "close": "검색 닫기"
+    },
+    "storage": {
+      "banner_title": "브라우저 저장소를 사용할 수 없음",
+      "banner_body": "지금 채팅을 저장할 수 없습니다. 메시지는 메모리에 유지됩니다. 공간을 확보하거나 사이트 저장을 허용한 뒤 다시 시도하세요.",
+      "retry": "다시 저장"
     }
   }
 }

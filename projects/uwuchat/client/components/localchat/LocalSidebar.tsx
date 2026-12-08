@@ -15,6 +15,7 @@ import type {
   LocalMessage,
   LocalProviderConfig,
 } from "../../local_workspace/types";
+import { messageText } from "../../local_workspace/types";
 import { stripMarkdownPreview } from "../../utils/stripMarkdownPreview";
 import { LanguageSwitcher } from "../layout/LanguageSwitcher";
 import styles from "./LocalChatWorkspace.module.css";
@@ -125,7 +126,8 @@ export default function LocalSidebar(props: Props) {
       <div className={styles.roster}>
         {props.characters.map((char) => {
           const list = props.threads[char.id] ?? [];
-          const rawLast = list[list.length - 1]?.content ?? char.tagline;
+          const lastMsg = list[list.length - 1];
+          const rawLast = lastMsg ? messageText(lastMsg) : char.tagline;
           const last = stripMarkdownPreview(rawLast);
           const active = char.id === props.activeId;
           return (

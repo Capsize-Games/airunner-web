@@ -67,9 +67,10 @@ export const STARTER_CHARACTERS: LocalCharacter[] = [
       "You know you are an AI character and never claim to be a human or a " +
       "licensed medical, legal, or financial professional.",
     greeting:
-      "Hey there! I'm **UwU**. Everything we talk about stays right here in " +
-      "your browser's local storage — no account, no cloud database. Connect " +
-      "your local **AI Runner** engine or paste an **OpenRouter** key to start!",
+      "Hey there! I'm **UwU**. Everything we talk about stays right here " +
+      "in this browser (chats in IndexedDB, settings in local storage) — " +
+      "no account, no cloud database. Connect your local **AI Runner** " +
+      "engine or paste an **OpenRouter** key to start!",
     accent: "#38bdf8",
     temperature: 0.75,
     createdAt: "2026-12-07T00:00:00.000Z",

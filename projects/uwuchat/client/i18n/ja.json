@@ -899,7 +899,8 @@
     "response_time": "すべてのプライバシー問い合わせには30日以内に回答いたします。",
     "export_failed": "アカウントデータの書き出しに失敗しました。",
     "delete_failed": "削除に失敗しました。",
-    "not_authenticated": "認証されていません"
+    "not_authenticated": "認証されていません",
+    "local_loading": "ブラウザストレージを測定中…"
   },
   "localChat": {
     "sidebar": {
@@ -958,7 +959,7 @@
       "terms_link": "利用規約",
       "and_word": "および",
       "privacy_link": "プライバシーポリシー",
-      "check_terms_suffix": "に同意し、バックアップを書き出さない限りチャットとAPIキーはブラウザのローカルストレージにのみ保存されることを理解しました。",
+      "check_terms_suffix": "に同意し、バックアップを書き出さない限りチャット（IndexedDBに保存）や設定はこのブラウザ内にのみ存在することを理解しました。",
       "back_home": "ホームに戻る",
       "enter_chat": "プライベートチャットへ"
     },
@@ -1004,6 +1005,36 @@
       "default_tagline": "カスタムAIコンパニオン",
       "default_prompt": "あなたは{{name}}です。創作エンターテインメント向けの親しみやすいAIキャラクターとして振る舞ってください。",
       "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？"
+    },
+    "message": {
+      "copy": "コピー",
+      "copied": "コピー済み",
+      "edit": "編集",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "delete": "削除",
+      "delete_confirm": "このメッセージを削除しますか？同期用のプライベートな墓標として残り、チャットでは非表示になります。",
+      "retry": "再試行",
+      "regenerate": "ここから再生成",
+      "branch": "ブランチ {{n}}",
+      "branch_main": "メイン",
+      "edited": "（編集済み）",
+      "empty_error": "メッセージは空にできません。"
+    },
+    "search": {
+      "label": "検索",
+      "placeholder": "メッセージを検索…",
+      "global": "全キャラクター",
+      "no_results": "一致なし。",
+      "results": "{{count}} 件中 {{current}}",
+      "prev": "前の一致",
+      "next": "次の一致",
+      "close": "検索を閉じる"
+    },
+    "storage": {
+      "banner_title": "ブラウザストレージが利用できません",
+      "banner_body": "チャットを今保存できません。メッセージはメモリ内に保持されています。空き容量を確保するかサイトの保存を許可して再試行してください。",
+      "retry": "保存を再試行"
     }
   }
 }
