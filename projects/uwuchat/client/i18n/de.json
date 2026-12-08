@@ -906,7 +906,8 @@
     "response_time": "Wir beantworten alle Datenschutzanfragen innerhalb von 30 Tagen.",
     "export_failed": "Kontodaten konnten nicht exportiert werden.",
     "delete_failed": "Löschung fehlgeschlagen.",
-    "not_authenticated": "Nicht angemeldet"
+    "not_authenticated": "Nicht angemeldet",
+    "local_loading": "Browserspeicher wird gemessen…"
   },
   "localChat": {
     "sidebar": {
@@ -965,7 +966,7 @@
       "terms_link": "Nutzungsbedingungen",
       "and_word": "und die",
       "privacy_link": "Datenschutzerklärung",
-      "check_terms_suffix": " und verstehe, dass meine Chats und API-Schlüssel nur im lokalen Speicher meines Browsers liegen, sofern ich kein Backup exportiere.",
+      "check_terms_suffix": ", und verstehe, dass meine Chats (in IndexedDB gespeichert) und Einstellungen nur in diesem Browser liegen, sofern ich kein Backup exportiere.",
       "back_home": "Zur Startseite",
       "enter_chat": "Privaten Chat öffnen"
     },
@@ -1011,6 +1012,36 @@
       "default_tagline": "Eigener KI-Begleiter",
       "default_prompt": "Du bist {{name}}, ein freundlicher KI-Charakter zur kreativen Unterhaltung.",
       "default_greeting": "Hi! Ich bin {{name}}. Worüber wollen wir heute sprechen?"
+    },
+    "message": {
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "delete_confirm": "Diese Nachricht löschen? Sie bleibt als privater Tombstone für Sync erhalten und wird im Chat ausgeblendet.",
+      "retry": "Wiederholen",
+      "regenerate": "Ab hier neu generieren",
+      "branch": "Zweig {{n}}",
+      "branch_main": "Haupt",
+      "edited": "(bearbeitet)",
+      "empty_error": "Nachricht darf nicht leer sein."
+    },
+    "search": {
+      "label": "Suche",
+      "placeholder": "Nachrichten suchen…",
+      "global": "Alle Charaktere",
+      "no_results": "Keine Treffer.",
+      "results": "{{current}} von {{count}}",
+      "prev": "Vorheriger Treffer",
+      "next": "Nächster Treffer",
+      "close": "Suche schließen"
+    },
+    "storage": {
+      "banner_title": "Browserspeicher nicht verfügbar",
+      "banner_body": "Chats können gerade nicht gespeichert werden. Deine Nachrichten bleiben im Speicher — nichts geht verloren. Gib Speicher frei oder erlaube Website-Speicher und versuche es erneut.",
+      "retry": "Speichern wiederholen"
     }
   }
 }

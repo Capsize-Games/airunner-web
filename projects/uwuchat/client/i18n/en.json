@@ -1096,7 +1096,8 @@
     "response_time": "We respond to all privacy inquiries within 30 days.",
     "export_failed": "Failed to export account data.",
     "delete_failed": "Deletion failed.",
-    "not_authenticated": "Not authenticated"
+    "not_authenticated": "Not authenticated",
+    "local_loading": "Measuring browser storage…"
   },
   "localChat": {
     "sidebar": {
@@ -1155,7 +1156,7 @@
       "terms_link": "Terms of Service",
       "and_word": "and",
       "privacy_link": "Privacy Policy",
-      "check_terms_suffix": ", and understand my chats and API keys live only in my browser's local storage unless I export a backup.",
+      "check_terms_suffix": ", and understand my chats (stored in IndexedDB) and settings live only in this browser unless I export a backup.",
       "back_home": "Back to Home",
       "enter_chat": "Enter Private Chat"
     },
@@ -1201,6 +1202,36 @@
       "default_tagline": "Custom AI companion",
       "default_prompt": "You are {{name}}, a friendly AI character for creative entertainment.",
       "default_greeting": "Hi! I'm {{name}}. What should we talk about today?"
+    },
+    "message": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "delete_confirm": "Delete this message? It stays as a private tombstone for sync and is hidden from the chat.",
+      "retry": "Retry",
+      "regenerate": "Regenerate from here",
+      "branch": "Branch {{n}}",
+      "branch_main": "Main",
+      "edited": "(edited)",
+      "empty_error": "Message cannot be empty."
+    },
+    "search": {
+      "label": "Search",
+      "placeholder": "Search messages…",
+      "global": "All characters",
+      "no_results": "No matches.",
+      "results": "{{current}} of {{count}}",
+      "prev": "Previous match",
+      "next": "Next match",
+      "close": "Close search"
+    },
+    "storage": {
+      "banner_title": "Browser storage unavailable",
+      "banner_body": "Chats cannot be saved right now. Your messages stay in memory — nothing is lost yet. Free space or allow site storage, then retry.",
+      "retry": "Retry save"
     }
   }
 }

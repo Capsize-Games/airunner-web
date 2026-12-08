@@ -5,15 +5,10 @@ import {
   DEFAULT_PROVIDER,
   STARTER_CHARACTERS,
 } from "../local_workspace/defaults";
+import { listBranches, visibleMessages } from "../local_workspace/messageOps";
 import {
   KEY_ACTIVE_ID,
-  KEY_CHARS,
   KEY_CONSENT,
-  KEY_THREADS,
-  buildInitialThreads,
-  clearAllBrowserUwUChatData,
-  estimateBrowserUwUChatBytes,
-  exportBrowserWorkspaceJson,
   hasStoredUwUChatData,
   loadStoredConsent,
   loadStoredProvider,
@@ -22,57 +17,110 @@ import {
   readStorageJson,
   writeStorageJson,
 } from "../local_workspace/storage";
+import {
+  clearAllBrowserUwUChatData,
+  exportBrowserWorkspaceJson,
+  loadWorkspaceFromIDB,
+  migrateLegacyToIDB,
+} from "../local_workspace/workspaceStore";
 import type {
-  LocalCharacter,
   LocalConsent,
   LocalMessage,
   LocalProviderConfig,
 } from "../local_workspace/types";
+import { useLocalCharacters } from "./useLocalCharacters";
+import { useLocalPersistence } from "./useLocalPersistence";
+import { useLocalThreadOps } from "./useLocalThreadOps";
 
 export {
   clearAllBrowserUwUChatData,
-  estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
-};
+} from "../local_workspace/workspaceStore";
+export { estimateBrowserUwUChatBytes } from "../local_workspace/workspaceStore";
 
 export function useLocalWorkspace() {
   const { t } = useTranslation();
   const [persisted, setPersisted] = useState<boolean>(hasStoredUwUChatData);
-
-  const [characters, setCharacters] = useState<LocalCharacter[]>(() => {
-    const saved = readStorageJson<LocalCharacter[]>(KEY_CHARS, []);
-    return saved.length > 0 ? saved : STARTER_CHARACTERS;
-  });
-  const [threads, setThreads] = useState<Record<string, LocalMessage[]>>(() =>
-    buildInitialThreads(
-      readStorageJson<LocalCharacter[]>(KEY_CHARS, STARTER_CHARACTERS),
-      readStorageJson<Record<string, LocalMessage[]>>(KEY_THREADS, {}),
-    ),
-  );
-  const [activeId, setActiveIdState] = useState<string>(
-    () => readStorageJson<string>(KEY_ACTIVE_ID, "") || STARTER_CHARACTERS[0].id,
-  );
+  const [ready, setReady] = useState(false);
   const [provider, setProviderState] =
     useState<LocalProviderConfig>(loadStoredProvider);
   const [consent, setConsentState] = useState<LocalConsent>(loadStoredConsent);
+  const [bootError, setBootError] = useState(false);
+
+  const markDirty = useCallback(() => setPersisted(true), []);
+  const ops = useLocalThreadOps(markDirty, t("localChat.message.empty_error"));
+  const { threads, branches } = ops;
+  const roster = useLocalCharacters(
+    markDirty,
+    ops.seedThread,
+    ops.dropCharacter,
+    ops.replaceThreads,
+  );
+  const { characters, activeCharacter } = roster;
+
+  const handleExternalWipe = useCallback(() => {
+    setPersisted(false);
+    roster.resetCharacters();
+    ops.resetThreads();
+    setProviderState(DEFAULT_PROVIDER);
+    setConsentState(DEFAULT_CONSENT);
+  }, [ops, roster]);
+
+  const handleExternalWrite = useCallback(
+    (loaded: {
+      characters: typeof characters;
+      threads: Record<string, LocalMessage[]>;
+      branches: Record<string, string | null>;
+    }) => {
+      const ids = new Set(loaded.characters.map((c) => c.id));
+      const savedId = readStorageJson<string>(KEY_ACTIVE_ID, "");
+      roster.adoptCharacters(
+        loaded.characters,
+        savedId,
+        ids.has(savedId) ? savedId : (loaded.characters[0]?.id ?? ""),
+      );
+      ops.adoptThreads(loaded.threads, loaded.branches);
+    },
+    [ops, roster],
+  );
+
+  const persistence = useLocalPersistence(
+    ready,
+    persisted,
+    characters,
+    threads,
+    branches,
+    handleExternalWipe,
+    handleExternalWrite,
+  );
 
   useEffect(() => {
-    if (!persisted) return;
-    writeStorageJson(KEY_CHARS, characters);
-    writeStorageJson(KEY_THREADS, threads);
-    writeStorageJson(KEY_ACTIVE_ID, activeId);
-    writeStorageJson(KEY_CONSENT, consent);
-  }, [persisted, characters, threads, activeId, consent]);
-
-  const setActiveId = useCallback((id: string) => {
-    setPersisted(true);
-    setActiveIdState(id);
+    let cancelled = false;
+    (async () => {
+      try {
+        await migrateLegacyToIDB();
+        const loaded = await loadWorkspaceFromIDB();
+        if (cancelled) return;
+        const savedId = readStorageJson<string>(KEY_ACTIVE_ID, "");
+        const fallback = loaded.characters[0]?.id ?? STARTER_CHARACTERS[0].id;
+        const ids = new Set(loaded.characters.map((c) => c.id));
+        roster.adoptCharacters(
+          loaded.characters,
+          savedId,
+          ids.has(savedId) ? savedId : fallback,
+        );
+        ops.adoptThreads(loaded.threads, loaded.branches);
+      } catch {
+        if (!cancelled) setBootError(true);
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const activeCharacter = useMemo(
-    () => characters.find((c) => c.id === activeId) ?? characters[0],
-    [characters, activeId],
-  );
 
   const saveProvider = useCallback((next: LocalProviderConfig) => {
     setPersisted(true);
@@ -82,134 +130,90 @@ export function useLocalWorkspace() {
 
   const acceptConsent = useCallback(() => {
     setPersisted(true);
-    setConsentState({
+    const next = {
       accepted: true,
       acceptedAt: new Date().toISOString(),
       ageConfirmed18Plus: true,
       aiDisclosureConfirmed: true,
-    });
-  }, []);
-
-  const createCharacter = useCallback(
-    (input: Omit<LocalCharacter, "id" | "createdAt">) => {
-      setPersisted(true);
-      const id = `char-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const created: LocalCharacter = {
-        ...input,
-        id,
-        createdAt: new Date().toISOString(),
-      };
-      setCharacters((prev) => [created, ...prev]);
-      if (created.greeting.trim()) {
-        setThreads((prev) => ({
-          ...prev,
-          [id]: [
-            {
-              id: `greet-${id}`,
-              role: "assistant",
-              content: created.greeting,
-              createdAt: created.createdAt,
-            },
-          ],
-        }));
-      }
-      setActiveIdState(id);
-      return created;
-    },
-    [],
-  );
-
-  const updateCharacter = useCallback((updated: LocalCharacter) => {
-    setPersisted(true);
-    setCharacters((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item)),
-    );
-  }, []);
-
-  const deleteCharacter = useCallback((id: string) => {
-    setPersisted(true);
-    let resetToStarter = false;
-    setCharacters((prev) => {
-      const remaining = prev.filter((item) => item.id !== id);
-      resetToStarter = remaining.length === 0;
-      const next = resetToStarter ? STARTER_CHARACTERS : remaining;
-      setActiveIdState((curr) => (curr === id ? next[0].id : curr));
-      return next;
-    });
-    setThreads((prev) => {
-      const copy = { ...prev };
-      delete copy[id];
-      return resetToStarter ? buildInitialThreads(STARTER_CHARACTERS, {}) : copy;
-    });
-  }, []);
-
-  const setThreadMessages = useCallback(
-    (charId: string, updater: (prev: LocalMessage[]) => LocalMessage[]) => {
-      setPersisted(true);
-      setThreads((prev) => ({
-        ...prev,
-        [charId]: updater(prev[charId] ?? []),
-      }));
-    },
-    [],
-  );
-
-  const clearThread = useCallback((char: LocalCharacter) => {
-    setPersisted(true);
-    setThreads((prev) => ({
-      ...prev,
-      [char.id]: char.greeting.trim()
-        ? [
-            {
-              id: `greet-${Date.now()}`,
-              role: "assistant",
-              content: char.greeting,
-              createdAt: new Date().toISOString(),
-            },
-          ]
-        : [],
-    }));
+    };
+    setConsentState(next);
+    writeStorageJson(KEY_CONSENT, next);
   }, []);
 
   const importWorkspaceJson = useCallback(
-    (raw: string): string => {
+    async (raw: string): Promise<string> => {
       const normalized = normalizeImportedWorkspace(raw);
       setPersisted(true);
-      setCharacters(normalized.characters);
-      setThreads(normalized.threads);
-      setActiveIdState(normalized.characters[0].id);
+      roster.adoptCharacters(
+        normalized.characters,
+        normalized.characters[0].id,
+        normalized.characters[0].id,
+      );
+      ops.replaceThreads(normalized.threads);
+      writeStorageJson(KEY_ACTIVE_ID, normalized.characters[0].id);
       return t("localChat.banners.imported_note", {
         count: normalized.characters.length,
       });
     },
-    [t],
+    [ops, roster, t],
   );
 
-  const wipeAllData = useCallback(() => {
+  const wipeAllData = useCallback(async () => {
+    persistence.noteLocalWipe();
     setPersisted(false);
-    clearAllBrowserUwUChatData();
-    setCharacters(STARTER_CHARACTERS);
-    setThreads(buildInitialThreads(STARTER_CHARACTERS, {}));
-    setActiveIdState(STARTER_CHARACTERS[0].id);
+    await clearAllBrowserUwUChatData();
+    roster.resetCharacters();
+    ops.resetThreads();
     setProviderState(DEFAULT_PROVIDER);
     setConsentState(DEFAULT_CONSENT);
-  }, []);
+  }, [ops, roster, persistence]);
+
+  const activeBranch = branches[activeCharacter?.id ?? ""] ?? null;
+  const activeMessages = useMemo(() => {
+    if (!activeCharacter) return [];
+    return visibleMessages(threads[activeCharacter.id] ?? [], activeBranch);
+  }, [threads, activeCharacter, activeBranch]);
+
+  const branchList = useMemo(() => {
+    if (!activeCharacter) return [];
+    return listBranches(threads[activeCharacter.id] ?? []);
+  }, [threads, activeCharacter]);
+
+  const setActiveBranch = useCallback(
+    (branchId: string | null) => {
+      if (!activeCharacter) return;
+      ops.setActiveBranch(activeCharacter.id, branchId);
+    },
+    [activeCharacter, ops],
+  );
+
+  const storageError = bootError ? "boot-failed" : persistence.storageError;
 
   return {
     characters,
     threads,
     activeCharacter,
-    activeMessages: threads[activeCharacter?.id ?? ""] ?? [],
-    setActiveId,
+    activeMessages,
+    branchList,
+    activeBranch,
+    setActiveBranch,
+    storageReady: ready,
+    storageError,
+    retrySave: persistence.retrySave,
+    setActiveId: roster.setActiveId,
     provider,
     saveProvider,
     consent,
     acceptConsent,
-    createCharacter,
-    updateCharacter,
-    deleteCharacter,
-    setThreadMessages,
-    clearThread,
+    createCharacter: roster.createCharacter,
+    updateCharacter: roster.updateCharacter,
+    deleteCharacter: roster.deleteCharacter,
+    setThreadMessages: ops.setThreadMessages,
+    clearThread: ops.clearThread,
+    editMessage: ops.editMessage,
+    deleteMessage: ops.deleteMessage,
+    truncateThreadAfter: ops.truncateThreadAfter,
+    regenerateFrom: ops.regenerateFrom,
     exportJson: exportBrowserWorkspaceJson,
     importWorkspaceJson,
     wipeAllData,

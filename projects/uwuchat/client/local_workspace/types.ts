@@ -20,12 +20,71 @@ export interface LocalCharacter {
   isStarter?: boolean;
 }
 
+export interface TextPart {
+  kind: "text";
+  text: string;
+}
+
+export interface ImagePart {
+  kind: "image";
+  blobId: string;
+  mime: string;
+  name?: string;
+}
+
+export interface FilePart {
+  kind: "file";
+  blobId: string;
+  name: string;
+  mime: string;
+}
+
+export interface ToolCallPart {
+  kind: "tool_call";
+  callId: string;
+  name: string;
+  args: string;
+}
+
+export interface ToolResultPart {
+  kind: "tool_result";
+  callId: string;
+  name: string;
+  output: string;
+  sources?: string[];
+  error?: string;
+}
+
+export type MessagePart =
+  | TextPart
+  | ImagePart
+  | FilePart
+  | ToolCallPart
+  | ToolResultPart;
+
+export interface MessageUsage {
+  promptTokens?: number;
+  completionTokens?: number;
+}
+
 export interface LocalMessage {
   id: string;
   role: "user" | "assistant";
-  content: string;
+  parts: MessagePart[];
+  reasoning?: string;
   createdAt: string;
+  updatedAt?: string;
+  editedAt?: string;
+  deletedAt?: string;
+  parentId?: string;
+  branchId?: string;
   error?: boolean;
+  usage?: MessageUsage;
+}
+
+/** A v2 message as stored in IndexedDB (carries its owner character). */
+export interface StoredMessage extends LocalMessage {
+  characterId: string;
 }
 
 export interface LocalConsent {
@@ -36,7 +95,7 @@ export interface LocalConsent {
 }
 
 export interface LocalWorkspaceBackup {
-  schemaVersion: 1;
+  schemaVersion: 2;
   exportedAt: string;
   characters: LocalCharacter[];
   threads: Record<string, LocalMessage[]>;
@@ -47,4 +106,22 @@ export interface DirectProbeResult {
   ok: boolean;
   models: string[];
   message: string;
+}
+
+/** Concatenated text of every text part (images/files/tools excluded). */
+export function messageText(msg: LocalMessage): string {
+  return msg.parts
+    .filter((p): p is TextPart => p.kind === "text")
+    .map((p) => p.text)
+    .join("");
+}
+
+/** Build a v2 message holding a single text part. */
+export function textMessage(
+  id: string,
+  role: "user" | "assistant",
+  text: string,
+  createdAt: string,
+): LocalMessage {
+  return { id, role, parts: [{ kind: "text", text }], createdAt };
 }

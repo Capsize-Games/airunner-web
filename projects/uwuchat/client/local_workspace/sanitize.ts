@@ -1,13 +1,16 @@
 import { CHARACTER_ACCENTS } from "./defaults";
+import { messageText } from "./types";
 import type {
   LocalCharacter,
   LocalMessage,
   LocalWorkspaceBackup,
+  MessagePart,
 } from "./types";
 
 const MAX_IMPORT_CHARS = 5_000_000;
 const MAX_CHARACTERS = 200;
 const MAX_MESSAGES_PER_THREAD = 2000;
+const MAX_TEXT_PART = 64_000;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -23,6 +26,92 @@ function safeId(raw: unknown, prefix: string, idx: number): string {
     return `${prefix}-${idx}-${Date.now()}`;
   }
   return candidate;
+}
+
+function cleanText(raw: unknown): string {
+  return typeof raw === "string" ? raw.slice(0, MAX_TEXT_PART) : "";
+}
+
+function sanitizePart(raw: unknown): MessagePart | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const p = raw as Record<string, unknown>;
+  if (p.kind === "text") {
+    return { kind: "text", text: cleanText(p.text) };
+  }
+  if (p.kind === "image" || p.kind === "file") {
+    const blobId = typeof p.blobId === "string" ? p.blobId : "";
+    const mime = typeof p.mime === "string" ? p.mime.slice(0, 128) : "";
+    const name = typeof p.name === "string" ? p.name.slice(0, 256) : "";
+    if (!blobId || RESERVED_IDS.has(blobId) || !mime) return null;
+    if (p.kind === "image") {
+      return { kind: "image", blobId, mime, name: name || undefined };
+    }
+    if (!name) return null;
+    return { kind: "file", blobId, name, mime };
+  }
+  if (p.kind === "tool_call" || p.kind === "tool_result") {
+    const callId = typeof p.callId === "string" ? p.callId.slice(0, 96) : "";
+    const name = typeof p.name === "string" ? p.name.slice(0, 128) : "";
+    if (!callId || !name) return null;
+    if (p.kind === "tool_call") {
+      return { kind: "tool_call", callId, name, args: cleanText(p.args) };
+    }
+    const out: MessagePart = {
+      kind: "tool_result",
+      callId,
+      name,
+      output: cleanText(p.output),
+    };
+    if (typeof p.error === "string") out.error = p.error.slice(0, 2000);
+    if (Array.isArray(p.sources)) {
+      out.sources = p.sources
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.slice(0, 2000))
+        .slice(0, 20);
+    }
+    return out;
+  }
+  return null;
+}
+
+function sanitizeMessage(raw: unknown, charId: string, idx: number): LocalMessage | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const msg = raw as Record<string, unknown> & { content?: unknown };
+  const role = msg.role === "user" ? "user" : "assistant";
+  let parts: MessagePart[];
+  if (Array.isArray(msg.parts)) {
+    parts = msg.parts
+      .map(sanitizePart)
+      .filter((p): p is MessagePart => p !== null)
+      .slice(0, 32);
+    if (!parts.length) return null;
+  } else if (typeof msg.content === "string") {
+    parts = [{ kind: "text", text: msg.content.slice(0, MAX_TEXT_PART) }];
+  } else {
+    return null;
+  }
+  const createdAt =
+    typeof msg.createdAt === "string" && msg.createdAt
+      ? msg.createdAt
+      : new Date().toISOString();
+  const out: LocalMessage = {
+    id: safeId(msg.id, `imp-${charId}`, idx),
+    role,
+    parts,
+    createdAt,
+  };
+  if (typeof msg.reasoning === "string") {
+    out.reasoning = msg.reasoning.slice(0, MAX_TEXT_PART);
+  }
+  for (const key of ["updatedAt", "editedAt", "deletedAt"] as const) {
+    if (typeof msg[key] === "string" && msg[key]) out[key] = msg[key];
+  }
+  for (const key of ["parentId", "branchId"] as const) {
+    const val = typeof msg[key] === "string" ? msg[key].trim() : "";
+    if (val && !RESERVED_IDS.has(val) && val.length <= 96) out[key] = val;
+  }
+  if (typeof msg.error === "boolean") out.error = msg.error;
+  return out;
 }
 
 function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
@@ -61,19 +150,8 @@ function sanitizeThreadList(raw: unknown, charId: string): LocalMessage[] {
   if (!Array.isArray(raw)) return [];
   const out: LocalMessage[] = [];
   raw.slice(0, MAX_MESSAGES_PER_THREAD).forEach((entry, idx) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
-    const msg = entry as Record<string, unknown>;
-    if (typeof msg.content !== "string") return;
-    out.push({
-      id: safeId(msg.id, `imp-${charId}`, idx),
-      role: msg.role === "user" ? "user" : "assistant",
-      content: msg.content,
-      createdAt:
-        typeof msg.createdAt === "string" && msg.createdAt
-          ? msg.createdAt
-          : new Date().toISOString(),
-      error: Boolean(msg.error),
-    });
+    const msg = sanitizeMessage(entry, charId, idx);
+    if (msg) out.push(msg);
   });
   return out;
 }
@@ -87,14 +165,16 @@ export function buildInitialThreads(
     if (!RESERVED_IDS.has(k) && Array.isArray(v)) out[k] = v;
   }
   for (const c of chars) {
-    if (!Object.prototype.hasOwnProperty.call(out, c.id) &&
-        typeof c.greeting === "string" &&
-        c.greeting.trim()) {
+    if (
+      !Object.prototype.hasOwnProperty.call(out, c.id) &&
+      typeof c.greeting === "string" &&
+      c.greeting.trim()
+    ) {
       out[c.id] = [
         {
           id: `greet-${c.id}`,
           role: "assistant",
-          content: c.greeting,
+          parts: [{ kind: "text", text: c.greeting }],
           createdAt: c.createdAt,
         },
       ];
@@ -120,6 +200,10 @@ export function normalizeImportedWorkspace(raw: string): {
     throw new Error("Backup file has an invalid structure.");
   }
   const obj = parsed as Partial<LocalWorkspaceBackup>;
+  const version: unknown = (parsed as { schemaVersion?: unknown }).schemaVersion;
+  if (version !== undefined && version !== 1 && version !== 2) {
+    throw new Error("Unsupported backup schema version.");
+  }
   if (!Array.isArray(obj.characters)) {
     throw new Error("Backup file does not contain any UwUChat characters.");
   }
@@ -144,4 +228,11 @@ export function normalizeImportedWorkspace(raw: string): {
     characters,
     threads: buildInitialThreads(characters, threads),
   };
+}
+
+export function threadToExportText(thread: LocalMessage[]): string {
+  return thread
+    .filter((m) => !m.deletedAt)
+    .map((m) => `${m.role}: ${messageText(m)}`)
+    .join("\n");
 }

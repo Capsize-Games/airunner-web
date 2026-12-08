@@ -27,7 +27,7 @@ UwUChat is designed so Capsize LLC does **not** need — and does **not** collec
 
 | Mode | Where chats & characters live | What Capsize LLC receives |
 |---|---|---|
-| **Browser Mode (\`uwuchat.com/chat\`)** | Strictly inside your browser's \`localStorage\` (and optional \`sessionStorage\` for tab-only API keys) | **Nothing.** Zero chats, zero characters, zero API keys, zero accounts. |
+| **Browser Mode (\`uwuchat.com/chat\`)** | Strictly inside your browser: chats, characters, drafts, and attachments in \`IndexedDB\` (\`uwuchat-local\` database); small settings (active character, consent, provider choice) in \`localStorage\`, with optional \`sessionStorage\` for tab-only API keys | **Nothing.** Zero chats, zero characters, zero API keys, zero accounts. |
 | **Local Installation (Local Node + \`Capsize-Games/airunner\`)** | Strictly on your own device (local SQLite & OS keyring / encrypted local storage) | **Nothing.** Runs offline-first with zero telemetry. |
 | **Public Website Visits (\`uwuchat.com\`)** | Static web assets delivered via CDN | Minimal, ephemeral edge/CDN operational security logs only (see Section 2). |
 
@@ -54,7 +54,7 @@ UwUChat is client software. It does **not** proxy your AI conversations through 
 
 ## 4. Client-Side Safety & Local Controls
 
-- **Age & AI Disclosure Acknowledgement:** Your 18+ and AI-disclosure confirmation in \`/chat\` is stored strictly in your browser's \`localStorage\`, not on Capsize servers.
+- **Age & AI Disclosure Acknowledgement:** Your 18+ and AI-disclosure confirmation in \`/chat\` is stored strictly in your browser's \`localStorage\` (alongside other small settings), while chats and characters live in \`IndexedDB\` — never on Capsize servers.
 - **Client-Side Crisis Resources:** Lightweight crisis-support banners run exclusively inside your browser without transmitting or logging any text.
 - **Optional Self-Hosted / Legacy Accounts:** If you run UwUChat Local Node locally, your SQLite database uses authenticated encryption at rest (HKDF-SHA256 + AES-256-GCM) and post-quantum sealed embeddings (ML-KEM-1024 + AES-256-GCM) under keys you control on your device.
 
