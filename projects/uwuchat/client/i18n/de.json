@@ -84,7 +84,11 @@
       "manage_subscription": "Abonnement verwalten",
       "change_plan": "Plan ändern",
       "current_plan": "Aktueller Plan",
-      "promo_heading": "Aktionscode"
+      "promo_heading": "Aktionscode",
+      "recovery_key": {
+        "reminder_title": "Noch kein Wiederherstellungsschlüssel",
+        "reminder_body": "Du hast diesen Schritt bei der Einrichtung übersprungen. Erstelle einen Schlüssel, um einen Weg zurück in deinen verschlüsselten Verlauf zu behalten."
+      }
     },
     "immersion": {
       "heading": "Immersion",
@@ -227,7 +231,8 @@
       "banner": "Bannerbild",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "E-Mail bestätigen"
+      "verify_email": "E-Mail bestätigen",
+      "recovery_key": "Wiederherstellungsschlüssel speichern"
     },
     "steps": {
       "skip": "Überspringen",
@@ -246,7 +251,12 @@
       "resend_verification": "Bestätigungs-E-Mail erneut senden",
       "sending": "Wird gesendet…",
       "verification_sent": "Sieh in deinem Posteingang nach! Ein Bestätigungslink wurde an {{email}} gesendet.",
-      "already_verified": "Deine E-Mail ist bestätigt ✅"
+      "already_verified": "Deine E-Mail ist bestätigt ✅",
+      "recovery_desc": "Wenn du dein Passwort vergisst, ist dieser Schlüssel der einzige Weg, dich anzumelden, ohne deinen verschlüsselten Chatverlauf zu verlieren.",
+      "recovery_loss_note": "Ohne diesen Schlüssel und dein Passwort kann der verschlüsselte Chatverlauf nicht wiederhergestellt werden — auch nicht durch den Support.",
+      "recovery_create": "Wiederherstellungsschlüssel erstellen",
+      "recovery_skip": "Erst einmal überspringen",
+      "recovery_skip_ack": "Ich verstehe, dass ich in den Einstellungen erinnert werde, bis ich einen Schlüssel erstelle."
     }
   },
   "chat": {
@@ -703,7 +713,21 @@
       "confirm_error": "Fehler beim Zurücksetzen des Passworts. Der Link ist möglicherweise abgelaufen oder wurde bereits verwendet.",
       "error_passwords_match": "Passwörter stimmen nicht überein",
       "error_password_length": "Passwort muss mindestens 8 Zeichen lang sein",
-      "error_missing_token": "Fehlender oder ungültiger Reset-Token. Bitte fordere einen neuen Link zum Zurücksetzen an."
+      "error_missing_token": "Fehlender oder ungültiger Reset-Token. Bitte fordere einen neuen Link zum Zurücksetzen an.",
+      "smtp_off_title": "E-Mail-Zurücksetzung ist nicht verfügbar",
+      "smtp_off_body": "Dieser Server kann keine E-Mails senden, daher kann kein Rücksetzlink ankommen. Nutze einen der Wege unten — es wurde keine Anfrage gesendet.",
+      "smtp_off_use_key": "Mit Wiederherstellungsschlüssel wiederherstellen (Chatverlauf bleibt erhalten)",
+      "smtp_off_operator": "Bitte den Serverbetreiber, den Befehl zum Zurücksetzen des Passworts auszuführen. Ohne Wiederherstellungsschlüssel wird der vorhandene verschlüsselte Chatverlauf unlesbar."
+    },
+    "locked": {
+      "title": "Chatverlauf ist gesperrt",
+      "description": "Der Server wurde neu gestartet und hat den Schlüssel zum Entschlüsseln deiner Chats vergessen. Du bist weiterhin angemeldet — entsperre, um genau dort weiterzumachen.",
+      "safe_note": "Gesperrt heißt gesperrt: Nichts wird entschlüsselt oder angezeigt, bis du entsperrst. Ein falsches Geheimnis lässt die Sitzung gesperrt.",
+      "password_label": "Kontopasswort",
+      "secret_label": "Entsperrgeheimnis",
+      "unlock": "Entsperren",
+      "unlocking": "Wird entsperrt…",
+      "unlock_failed": "Dieses Geheimnis wurde nicht akzeptiert. Die Sitzung bleibt gesperrt."
     }
   },
   "legal": {

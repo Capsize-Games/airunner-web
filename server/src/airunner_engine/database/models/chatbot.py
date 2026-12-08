@@ -2,6 +2,7 @@
 
 from enum import Enum
 
+import sqlalchemy as sa
 from sqlalchemy import (
     JSON,
     BigInteger,
@@ -141,6 +142,18 @@ class Chatbot(BaseModel):
         String(32), nullable=False,
         default=ChatbotCreationStatus.READY.value,
         server_default=ChatbotCreationStatus.READY.value,
+    )
+    # Explicit soft-delete flag. ``BaseModel`` already provides a
+    # ``deleted`` column, but without a ``server_default`` — and the
+    # pre-existing tenant schemas built by Alembic never gained the
+    # column at all (migration f2b3c13e6a32 adds it idempotently).
+    # Stating it here keeps ``create_all`` schemas, ORM queries such
+    # as ``Chatbot.deleted.is_(False)``, and raw-SQL inserts on the
+    # same contract. Roster, exporter, and sync queries filter on
+    # this flag; deleted bots must never leak into results.
+    deleted = Column(
+        Boolean, nullable=False,
+        default=False, server_default=sa.false(),
     )
 
     target_files = relationship("TargetFiles", back_populates="chatbot")

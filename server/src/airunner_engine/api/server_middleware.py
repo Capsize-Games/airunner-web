@@ -114,6 +114,7 @@ PUBLIC_PATHS: set[str] = {
     "/api/v1/auth/oauth/twitch/login",
     "/api/v1/auth/oauth/twitch/callback",
     "/api/v1/auth/oauth/capabilities",
+    "/api/v1/auth/capabilities",
     "/api/v1/auth/oauth/exchange",
     "/api/v1/steam/auth/login",
     "/api/v1/steam/auth/callback",

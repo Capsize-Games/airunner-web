@@ -84,7 +84,11 @@
       "manage_subscription": "Kelola langganan",
       "change_plan": "Ubah paket",
       "current_plan": "Paket saat ini",
-      "promo_heading": "Kode Promo"
+      "promo_heading": "Kode Promo",
+      "recovery_key": {
+        "reminder_title": "Belum ada kunci pemulihan",
+        "reminder_body": "Kamu melewati langkah ini saat penyiapan. Buat kunci agar tetap ada jalan kembali ke riwayat terenkripsimu."
+      }
     },
     "immersion": {
       "heading": "Imersi",
@@ -227,7 +231,8 @@
       "banner": "Gambar Banner",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verifikasi Email"
+      "verify_email": "Verifikasi Email",
+      "recovery_key": "Simpan kunci pemulihan"
     },
     "steps": {
       "skip": "Lewati",
@@ -246,7 +251,12 @@
       "resend_verification": "Kirim ulang email verifikasi",
       "sending": "Mengirim…",
       "verification_sent": "Periksa kotak masuk Anda! Tautan verifikasi telah dikirim ke {{email}}.",
-      "already_verified": "Email Anda telah diverifikasi ✅"
+      "already_verified": "Email Anda telah diverifikasi ✅",
+      "recovery_desc": "Jika kamu lupa kata sandi, kunci ini satu-satunya cara masuk kembali tanpa kehilangan riwayat chat terenkripsimu.",
+      "recovery_loss_note": "Tanpa kunci ini dan kata sandimu, riwayat terenkripsi tidak dapat dipulihkan — bahkan oleh dukungan.",
+      "recovery_create": "Buat kunci pemulihan",
+      "recovery_skip": "Lewati dulu",
+      "recovery_skip_ack": "Saya mengerti akan diingatkan di Pengaturan sampai saya membuat kunci."
     }
   },
   "chat": {
@@ -696,7 +706,21 @@
       "confirm_error": "Gagal mereset kata sandi. Tautan mungkin telah kedaluwarsa atau sudah digunakan.",
       "error_passwords_match": "Kata sandi tidak cocok",
       "error_password_length": "Kata sandi minimal 8 karakter",
-      "error_missing_token": "Token reset tidak ada atau tidak valid. Mohon minta tautan reset kata sandi baru."
+      "error_missing_token": "Token reset tidak ada atau tidak valid. Mohon minta tautan reset kata sandi baru.",
+      "smtp_off_title": "Reset lewat email tidak tersedia",
+      "smtp_off_body": "Server ini tidak dapat mengirim email, sehingga tautan reset tidak akan pernah tiba. Gunakan salah satu jalur di bawah — tidak ada permintaan yang dikirim.",
+      "smtp_off_use_key": "Pulihkan dengan kunci pemulihan (riwayat terenkripsi tetap terjaga)",
+      "smtp_off_operator": "Minta operator server menjalankan perintah reset kata sandi. Tanpa kunci pemulihan, riwayat chat terenkripsi yang ada tidak akan bisa dibaca."
+    },
+    "locked": {
+      "title": "Riwayat chat terkunci",
+      "description": "Server dimulai ulang dan melupakan kunci untuk mendekripsi chat-mu. Sesimu masih masuk — buka kunci untuk lanjut tepat di tempat terakhir.",
+      "safe_note": "Terkunci berarti terkunci: tidak ada yang didekripsi atau ditampilkan sampai kamu membuka kunci. Rahasia yang salah membuat sesi tetap terkunci.",
+      "password_label": "Kata sandi akun",
+      "secret_label": "Rahasia buka kunci",
+      "unlock": "Buka kunci",
+      "unlocking": "Membuka kunci…",
+      "unlock_failed": "Rahasia itu tidak diterima. Sesi tetap terkunci."
     }
   },
   "legal": {

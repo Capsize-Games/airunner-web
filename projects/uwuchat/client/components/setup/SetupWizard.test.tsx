@@ -20,10 +20,17 @@ vi.mock("./VerifyEmailStep", () => ({
   VerifyEmailStep: () => <div>email check step</div>,
 }));
 
+vi.mock("./RecoveryKeyStep", () => ({
+  RecoveryKeyStep: ({ onDone }: { onDone: () => void }) => (
+    <button onClick={onDone}>recovery step done</button>
+  ),
+}));
+
 vi.mock("react-i18next", () => {
   const words: Record<string, string> = {
     "setup.step_titles.name": "What's your name?",
     "setup.step_titles.language": "Choose your language",
+    "setup.step_titles.recovery_key": "Save a recovery key",
     "setup.step_titles.verify_email": "Verify Email",
     "setup.language.continue": "Continue",
     "setup.language.description": "Pick a language",
@@ -81,6 +88,10 @@ describe("SetupWizard saved local user", () => {
     expect(screen.getByText("Choose your language")).toBeTruthy();
     expect(screen.queryByText("email check step")).toBeNull();
     fireEvent.click(screen.getByText("Continue"));
+    // The recovery-key step comes before completion.
+    expect(await screen.findByText("Save a recovery key")).toBeTruthy();
+    expect(await screen.findByText("recovery step done")).toBeTruthy();
+    fireEvent.click(screen.getByText("recovery step done"));
     expect(await screen.findByText(ERROR_WORDS)).toBeTruthy();
     fireEvent.click(screen.getByText("Retry"));
     await waitFor(() => {

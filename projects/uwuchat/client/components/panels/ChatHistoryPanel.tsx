@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import Spinner from "react-bootstrap/Spinner";
 import { queryResources, updateResource } from "@/api/client";
 import { waitForBootstrapWithTimeout } from "@/features/api/bootstrapWait";
+import { useEventBus } from "@/features/events/useEventBus";
+import { EVENT_RESOURCE_CHANGED } from "@/features/events/types";
 import { getConversationPreviews } from "../../api/chat";
 import { stripMarkdownPreview } from "../../utils/stripMarkdownPreview";
 import type { ResourceRecord } from "../../types/api";
@@ -34,6 +36,15 @@ export function ChatHistoryPanel({ currentChatbotId, onSelectUwu, onUnfriendChat
 
   useEffectOnce(() => { let c = false; waitForBootstrapWithTimeout().then((payload) => { if (c) return; applyRoster((payload.chatbots as UwuRecord[] | undefined) ?? []); }).catch(() => { if (!c) load(); }).finally(() => { if (!c) setLoading(false); }); return () => { c = true; }; });
   useEffect(() => { const h = () => { load(); }; window.addEventListener("uwuchat:uwu-created", h); window.addEventListener("uwuchat:block-changed", h); window.addEventListener("uwuchat:chatbot-deceased", h); return () => { window.removeEventListener("uwuchat:uwu-created", h); window.removeEventListener("uwuchat:block-changed", h); window.removeEventListener("uwuchat:chatbot-deceased", h); }; }, [load]);
+
+  // Cross-client delta sync: another client (or this client's settings
+  // panel) mutated a chatbot through the resource store. Reload the
+  // roster by ID — the { deleted: false } filter keeps soft-deleted
+  // bots out, so no tombstone bookkeeping is needed for correctness.
+  useEventBus([EVENT_RESOURCE_CHANGED], (_event, data) => {
+    const delta = data as { resource?: string } | null;
+    if (delta?.resource === "Chatbot") load();
+  });
 
   const systemBots = uwus.filter((u) => u.is_system_bot); const personas = uwus.filter((u) => !u.is_system_bot && !isBlocked(u));
   const deceased = personas.filter(isDeceased); const active = personas.filter((u) => !isDeceased(u));

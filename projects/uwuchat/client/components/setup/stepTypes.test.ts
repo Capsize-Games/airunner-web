@@ -6,12 +6,17 @@ describe("visibleStepsFor", () => {
     expect(visibleStepsFor(false)).toEqual([
       "name",
       "language",
+      "recovery-key",
       "verify-email",
     ]);
   });
 
   it("leaves out the email check when local", () => {
-    expect(visibleStepsFor(true)).toEqual(["name", "language"]);
+    expect(visibleStepsFor(true)).toEqual([
+      "name",
+      "language",
+      "recovery-key",
+    ]);
   });
 });
 

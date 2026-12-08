@@ -6,7 +6,10 @@ import importlib
 import logging
 from typing import Any
 
-from airunner_engine.api.routes.events import _rpc_register
+from airunner_engine.api.routes.events import (
+    WsEventBus,
+    _rpc_register,
+)
 
 from ._guards import (
     _apply_read_filter,
@@ -20,11 +23,44 @@ from ._helpers import (
     _guard_error_response,
     _record_from_item,
     _reset_column_defaults,
+    _resolve_account_id,
     _validate_chatbot_values,
 )
 from ._registry import resource_store_table
 
 logger = logging.getLogger(__name__)
+
+
+def _broadcast_resource_changed(
+    kw: dict, resource_name: str, resource_id: int, deleted: bool
+) -> None:
+    """Notify the owning account's other clients of a mutation.
+
+    Best-effort: a broadcast failure must never fail the RPC that
+    already committed. The payload carries only IDs — clients apply
+    the delta by ID and fall back to a full refetch on mismatch.
+    """
+    try:
+        from airunner_engine.api.routes.events_rpc import (
+            EVENT_RESOURCE_CHANGED,
+        )
+
+        WsEventBus().broadcast(
+            EVENT_RESOURCE_CHANGED,
+            {
+                "resource": resource_name,
+                "id": resource_id,
+                "deleted": deleted,
+            },
+            account_id=_resolve_account_id(kw),
+        )
+    except Exception:
+        logger.debug(
+            "resource_changed broadcast failed for %s %d",
+            resource_name,
+            resource_id,
+            exc_info=True,
+        )
 
 # ``_settings_auth`` is resolved through the package module at call time
 # so tests that patch ``rpc_settings._settings_auth`` (on either import
@@ -61,6 +97,12 @@ async def _rpc_settings_update_by_id(body: dict, **kw: Any) -> dict[str, Any]:
                 if hasattr(item, key):
                     setattr(item, key, val)
             record = _record_from_item(item)
+            _broadcast_resource_changed(
+                kw,
+                resource_name,
+                int(raw_id),
+                deleted=bool(values.get("deleted", False)),
+            )
             ws = kw.get("ws")
             record = _apply_read_filter(resource_name, record, ws)
             return {"status": 200, "body": record}
@@ -89,6 +131,9 @@ async def _rpc_settings_delete(body: dict, **kw: Any) -> dict[str, Any]:
                 resource_name, item, ws=kw.get("ws"),
             )
             tx.delete(item)
+        _broadcast_resource_changed(
+            kw, resource_name, int(raw_id), deleted=True
+        )
         return {"status": 200, "body": {"deleted": True}}
     except Exception as exc:
         return _guard_error_response(exc)
@@ -118,6 +163,9 @@ async def _rpc_settings_reset_defaults(
             _check_before_reset_defaults(resource_name, item)
             _reset_column_defaults(table, item)
             record = _record_from_item(item)
+        _broadcast_resource_changed(
+            kw, resource_name, int(raw_id), deleted=False
+        )
         ws = kw.get("ws")
         record = _apply_read_filter(resource_name, record, ws)
         return {"status": 200, "body": record}
@@ -155,6 +203,9 @@ async def _rpc_settings_make_current(body: dict, **kw: Any) -> dict[str, Any]:
             _check_guard_ownership(resource_name, item, kw.get("ws"))
             item.current = True
             record = _record_from_item(item)
+        _broadcast_resource_changed(
+            kw, resource_name, target_id, deleted=False
+        )
         ws = kw.get("ws")
         record = _apply_read_filter(resource_name, record, ws)
         return {"status": 200, "body": {"record": record}}
