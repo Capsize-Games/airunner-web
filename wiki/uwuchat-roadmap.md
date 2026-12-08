@@ -306,8 +306,9 @@ and the next useful step. Distinguish source changes, passing tests, installed
 packages, and observed runtime behavior. Avoid marking planned capabilities
 as shipped or broadening a local milestone into a production launch.
 
-Related design references: [conversation architecture](../plans/uwuchat-conversation-architecture.md),
+Related design references: [essential-features architecture](uwuchat-essential-features-architecture.md)
+(tracked by GitHub epic #14), [conversation architecture](../plans/uwuchat-conversation-architecture.md),
 [edge/cloud deployment](../plans/edge-cloud-deployment-architecture.md), and
 [desktop package](../projects/uwuchat/desktop_companion/README.md).
-Those documents contain dated designs; inspect current code before relying
+Those older design docs contain dated details; inspect current code before relying
 on their implementation claims.
