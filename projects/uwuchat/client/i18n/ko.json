@@ -84,7 +84,11 @@
       "manage_subscription": "구독 관리",
       "change_plan": "플랜 변경",
       "current_plan": "현재 플랜",
-      "promo_heading": "프로모션 코드"
+      "promo_heading": "프로모션 코드",
+      "recovery_key": {
+        "reminder_title": "복구 키가 아직 없습니다",
+        "reminder_body": "설정 과정에서 이 단계를 건너뛰었습니다. 암호화된 기록으로 돌아갈 길을 남기려면 키를 만드세요."
+      }
     },
     "immersion": {
       "heading": "몰입감",
@@ -227,7 +231,8 @@
       "banner": "배너 이미지",
       "status": "상태",
       "kaomoji": "카오모지",
-      "verify_email": "이메일 인증"
+      "verify_email": "이메일 인증",
+      "recovery_key": "복구 키 저장"
     },
     "steps": {
       "skip": "건너뛰기",
@@ -246,7 +251,12 @@
       "resend_verification": "인증 이메일 재전송",
       "sending": "전송 중…",
       "verification_sent": "받은 편지함을 확인하세요! {{email}}로 인증 링크가 전송되었습니다.",
-      "already_verified": "이메일이 인증되었습니다 ✅"
+      "already_verified": "이메일이 인증되었습니다 ✅",
+      "recovery_desc": "비밀번호를 잊은 경우 암호화된 채팅 기록을 잃지 않고 다시 로그인할 수 있는 유일한 방법은 이 키입니다.",
+      "recovery_loss_note": "이 키와 비밀번호를 모두 잃으면 암호화된 기록을 복원할 수 없습니다 — 지원팀도 복원할 수 없습니다.",
+      "recovery_create": "복구 키 만들기",
+      "recovery_skip": "나중에 하기",
+      "recovery_skip_ack": "키를 만들 때까지 설정에서 알림을 받는 것에 동의합니다."
     }
   },
   "chat": {
@@ -696,7 +706,21 @@
       "confirm_error": "비밀번호 재설정에 실패했습니다. 링크가 만료되었거나 이미 사용되었을 수 있습니다.",
       "error_passwords_match": "비밀번호가 일치하지 않습니다",
       "error_password_length": "비밀번호는 8자 이상이어야 합니다",
-      "error_missing_token": "재설정 토큰이 없거나 유효하지 않습니다. 새 비밀번호 재설정 링크를 요청해 주세요."
+      "error_missing_token": "재설정 토큰이 없거나 유효하지 않습니다. 새 비밀번호 재설정 링크를 요청해 주세요.",
+      "smtp_off_title": "이메일 재설정을 사용할 수 없음",
+      "smtp_off_body": "이 서버는 이메일을 보낼 수 없어 재설정 링크가 도착하지 않습니다. 아래 방법 중 하나를 사용하세요 — 요청이 전송되지 않았습니다.",
+      "smtp_off_use_key": "복구 키로 복원 (암호화된 기록 유지)",
+      "smtp_off_operator": "서버 운영자에게 비밀번호 재설정 명령 실행을 요청하세요. 복구 키가 없으면 기존 암호화 채팅 기록을 읽을 수 없게 됩니다."
+    },
+    "locked": {
+      "title": "채팅 기록이 잠겨 있습니다",
+      "description": "서버가 다시 시작되면서 채팅을 복호화하는 키를 잃었습니다. 로그인은 유지됩니다 — 잠금을 해제하고 중단한 곳에서 계속하세요.",
+      "safe_note": "잠긴 상태에서는 잠금을 해제하기 전까지 아무것도 복호화·표시되지 않습니다. 잘못된 비밀 값으로는 잠금이 유지됩니다.",
+      "password_label": "계정 비밀번호",
+      "secret_label": "잠금 해제 비밀 값",
+      "unlock": "잠금 해제",
+      "unlocking": "해제 중…",
+      "unlock_failed": "해당 비밀 값이 받아들여지지 않았습니다. 세션은 계속 잠겨 있습니다."
     }
   },
   "legal": {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageStep } from "./LanguageStep";
 import { NameStep } from "./NameStep";
+import { RecoveryKeyStep } from "./RecoveryKeyStep";
 import { VerifyEmailStep } from "./VerifyEmailStep";
 import { UwuLogo } from "../auth/UwuLogo";
 import { useLocalNode } from "../../hooks/useLocalNode";
@@ -28,6 +29,7 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   const STEP_TITLES: Record<Step, string> = {
       name: t("setup.step_titles.name"),
       language: t("setup.step_titles.language"),
+    "recovery-key": t("setup.step_titles.recovery_key"),
     "verify-email": t("setup.step_titles.verify_email"),
   };
 
@@ -108,6 +110,7 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
 
         {step === "name" && <NameStep onSave={async (name) => { const ok = await onSave({ display_name: name }); if (ok) advance(); }} onSkip={advance} />}
         {step === "language" && <LanguageStep value={lang} onChange={setLang} onNext={async () => { const ok = await onSave({ preferred_language: lang }); if (ok) advance(); }} onSkip={isLocal ? advance : undefined} />}
+        {step === "recovery-key" && <RecoveryKeyStep onDone={advance} onSkip={advance} />}
         {step === "verify-email" && <VerifyEmailStep onDone={advance} />}
       </div>
     </div>

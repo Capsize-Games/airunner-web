@@ -84,7 +84,11 @@
       "manage_subscription": "Gestionar suscripción",
       "change_plan": "Cambiar plan",
       "current_plan": "Plan actual",
-      "promo_heading": "Código Promocional"
+      "promo_heading": "Código Promocional",
+      "recovery_key": {
+        "reminder_title": "Aún no hay clave de recuperación",
+        "reminder_body": "Omitiste este paso en la configuración. Crea una clave para conservar una vía de regreso a tu historial cifrado."
+      }
     },
     "immersion": {
       "heading": "Inmersión",
@@ -227,7 +231,8 @@
       "banner": "Imagen de Portada",
       "status": "Estado",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verificar Email"
+      "verify_email": "Verificar Email",
+      "recovery_key": "Guarda una clave de recuperación"
     },
     "steps": {
       "skip": "Saltar",
@@ -246,7 +251,12 @@
       "resend_verification": "Reenviar email de verificación",
       "sending": "Enviando…",
       "verification_sent": "¡Revisa tu bandeja de entrada! Se ha enviado un enlace de verificación a {{email}}.",
-      "already_verified": "Tu email está verificado ✅"
+      "already_verified": "Tu email está verificado ✅",
+      "recovery_desc": "Si olvidas tu contraseña, esta clave es la única forma de volver a entrar sin perder tu historial de chat cifrado.",
+      "recovery_loss_note": "Sin esta clave y tu contraseña, el historial cifrado no se puede restaurar — ni siquiera con ayuda del soporte.",
+      "recovery_create": "Crear clave de recuperación",
+      "recovery_skip": "Omitir por ahora",
+      "recovery_skip_ack": "Entiendo que se me recordará en Ajustes hasta que cree una clave."
     }
   },
   "chat": {
@@ -696,7 +706,21 @@
       "confirm_error": "Error al restablecer la contraseña. El enlace puede haber expirado o ya haber sido usado.",
       "error_passwords_match": "Las contraseñas no coinciden",
       "error_password_length": "La contraseña debe tener al menos 8 caracteres",
-      "error_missing_token": "Token de restablecimiento faltante o no válido. Solicita un nuevo enlace de restablecimiento."
+      "error_missing_token": "Token de restablecimiento faltante o no válido. Solicita un nuevo enlace de restablecimiento.",
+      "smtp_off_title": "El restablecimiento por correo no está disponible",
+      "smtp_off_body": "Este servidor no puede enviar correo, por lo que nunca llegará un enlace. Usa una de las opciones siguientes — no se envió ninguna solicitud.",
+      "smtp_off_use_key": "Recuperar con clave de recuperación (conserva el historial cifrado)",
+      "smtp_off_operator": "Pide al operador del servidor que ejecute el comando de restablecimiento. Sin clave de recuperación, el historial cifrado existente quedará ilegible."
+    },
+    "locked": {
+      "title": "El historial de chat está bloqueado",
+      "description": "El servidor se reinició y olvidó la clave que descifra tus chats. Tu sesión sigue activa — desbloquea para continuar donde lo dejaste.",
+      "safe_note": "Bloqueado significa bloqueado: no se descifra ni se muestra nada hasta que desbloquees. Un secreto incorrecto mantiene la sesión bloqueada.",
+      "password_label": "Contraseña de la cuenta",
+      "secret_label": "Secreto de desbloqueo",
+      "unlock": "Desbloquear",
+      "unlocking": "Desbloqueando…",
+      "unlock_failed": "Ese secreto no fue aceptado. La sesión sigue bloqueada."
     }
   },
   "legal": {

@@ -32,6 +32,7 @@ import { SetupWizard } from "./components/setup/SetupWizard";
 import { useUserSetup } from "./hooks/useUserSetup";
 import { useUwuCreation } from "./hooks/useUwuCreation";
 import UwuReadyNotification from "./components/chat/UwuReadyNotification";
+import EncryptionLockedGate from "./components/auth/EncryptionLockedGate";
 import { waitForBootstrap } from "@/features/api/WsApiClient";
 import { AdminCostProvider } from "./context/AdminCostContext";
 import { UserSetupProvider } from "./context/UserSetupContext";
@@ -327,6 +328,8 @@ function AppBody() {
         onDismiss={acknowledgeReady}
       />
     )}
+
+    <EncryptionLockedGate />
 
     </AdminCostProvider>
   );

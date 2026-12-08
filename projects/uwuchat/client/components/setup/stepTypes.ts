@@ -1,13 +1,13 @@
 import type { UserProfile } from "../../api/user";
 
-type Step = "name" | "language" | "verify-email";
+type Step = "name" | "language" | "recovery-key" | "verify-email";
 type Saved = Pick<
   UserProfile,
   "display_name" | "preferred_language"
 >;
 
 /** All steps in order — subscribe is last and optional. */
-const STEPS: Step[] = ["name", "language", "verify-email"];
+const STEPS: Step[] = ["name", "language", "recovery-key", "verify-email"];
 
 /** Steps to show. On a person's own computer there is no email
  *  check, so that step is left out. */

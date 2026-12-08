@@ -84,7 +84,11 @@
       "manage_subscription": "Gerenciar assinatura",
       "change_plan": "Mudar plano",
       "current_plan": "Plano atual",
-      "promo_heading": "Código Promocional"
+      "promo_heading": "Código Promocional",
+      "recovery_key": {
+        "reminder_title": "Ainda sem chave de recuperação",
+        "reminder_body": "Você pulou esta etapa na configuração. Crie uma chave para manter um caminho de volta ao seu histórico criptografado."
+      }
     },
     "immersion": {
       "heading": "Imersão",
@@ -227,7 +231,8 @@
       "banner": "Imagem de Capa",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verificar Email"
+      "verify_email": "Verificar Email",
+      "recovery_key": "Salve uma chave de recuperação"
     },
     "steps": {
       "skip": "Pular",
@@ -246,7 +251,12 @@
       "resend_verification": "Reenviar email de verificação",
       "sending": "Enviando…",
       "verification_sent": "Verifique sua caixa de entrada! Um link de verificação foi enviado para {{email}}.",
-      "already_verified": "Seu email está verificado ✅"
+      "already_verified": "Seu email está verificado ✅",
+      "recovery_desc": "Se você esquecer a senha, esta chave é a única forma de entrar de novo sem perder seu histórico de chat criptografado.",
+      "recovery_loss_note": "Sem esta chave e sua senha, o histórico criptografado não pode ser restaurado — nem mesmo pelo suporte.",
+      "recovery_create": "Criar chave de recuperação",
+      "recovery_skip": "Pular por enquanto",
+      "recovery_skip_ack": "Entendo que serei lembrado em Configurações até criar uma chave."
     }
   },
   "chat": {
@@ -696,7 +706,21 @@
       "confirm_error": "Falha ao redefinir senha. O link pode ter expirado ou já ter sido usado.",
       "error_passwords_match": "As senhas não conferem",
       "error_password_length": "A senha deve ter pelo menos 8 caracteres",
-      "error_missing_token": "Token de redefinição ausente ou inválido. Solicite um novo link de redefinição de senha."
+      "error_missing_token": "Token de redefinição ausente ou inválido. Solicite um novo link de redefinição de senha.",
+      "smtp_off_title": "Redefinição por e-mail indisponível",
+      "smtp_off_body": "Este servidor não envia e-mail, então nenhum link chegará. Use um dos caminhos abaixo — nenhuma solicitação foi enviada.",
+      "smtp_off_use_key": "Recuperar com chave de recuperação (mantém o histórico criptografado)",
+      "smtp_off_operator": "Peça ao operador do servidor para executar o comando de redefinição. Sem a chave de recuperação, o histórico criptografado existente ficará ilegível."
+    },
+    "locked": {
+      "title": "O histórico de chat está bloqueado",
+      "description": "O servidor reiniciou e esqueceu a chave que descriptografa seus chats. Sua sessão continua ativa — desbloqueie para continuar de onde parou.",
+      "safe_note": "Bloqueado significa bloqueado: nada é descriptografado ou exibido até você desbloquear. Um segredo errado mantém a sessão bloqueada.",
+      "password_label": "Senha da conta",
+      "secret_label": "Segredo de desbloqueio",
+      "unlock": "Desbloquear",
+      "unlocking": "Desbloqueando…",
+      "unlock_failed": "Esse segredo não foi aceito. A sessão continua bloqueada."
     }
   },
   "legal": {

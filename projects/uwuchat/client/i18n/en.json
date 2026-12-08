@@ -144,7 +144,9 @@
           "create-failed": "Could not create a recovery key.",
           "rotate-failed": "Could not rotate the recovery key.",
           "revoke-failed": "Could not revoke the recovery key."
-        }
+        },
+        "reminder_title": "No recovery key yet",
+        "reminder_body": "You skipped this during setup. Create one to keep a way back into your encrypted history."
       }
     },
     "immersion": {
@@ -291,7 +293,8 @@
       "banner": "Banner Image",
       "status": "Status",
       "kaomoji": "Kaomoji",
-      "verify_email": "Verify Email"
+      "verify_email": "Verify Email",
+      "recovery_key": "Save a recovery key"
     },
     "steps": {
       "skip": "Skip",
@@ -310,7 +313,12 @@
       "resend_verification": "Resend verification email",
       "sending": "Sending…",
       "verification_sent": "Check your inbox! A verification link has been sent to {{email}}.",
-      "already_verified": "Your email is verified ✅"
+      "already_verified": "Your email is verified ✅",
+      "recovery_desc": "If you forget your password, this key is the only way to sign back in without losing your encrypted chat history.",
+      "recovery_loss_note": "Without this key and your password, encrypted chat history cannot be restored — not even by support.",
+      "recovery_create": "Create recovery key",
+      "recovery_skip": "Skip for now",
+      "recovery_skip_ack": "I understand I will be reminded in Settings until I create a key."
     }
   },
   "chat": {
@@ -801,7 +809,11 @@
       "error_missing_token": "Missing or invalid reset token. Please request a new password-reset link.",
       "history_loss_warning": "Email password reset replaces the encryption key and makes existing encrypted chat history unreadable. Use recovery by key to keep that history.",
       "history_loss_ack": "I understand that this reset will make my existing encrypted chat history unreadable.",
-      "ack_required": "Confirm that you understand the effect on encrypted chat history."
+      "ack_required": "Confirm that you understand the effect on encrypted chat history.",
+      "smtp_off_title": "Email reset is unavailable",
+      "smtp_off_body": "This server cannot send email, so a reset link can never arrive. Use one of the working paths below — no request was sent.",
+      "smtp_off_use_key": "Recover with a recovery key (keeps encrypted chat history)",
+      "smtp_off_operator": "Ask the server operator to run the password reset command. Without a recovery key, existing encrypted chat history will become unreadable."
     },
     "password_recovery": {
       "title": "Recover with a key",
@@ -827,6 +839,16 @@
       "copied": "Recovery key copied. Save it in your password manager.",
       "copy_failed": "Could not copy the key. Select and copy it into your password manager.",
       "saved_done": "I saved the key"
+    },
+    "locked": {
+      "title": "Chat history is locked",
+      "description": "The server restarted and forgot the key that decrypts your chats. Your session is still signed in — unlock to continue right where you left off.",
+      "safe_note": "Locked means locked: nothing is decrypted or shown until you unlock. A wrong secret keeps the session locked.",
+      "password_label": "Account password",
+      "secret_label": "Unlock secret",
+      "unlock": "Unlock",
+      "unlocking": "Unlocking…",
+      "unlock_failed": "That secret was not accepted. The session stays locked."
     }
   },
   "legal": {

@@ -450,19 +450,28 @@ function _connect(): void {
             string,
             unknown
           >;
+          // A bootstrap frame proves the session unlocked — a later
+          // lock episode must dispatch its unlock prompt again.
+          _encryptionUnlockRequiredDispatched = false;
           const resolvers = _bootstrapResolvers.splice(0);
           for (const resolve of resolvers) {
             resolve(_bootstrapPayload);
           }
         } else if (msg.type === "force_logout") {
-          // Server-side proactive logout — the in-memory DEK cache was
-          // wiped (server restart / TTL expiry) so encrypted operations
-          // would fail.  Reuse the same DOM-event dispatch path that the
-          // RPC error handler uses, so AuthProvider.logout() is called in
-          // exactly one place no matter how the condition is detected.
+          // Server-side proactive logout — the session was revoked or
+          // expired server-side.  Reuse the same DOM-event dispatch
+          // path that the RPC error handler uses, so
+          // AuthProvider.logout() is called in exactly one place no
+          // matter how the condition is detected.
           _maybeDispatchEncryptionSessionExpired({
             error_code: "encryption_session_expired",
           });
+        } else if (msg.type === "encryption_unlock_required") {
+          // Server-side locked state — the in-memory DEK cache was
+          // wiped (server restart / TTL expiry) but the session itself
+          // is still valid.  Dispatch a dedicated event so the app can
+          // show an unlock prompt and resume instead of logging out.
+          _maybeDispatchEncryptionUnlockRequired();
         }
         // Ignore subscribed, unsubscribed, pong, keepalive
       } catch {
@@ -524,6 +533,25 @@ function _maybeDispatchEncryptionSessionExpired(
   }
 }
 
+// Set while a locked session episode is showing its unlock prompt.
+// Cleared when a bootstrap frame arrives (proof the session unlocked),
+// so a later lock episode dispatches again.
+let _encryptionUnlockRequiredDispatched = false;
+
+/**
+ * Fire ``airunner:encryption-unlock-required`` once per locked episode.
+ * The app listens for this and shows an unlock prompt instead of
+ * logging out; unlocking resumes the same session.
+ */
+function _maybeDispatchEncryptionUnlockRequired(): void {
+  if (!_encryptionUnlockRequiredDispatched) {
+    _encryptionUnlockRequiredDispatched = true;
+    window.dispatchEvent(
+      new Event("airunner:encryption-unlock-required"),
+    );
+  }
+}
+
 /** Build an Error from a failed rpc_response, preserving error_code. */
 function _rpcErrorFromMessage(msg: {
   error?: string;
@@ -548,6 +576,38 @@ function _rpcErrorFromMessage(msg: {
 /** Return whether the WebSocket is currently connected. */
 export function isWsConnected(): boolean {
   return _connected;
+}
+
+/**
+ * Return whether the server has put this session in the locked state
+ * (``encryption_unlock_required`` received, no bootstrap since).
+ * Lets a freshly mounted unlock gate pick up a lock episode that
+ * fired before it subscribed.
+ */
+export function isUnlockRequired(): boolean {
+  return _encryptionUnlockRequiredDispatched;
+}
+
+/**
+ * Drop the live socket and connect again immediately with the current
+ * token. Used after an unlock POST repopulates the DEK cache so the
+ * resumed session bootstraps without waiting for the backoff timer.
+ */
+export function reconnectWs(): void {
+  if (_reconnectTimer) {
+    clearTimeout(_reconnectTimer);
+    _reconnectTimer = null;
+  }
+  if (_ws) {
+    const old = _ws;
+    old.onclose = null;
+    old.onerror = null;
+    old.onmessage = null;
+    old.close();
+    _ws = null;
+  }
+  _connecting = false;
+  _connect();
 }
 
 /**

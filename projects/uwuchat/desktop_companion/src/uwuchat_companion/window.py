@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QMainWindow, QStackedWidget
 
 from .api_service import configure
@@ -12,6 +13,7 @@ from .api_worker import ApiWorker
 from .bubble import CompanionBubble
 from .character_view import CharacterView
 from .chat_view import ChatView
+from .delta_sync import POLL_INTERVAL_MS, should_poll
 from .companion_settings import (
     composer_height,
     display_name,
@@ -67,6 +69,8 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self._model_load_pending = False
         self._close_when_idle = False
         self._send_worker: ApiWorker | None = None
+        self._last_roster_ids: list[str] | None = None
+        self._last_thread_ids: list[str] | None = None
         self._auto_unlock_attempted = False
         self._pending_remembered_credentials: dict[
             str, tuple[str, str, bool]
@@ -117,6 +121,13 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self.character_view.generate_requested.connect(
             self._generate_character
         )
+        # Quiet cross-client poll: the browser (or another client)
+        # may have added messages or edited characters. Unchanged
+        # polls skip UI updates via delta_sync ID comparison; a
+        # locked response routes to the unlock view like a login.
+        self._delta_timer = QTimer(self)
+        self._delta_timer.timeout.connect(self._poll_remote)
+        self._delta_timer.start(POLL_INTERVAL_MS)
         self.character_view.character_selected.connect(self._open_character)
         self.character_view.sign_out_requested.connect(self._sign_out)
         self.chat_view.back_requested.connect(self._show_characters)
@@ -165,6 +176,31 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
     def _refresh_characters(self) -> None:
         self.character_view.set_busy(True)
         self._start("characters", {})
+
+    def _poll_remote(self) -> None:
+        """Poll the visible roster/thread for other-client changes.
+
+        Skipped while a request is in flight and on views where a
+        poll cannot apply (login, unlock). Unchanged results leave
+        the UI untouched — see ``window_results`` delta handling.
+        """
+        current = self.pages.currentWidget()
+        if current is self.chat_view:
+            view = "chat"
+        elif current is self.character_view:
+            view = "roster"
+        else:
+            view = "other"
+        action = should_poll(
+            view, bool(self._workers), self._character is not None
+        )
+        if action == "reload_thread" and self._character is not None:
+            chatbot_id = self._character.get(
+                "id", self._character.get("chatbot_id")
+            )
+            self._start("reload_thread", {"chatbot_id": chatbot_id})
+        elif action == "characters":
+            self._start("characters", {})
 
     def _generate_character(self) -> None:
         self.character_view.show_generating()

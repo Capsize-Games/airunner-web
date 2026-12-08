@@ -264,3 +264,42 @@ def _reset_token_used(token: str) -> bool:
             token_hash=token_hash
         ).one()
         return row.used
+
+
+def test_password_reset_recovery_is_rate_limited() -> None:
+    """POST /password-reset/recovery enforces 5 attempts/hour/IP.
+
+    Happy: five attempts reach the endpoint (rejected on the bogus
+    credentials, never on rate). Sad: the sixth attempt is rejected
+    with 429 before any credential work happens. Bad: the 429 body
+    carries no account data.
+    """
+    from extensions.auth.server.middleware import register
+    from extensions.auth.server.routes import router as auth_router
+
+    previous = limiter.enabled
+    limiter.enabled = True
+    try:
+        app = FastAPI()
+        register(app)
+        app.include_router(auth_router, prefix="/api/v1/auth")
+        # Record 500s instead of raising: the bogus credentials
+        # legitimately fail inside the endpoint (no test database
+        # here) — what matters is the limiter runs before that.
+        client = TestClient(app, raise_server_exceptions=False)
+        body = {
+            "email": "nobody@example.invalid",
+            "recovery_key": "WRONG RECOVERY KEY",
+            "new_password": "BlueSky!Recovery-Password-4829",
+        }
+        responses = [
+            client.post("/api/v1/auth/password-reset/recovery",
+                        json=body)
+            for _ in range(6)
+        ]
+    finally:
+        limiter.enabled = previous
+    statuses = [response.status_code for response in responses]
+    assert all(status != 429 for status in statuses[:5]), statuses
+    assert statuses[5] == 429, statuses
+    assert responses[5].json().get("email") is None
