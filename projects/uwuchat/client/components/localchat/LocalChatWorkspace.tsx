@@ -1,9 +1,9 @@
 import "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocalGeneration } from "../../hooks/useLocalGeneration";
 import { useLocalWorkspace } from "../../hooks/useLocalWorkspace";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
-import { streamDirectChat } from "../../local_workspace/directChatClient";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
 import CharacterModal from "./CharacterModal";
 import ConsentGateModal from "./ConsentGateModal";
@@ -13,13 +13,13 @@ import LocalChatHeader from "./LocalChatHeader";
 import styles from "./LocalChatWorkspace.module.css";
 import LocalMessageBubble from "./LocalMessageBubble";
 import LocalSidebar from "./LocalSidebar";
+import MemoryPanel from "./MemoryPanel";
 import ProviderSetupModal from "./ProviderSetupModal";
 
 export default function LocalChatWorkspace() {
   const { t } = useTranslation();
   const ws = useLocalWorkspace();
   const [draft, setDraft] = useState("");
-  const [streaming, setStreaming] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showProvider, setShowProvider] = useState(false);
   const [charModal, setCharModal] = useState<{
@@ -28,80 +28,26 @@ export default function LocalChatWorkspace() {
   }>({ open: false, editing: null });
   const [statusNote, setStatusNote] = useState("");
   const [crisisVisible, setCrisisVisible] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
+  const [showMemory, setShowMemory] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const char = ws.activeCharacter;
   const providerReady =
     ws.provider.kind !== "openrouter" || Boolean(ws.provider.apiKey.trim());
+  const { streaming, runGeneration, stop } = useLocalGeneration({
+    provider: ws.provider,
+    setThreadMessages: ws.setThreadMessages,
+    onCrisis: () => setCrisisVisible(true),
+    requestFailedText: t("localChat.banners.request_failed"),
+  });
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [ws.activeMessages.length, streaming]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
   const handleSelectCharacter = (id: string) => {
-    abortRef.current?.abort();
+    stop();
     ws.setActiveId(id);
-  };
-
-  const runGeneration = async (history: LocalMessage[]) => {
-    if (!char) return;
-    const replyId = `bot-${Date.now()}`;
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setStreaming(true);
-    ws.setThreadMessages(char.id, (prev) => [
-      ...prev,
-      {
-        id: replyId,
-        role: "assistant",
-        content: "",
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-    try {
-      const full = await streamDirectChat({
-        config: ws.provider,
-        character: char,
-        history,
-        signal: controller.signal,
-        onToken: (acc) => {
-          ws.setThreadMessages(char.id, (prev) =>
-            prev.map((m) => (m.id === replyId ? { ...m, content: acc } : m)),
-          );
-        },
-      });
-      if (controller.signal.aborted) {
-        if (!full.trim()) {
-          ws.setThreadMessages(char.id, (prev) =>
-            prev.filter((m) => m.id !== replyId),
-          );
-        }
-        return;
-      }
-      if (detectCrisisTheme(full)) setCrisisVisible(true);
-    } catch (err) {
-      if (controller.signal.aborted) {
-        ws.setThreadMessages(char.id, (prev) =>
-          prev.filter((m) => m.id !== replyId || Boolean(m.content.trim())),
-        );
-        return;
-      }
-      const text =
-        err instanceof Error
-          ? err.message
-          : t("localChat.banners.request_failed");
-      ws.setThreadMessages(char.id, (prev) =>
-        prev.map((m) =>
-          m.id === replyId ? { ...m, content: text, error: true } : m,
-        ),
-      );
-    } finally {
-      abortRef.current = null;
-      setStreaming(false);
-    }
   };
 
   const handleSend = async () => {
@@ -117,7 +63,7 @@ export default function LocalChatWorkspace() {
     const nextHistory = [...ws.activeMessages, userMsg];
     setDraft("");
     ws.setThreadMessages(char.id, () => nextHistory);
-    await runGeneration(nextHistory);
+    await runGeneration({ character: char, history: nextHistory });
   };
 
   const handleRegenerate = async () => {
@@ -126,7 +72,7 @@ export default function LocalChatWorkspace() {
     if (trimmed[trimmed.length - 1]?.role === "assistant") trimmed.pop();
     if (!trimmed.some((m) => m.role === "user")) return;
     ws.setThreadMessages(char.id, () => trimmed);
-    await runGeneration(trimmed);
+    await runGeneration({ character: char, history: trimmed });
   };
 
   const handleExport = () => {
@@ -154,7 +100,7 @@ export default function LocalChatWorkspace() {
 
   const handleWipe = () => {
     if (window.confirm(t("localChat.banners.wipe_confirm"))) {
-      abortRef.current?.abort();
+      stop();
       ws.wipeAllData();
       setStatusNote(t("localChat.banners.wiped_note"));
     }
@@ -185,6 +131,7 @@ export default function LocalChatWorkspace() {
           onEditCharacter={() => setCharModal({ open: true, editing: char })}
           onClearThread={() => ws.clearThread(char)}
           onOpenProvider={() => setShowProvider(true)}
+          onOpenMemory={() => setShowMemory(true)}
         />
 
         <LocalChatBanners
@@ -210,7 +157,7 @@ export default function LocalChatWorkspace() {
           setDraft={setDraft}
           streaming={streaming}
           onSend={handleSend}
-          onStop={() => abortRef.current?.abort()}
+          onStop={stop}
           onRetry={handleRegenerate}
           onOpenProvider={() => setShowProvider(true)}
         />
@@ -227,6 +174,8 @@ export default function LocalChatWorkspace() {
       {charModal.open && (
         <CharacterModal
           editing={charModal.editing}
+          provider={ws.provider}
+          providerReady={providerReady}
           onClose={() => setCharModal({ open: false, editing: null })}
           onSave={(data) =>
             charModal.editing
@@ -236,6 +185,13 @@ export default function LocalChatWorkspace() {
           onDelete={
             charModal.editing ? (id) => ws.deleteCharacter(id) : undefined
           }
+        />
+      )}
+      {showMemory && char && (
+        <MemoryPanel
+          characterId={char.id}
+          characterName={char.name}
+          onClose={() => setShowMemory(false)}
         />
       )}
     </div>

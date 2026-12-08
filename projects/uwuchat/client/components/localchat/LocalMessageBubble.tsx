@@ -4,6 +4,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkMath from "remark-math";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
+import CharacterAvatar from "./CharacterAvatar";
 import styles from "./LocalChatWorkspace.module.css";
 import { GFM_PLUGINS } from "../../utils/markdownPlugins";
 
@@ -55,15 +56,7 @@ export default function LocalMessageBubble({ message, character }: Props) {
 
   return (
     <div className={rowClass}>
-      {!isUser && (
-        <div
-          className={styles.avatar}
-          style={{ background: character.accent }}
-          aria-hidden="true"
-        >
-          {character.name.slice(0, 1).toUpperCase()}
-        </div>
-      )}
+      {!isUser && <CharacterAvatar character={character} />}
       <div className={bubbleClass} role={message.error ? "alert" : undefined}>
         {isUser ? (
           message.content

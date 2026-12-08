@@ -9,6 +9,7 @@ import type {
   LocalProviderKind,
 } from "../../local_workspace/types";
 import styles from "./LocalChatWorkspace.module.css";
+import ProviderMemoryFields from "./ProviderMemoryFields";
 import ProviderTabFields from "./ProviderTabFields";
 
 interface Props {
@@ -83,6 +84,13 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
     setProbe(result);
     if (result.ok && result.models.length > 0 && !draft.model.trim()) {
       setModelsByKind((prev) => ({ ...prev, [kind]: result.models[0] }));
+    }
+    if (result.ok && result.capabilities && result.capabilities.length > 0) {
+      setDraft({
+        ...draft,
+        capabilitiesCache: result.capabilities,
+        capabilitiesUpdatedAt: new Date().toISOString(),
+      });
     }
     setTesting(false);
   };
@@ -166,6 +174,12 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
             </div>
           </div>
         )}
+
+        <ProviderMemoryFields
+          draft={draft}
+          setDraft={setDraft}
+          probed={probe?.capabilities}
+        />
 
         {probe && (
           <p

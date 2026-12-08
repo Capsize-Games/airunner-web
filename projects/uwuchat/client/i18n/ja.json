@@ -923,7 +923,9 @@
       "model_btn": "モデル",
       "edit_title": "キャラクターを編集",
       "clear_title": "会話をリセット",
-      "model_title": "モデル設定"
+      "model_title": "モデル設定",
+      "memory_btn": "記憶",
+      "memory_title": "キャラクターの記憶"
     },
     "composer": {
       "placeholder": "{{name}} (AI) へメッセージ…",
@@ -982,7 +984,17 @@
       "test_btn": "接続テスト",
       "testing_btn": "テスト中…",
       "cancel_btn": "キャンセル",
-      "save_btn": "保存して使用"
+      "save_btn": "保存して使用",
+      "memory_title": "コンテキストと記憶",
+      "memory_desc": "制限付きプロンプトとキャラクター別記憶。許可なくバックグラウンド動作はしません。",
+      "auto_summarize_label": "長いチャットをプロバイダーに要約させる(キー/クレジット使用)",
+      "auto_summarize_hint": "既定でオフ。有効にすると古い部分をプロバイダーで要約します。BYOKクレジットを消費します。",
+      "summarizer_model_label": "安価な要約モデル(任意)",
+      "summarizer_model_hint": "例: openai/gpt-4o-mini",
+      "context_override_label": "コンテキスト窓の上書き(トークン、任意)",
+      "context_override_hint": "空欄で検出モデルを使用、不明時は8192。",
+      "capabilities_title": "検出されたモデル機能",
+      "capabilities_empty": "接続テストでコンテキスト長・画像・ツール・価格対応を検出します。"
     },
     "character": {
       "create_title": "AIキャラクターを作成",
@@ -1003,7 +1015,52 @@
       "save_btn": "キャラクターを保存",
       "default_tagline": "カスタムAIコンパニオン",
       "default_prompt": "あなたは{{name}}です。創作エンターテインメント向けの親しみやすいAIキャラクターとして振る舞ってください。",
-      "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？"
+      "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？",
+      "avatar_label": "アバター画像",
+      "avatar_hint": "正方形のJPEG・PNG・WebP(最大8MB)。SVGとHTMLはブロックされます。このブラウザに非公開で保存されます。",
+      "avatar_choose": "画像を選択",
+      "avatar_remove": "削除",
+      "avatar_err_too_large": "画像が大きすぎます(最大8MB)。",
+      "avatar_err_bad_type": "未対応の画像形式です。JPEG・PNG・WebPを使ってください。",
+      "avatar_err_bad_bytes": "ファイル内容は有効なJPEG・PNG・WebP画像ではありません。",
+      "avatar_err_blocked_svg_html": "安全のためSVGとHTMLのアップロードはブロックされます。",
+      "template_label": "テンプレートから開始",
+      "template_hint": "テンプレートはUwUクリエイターの特性リストを再利用します。選択でペルソナを入力し、生成でプロフィールと挨拶を作成します。",
+      "template_none": "テンプレートなし",
+      "generate_bio_btn": "プロ5ィールと挨拶を生成",
+      "generate_hint": "接続中のプロバイダーでテンプレートからプロフィールと挨拶を起荐します。",
+      "generating_bio": "生成中…",
+      "generate_failed": "生成できませんでした。接続を確認して再試行してください。",
+      "dialogue_label": "会話例",
+      "dialogue_hint": "このキャラクターの話し方を示す短いやりとり。このキャラクター専用でトークン予算内に収めます。",
+      "dialogue_user_ph": "ユーザーの発言…",
+      "dialogue_asst_ph": "キャラクターの返答…",
+      "dialogue_add": "やりとりを追加",
+      "dialogue_remove": "やりとりを削除",
+      "lore_label": "設定",
+      "lore_hint": "キャラクターの世界に関する事実。予算が厳しい場合はピン留めメモを優先します。",
+      "lore_placeholder": "例: 静かな海の上の灯台を守っている",
+      "lore_add": "設定を追加",
+      "lore_remove": "設定を削除",
+      "tools_label": "ツール権限",
+      "tools_browser": "ブラウザツールを許可(/chatツール用、#21)",
+      "tools_code": "コード実行を許可(/chatツール用、#21)"
+    },
+    "memory": {
+      "title": "{{name}}の記憶",
+      "desc": "このキャラクター専用の記憶。ピン留めは常時含まれ、その他はキーワードで想起。他のキャラクターと共有されません。",
+      "add_label": "事実を記憶",
+      "add_placeholder": "例: 雨の日のお茶の儀式が大好き",
+      "add_btn": "記憶する",
+      "empty": "まだ記憶がありません。上の欄から最初の一つを追加してください。",
+      "pin_btn": "ピン留め",
+      "unpin_btn": "外す",
+      "edit_btn": "編集",
+      "save_btn": "保存",
+      "cancel_btn": "キャンセル",
+      "delete_btn": "削除",
+      "close_btn": "閉じる",
+      "add_failed": "その記憶を保存できませんでした。"
     }
   }
 }

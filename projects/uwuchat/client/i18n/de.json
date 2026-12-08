@@ -930,7 +930,9 @@
       "model_btn": "Modell",
       "edit_title": "Charakter bearbeiten",
       "clear_title": "Unterhaltung zurücksetzen",
-      "model_title": "Modelleinrichtung"
+      "model_title": "Modelleinrichtung",
+      "memory_btn": "Gedächtnis",
+      "memory_title": "Charaktergedächtnis"
     },
     "composer": {
       "placeholder": "Nachricht an {{name}} (KI)…",
@@ -989,7 +991,17 @@
       "test_btn": "Verbindung testen",
       "testing_btn": "Teste…",
       "cancel_btn": "Abbrechen",
-      "save_btn": "Speichern & nutzen"
+      "save_btn": "Speichern & nutzen",
+      "memory_title": "Kontext & Gedächtnis",
+      "memory_desc": "Begrenzte Prompts und Gedächtnis pro Charakter. Nichts läuft im Hintergrund ohne deine Zustimmung.",
+      "auto_summarize_label": "Meinen Anbieter lange Chats zusammenfassen lassen (nutzt meinen Key/Guthaben)",
+      "auto_summarize_hint": "Standardmäßig aus. Bei Aktivierung werden ältere Abschnitte über deinen Anbieter zusammengefasst – das verbraucht BYOK-Guthaben.",
+      "summarizer_model_label": "Günstigeres Zusammenfassungsmodell (optional)",
+      "summarizer_model_hint": "z. B. openai/gpt-4o-mini",
+      "context_override_label": "Kontextfenster-Überschreibung (Token, optional)",
+      "context_override_hint": "Leer lassen für erkannten Modellkontext, sonst 8192 bei Unbekannt.",
+      "capabilities_title": "Erkannte Modellfähigkeiten",
+      "capabilities_empty": "Verbindung testen, um Kontextlänge, Vision-, Tool- und Preisunterstützung zu erkennen."
     },
     "character": {
       "create_title": "KI-Charakter erstellen",
@@ -1010,7 +1022,52 @@
       "save_btn": "Charakter speichern",
       "default_tagline": "Eigener KI-Begleiter",
       "default_prompt": "Du bist {{name}}, ein freundlicher KI-Charakter zur kreativen Unterhaltung.",
-      "default_greeting": "Hi! Ich bin {{name}}. Worüber wollen wir heute sprechen?"
+      "default_greeting": "Hi! Ich bin {{name}}. Worüber wollen wir heute sprechen?",
+      "avatar_label": "Avatarbild",
+      "avatar_hint": "Quadratisches JPEG, PNG oder WebP bis 8 MB. SVG und HTML sind blockiert. Wird privat in diesem Browser gespeichert.",
+      "avatar_choose": "Bild wählen",
+      "avatar_remove": "Entfernen",
+      "avatar_err_too_large": "Bild ist zu groß (max. 8 MB).",
+      "avatar_err_bad_type": "Bildtyp nicht unterstützt – bitte JPEG, PNG oder WebP verwenden.",
+      "avatar_err_bad_bytes": "Dateiinhalt ist kein gültiges JPEG-, PNG- oder WebP-Bild.",
+      "avatar_err_blocked_svg_html": "SVG- und HTML-Uploads sind aus Sicherheit blockiert.",
+      "template_label": "Mit Vorlage starten",
+      "template_hint": "Vorlagen nutzen die Merkmallisten des UwU-Creators. Eine Auswahl füllt die Persona; Generieren schreibt Bio und Begrüßung.",
+      "template_none": "Keine Vorlage",
+      "generate_bio_btn": "Bio & Begrüßung generieren",
+      "generate_hint": "Nutzt deinen verbundenen Anbieter, um Bio und Begrüßung aus der Vorlage zu entwerfen.",
+      "generating_bio": "Generiere…",
+      "generate_failed": "Konnte nicht generieren – Verbindung prüfen und erneut versuchen.",
+      "dialogue_label": "Beispieldialog",
+      "dialogue_hint": "Kurze Austausche, die zeigen, wie der Charakter spricht. Nur für diesen Charakter, im Token-Budget.",
+      "dialogue_user_ph": "Nutzer sagt…",
+      "dialogue_asst_ph": "Charakter antwortet…",
+      "dialogue_add": "Austausch hinzufügen",
+      "dialogue_remove": "Austausch entfernen",
+      "lore_label": "Hintergrund",
+      "lore_hint": "Fakten über die Welt des Charakters. Bei knappem Budget weichen sie angepinnten Erinnerungen.",
+      "lore_placeholder": "z. B. Hütet einen Leuchtturm über ruhiger See",
+      "lore_add": "Hintergrund hinzufügen",
+      "lore_remove": "Hintergrund entfernen",
+      "tools_label": "Tool-Berechtigungen",
+      "tools_browser": "Browser-Tools erlauben (für /chat-Tools, #21)",
+      "tools_code": "Code-Ausführung erlauben (für /chat-Tools, #21)"
+    },
+    "memory": {
+      "title": "{{name}}s Gedächtnis",
+      "desc": "Fakten nur für diesen Charakter. Angepinnte Fakten sind immer dabei; andere werden per Stichwort erinnert. Nie mit anderen Charakteren geteilt.",
+      "add_label": "Fakt merken",
+      "add_placeholder": "z. B. Liebt Tee-Rituale an Regentagen",
+      "add_btn": "Merken",
+      "empty": "Noch keine Fakten – oben den ersten hinzufügen.",
+      "pin_btn": "Anpinnen",
+      "unpin_btn": "Lösen",
+      "edit_btn": "Bearbeiten",
+      "save_btn": "Speichern",
+      "cancel_btn": "Abbrechen",
+      "delete_btn": "Löschen",
+      "close_btn": "Schließen",
+      "add_failed": "Dieser Fakt konnte nicht gespeichert werden."
     }
   }
 }

@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { deleteAvatarBlob, revokeAvatarUrl } from "../local_workspace/avatarStore";
 import {
   DEFAULT_CONSENT,
   DEFAULT_PROVIDER,
+  EMPTY_TOOL_PERMISSIONS,
   STARTER_CHARACTERS,
 } from "../local_workspace/defaults";
+import {
+  KEY_MEMORIES,
+  KEY_SUMMARIES,
+  deleteCharacterFacts,
+  deleteCharacterSummaries,
+} from "../local_workspace/memory";
 import {
   KEY_ACTIVE_ID,
   KEY_CHARS,
@@ -15,6 +23,7 @@ import {
   estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
   hasStoredUwUChatData,
+  loadStoredCharacters,
   loadStoredConsent,
   loadStoredProvider,
   normalizeImportedWorkspace,
@@ -40,7 +49,7 @@ export function useLocalWorkspace() {
   const [persisted, setPersisted] = useState<boolean>(hasStoredUwUChatData);
 
   const [characters, setCharacters] = useState<LocalCharacter[]>(() => {
-    const saved = readStorageJson<LocalCharacter[]>(KEY_CHARS, []);
+    const saved = loadStoredCharacters();
     return saved.length > 0 ? saved : STARTER_CHARACTERS;
   });
   const [threads, setThreads] = useState<Record<string, LocalMessage[]>>(() =>
@@ -94,10 +103,15 @@ export function useLocalWorkspace() {
     (input: Omit<LocalCharacter, "id" | "createdAt">) => {
       setPersisted(true);
       const id = `char-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const now = new Date().toISOString();
       const created: LocalCharacter = {
+        exampleDialogues: [],
+        lore: [],
+        toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
         ...input,
         id,
-        createdAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       };
       setCharacters((prev) => [created, ...prev]);
       if (created.greeting.trim()) {
@@ -121,27 +135,41 @@ export function useLocalWorkspace() {
 
   const updateCharacter = useCallback((updated: LocalCharacter) => {
     setPersisted(true);
+    const stamped: LocalCharacter = {
+      ...updated,
+      updatedAt: new Date().toISOString(),
+    };
     setCharacters((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item)),
+      prev.map((item) => (item.id === updated.id ? stamped : item)),
     );
   }, []);
 
-  const deleteCharacter = useCallback((id: string) => {
-    setPersisted(true);
-    let resetToStarter = false;
-    setCharacters((prev) => {
-      const remaining = prev.filter((item) => item.id !== id);
-      resetToStarter = remaining.length === 0;
-      const next = resetToStarter ? STARTER_CHARACTERS : remaining;
-      setActiveIdState((curr) => (curr === id ? next[0].id : curr));
-      return next;
-    });
-    setThreads((prev) => {
-      const copy = { ...prev };
-      delete copy[id];
-      return resetToStarter ? buildInitialThreads(STARTER_CHARACTERS, {}) : copy;
-    });
-  }, []);
+  const deleteCharacter = useCallback(
+    (id: string) => {
+      setPersisted(true);
+      const target = characters.find((item) => item.id === id);
+      if (target?.avatarBlobId) {
+        revokeAvatarUrl(target.avatarBlobId);
+        void deleteAvatarBlob(target.avatarBlobId).catch(() => {});
+      }
+      deleteCharacterFacts(id);
+      deleteCharacterSummaries(id);
+      setCharacters((prev) => {
+        const remaining = prev.filter((item) => item.id !== id);
+        const resetToStarter = remaining.length === 0;
+        const next = resetToStarter ? STARTER_CHARACTERS : remaining;
+        setActiveIdState((curr) => (curr === id ? next[0].id : curr));
+        return next;
+      });
+      setThreads((prev) => {
+        const copy = { ...prev };
+        delete copy[id];
+        const empty = Object.keys(copy).length === 0;
+        return empty ? buildInitialThreads(STARTER_CHARACTERS, {}) : copy;
+      });
+    },
+    [characters],
+  );
 
   const setThreadMessages = useCallback(
     (charId: string, updater: (prev: LocalMessage[]) => LocalMessage[]) => {
@@ -177,6 +205,8 @@ export function useLocalWorkspace() {
       setPersisted(true);
       setCharacters(normalized.characters);
       setThreads(normalized.threads);
+      writeStorageJson(KEY_MEMORIES, normalized.memories);
+      writeStorageJson(KEY_SUMMARIES, normalized.summaries);
       setActiveIdState(normalized.characters[0].id);
       return t("localChat.banners.imported_note", {
         count: normalized.characters.length,

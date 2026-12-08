@@ -25,6 +25,9 @@ export default defineConfig({
       // raw relative escape — proves the product-to-engine package
       // boundary is real (issue #258).
       "@": path.resolve(__dirname, "node_modules/@airunner/client/src"),
+      // Creator trait/template lists live in the uwu_creator extension;
+      // /chat consumes them read-only instead of copying the lists (#18).
+      "@extensions": path.resolve(__dirname, "../../../extensions"),
     },
     // `@airunner/client` is consumed via a `file:` link, so a bare
     // `react` import from a framework file can resolve through the

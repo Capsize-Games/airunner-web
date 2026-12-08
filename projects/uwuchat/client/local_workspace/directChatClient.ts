@@ -1,4 +1,12 @@
 import { DEFAULT_MODELS } from "./defaults";
+import {
+  buildHeaders,
+  formatConnectionError,
+  normalizedBaseUrl,
+  readErrorBody,
+  type DirectChatMessage,
+} from "./directChatHttp";
+import { fetchModelCapabilities } from "./modelCapabilities";
 import { validateDirectBaseUrl } from "./urlValidation";
 import type {
   DirectProbeResult,
@@ -8,34 +16,7 @@ import type {
 } from "./types";
 
 export { validateDirectBaseUrl };
-
-interface OpenAIMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
-}
-
-function normalizedBaseUrl(config: LocalProviderConfig): string {
-  return validateDirectBaseUrl(config.kind, config.baseUrl);
-}
-
-function buildHeaders(config: LocalProviderConfig): Record<string, string> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "text/event-stream, application/json",
-  };
-  const key = config.apiKey.trim();
-  if (key) {
-    headers.Authorization = `Bearer ${key}`;
-    if (config.kind === "airunner") {
-      headers["X-AIRunner-Token"] = key;
-    }
-  }
-  if (config.kind === "openrouter") {
-    headers["HTTP-Referer"] = "https://uwuchat.com";
-    headers["X-Title"] = "UwUChat";
-  }
-  return headers;
-}
+export type { DirectChatMessage };
 
 function parseDeltaContent(line: string): { text: string; done: boolean } {
   const trimmed = line.trim();
@@ -63,58 +44,19 @@ function parseDeltaContent(line: string): { text: string; done: boolean } {
   }
 }
 
-function formatConnectionError(
-  config: LocalProviderConfig,
-  err: unknown,
-): string {
-  if (err instanceof DOMException && err.name === "AbortError") {
-    return "Generation stopped.";
+export function buildDirectChatMessages(params: {
+  character: LocalCharacter;
+  history: LocalMessage[];
+}): DirectChatMessage[] {
+  const { character, history } = params;
+  const messages: DirectChatMessage[] = [];
+  if (character.systemPrompt.trim()) {
+    messages.push({ role: "system", content: character.systemPrompt.trim() });
   }
-  const msg = err instanceof Error ? err.message : String(err);
-  if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
-    if (config.kind === "airunner") {
-      return (
-        "Could not reach your local AI Runner engine. Make sure " +
-        "Capsize-Games/airunner is running on " +
-        `${normalizedBaseUrl(config)} and accepts your browser origin.`
-      );
-    }
-    if (config.kind === "ollama") {
-      return (
-        "Could not reach Ollama. Ensure Ollama is running and started with " +
-        'OLLAMA_ORIGINS="https://uwuchat.com" (or "*").'
-      );
-    }
-    return "Network error reaching OpenRouter. Check your connection.";
+  for (const msg of history.filter((m) => !m.error && m.content.trim())) {
+    messages.push({ role: msg.role, content: msg.content });
   }
-  return msg || "Could not complete the chat request.";
-}
-
-async function readErrorBody(
-  res: Response,
-  config: LocalProviderConfig,
-): Promise<string> {
-  if (res.status === 401 || res.status === 403) {
-    if (config.kind === "airunner") {
-      return (
-        "AI Runner rejected the request (401). Paste your loopback token " +
-        "from ~/.local/share/airunner/config/loopback_token in Provider Setup."
-      );
-    }
-    return "Your API key was rejected (401). Check your key in Provider Setup.";
-  }
-  try {
-    const data = (await res.json()) as {
-      error?: { message?: string } | string;
-      detail?: string;
-    };
-    if (typeof data.error === "string") return data.error;
-    if (data.error?.message) return data.error.message;
-    if (data.detail) return data.detail;
-  } catch {
-    // Fall back to HTTP status text.
-  }
-  return `Provider returned HTTP ${res.status}.`;
+  return messages;
 }
 
 export async function probeDirectProvider(
@@ -154,9 +96,12 @@ export async function probeDirectProvider(
       .map((item) => String(item.id ?? "").trim())
       .filter(Boolean)
       .slice(0, 60);
+    const capabilities = await fetchModelCapabilities(config);
+    const withMeta = capabilities.length > 0 ? capabilities : undefined;
     return {
       ok: true,
       models,
+      capabilities: withMeta,
       message: models.length
         ? `Connected (${models.length} model${models.length === 1 ? "" : "s"} available).`
         : "Connected to provider.",
@@ -174,6 +119,7 @@ export async function streamDirectChat(params: {
   config: LocalProviderConfig;
   character: LocalCharacter;
   history: LocalMessage[];
+  preparedMessages?: DirectChatMessage[];
   signal?: AbortSignal;
   onToken: (accumulated: string) => void;
 }): Promise<string> {
@@ -184,13 +130,8 @@ export async function streamDirectChat(params: {
       "in Provider Setup before sending a message.",
     );
   }
-  const messages: OpenAIMessage[] = [];
-  if (character.systemPrompt.trim()) {
-    messages.push({ role: "system", content: character.systemPrompt.trim() });
-  }
-  for (const msg of history.filter((m) => !m.error && m.content.trim())) {
-    messages.push({ role: msg.role, content: msg.content });
-  }
+  const messages =
+    params.preparedMessages ?? buildDirectChatMessages({ character, history });
   const url = `${normalizedBaseUrl(config)}/chat/completions`;
   let res: Response;
   try {

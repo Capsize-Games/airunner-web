@@ -1,3 +1,4 @@
+import { deleteAvatarDatabase, revokeAllAvatarUrls } from "./avatarStore";
 import {
   DEFAULT_CONSENT,
   DEFAULT_MODELS,
@@ -5,8 +6,10 @@ import {
   RETIRED_OPENROUTER_MODELS,
   STARTER_CHARACTERS,
 } from "./defaults";
+import { KEY_MEMORIES, KEY_SUMMARIES } from "./memory";
 import {
   buildInitialThreads,
+  migrateLocalCharacter,
   normalizeImportedWorkspace,
 } from "./sanitize";
 import type {
@@ -15,9 +18,15 @@ import type {
   LocalMessage,
   LocalProviderConfig,
   LocalWorkspaceBackup,
+  MemoryFact,
+  ThreadSummary,
 } from "./types";
 
-export { buildInitialThreads, normalizeImportedWorkspace };
+export {
+  buildInitialThreads,
+  migrateLocalCharacter,
+  normalizeImportedWorkspace,
+};
 
 export const KEY_CHARS = "uwuchat_local_v1_characters";
 export const KEY_THREADS = "uwuchat_local_v1_threads";
@@ -32,6 +41,8 @@ const ALL_LOCAL_KEYS = [
   KEY_PROVIDER,
   KEY_CONSENT,
   KEY_ACTIVE_ID,
+  KEY_MEMORIES,
+  KEY_SUMMARIES,
 ];
 
 export function hasStoredUwUChatData(): boolean {
@@ -103,6 +114,12 @@ export function persistStoredProvider(next: LocalProviderConfig): void {
   }
 }
 
+export function loadStoredCharacters(): LocalCharacter[] {
+  return readStorageJson<LocalCharacter[]>(KEY_CHARS, []).map(
+    migrateLocalCharacter,
+  );
+}
+
 export function clearAllBrowserUwUChatData(): void {
   try {
     for (const key of ALL_LOCAL_KEYS) {
@@ -111,6 +128,19 @@ export function clearAllBrowserUwUChatData(): void {
     window.sessionStorage.removeItem(KEY_SESSION_API_KEY);
   } catch {
     // Ignore storage unavailability.
+  }
+  // Avatar Blobs live in IndexedDB; deletion runs detached so this stays sync.
+  revokeAllAvatarUrls();
+  void deleteAvatarDatabase().catch(() => {});
+}
+
+/** Awaitable wipe used where callers can wait for avatar Blob removal. */
+export async function clearAllBrowserUwUChatDataAsync(): Promise<void> {
+  clearAllBrowserUwUChatData();
+  try {
+    await deleteAvatarDatabase();
+  } catch {
+    // Ignore IDB unavailability.
   }
 }
 
@@ -149,12 +179,16 @@ export function exportBrowserWorkspaceJson(includeApiKey = false): string {
     KEY_THREADS,
     {},
   );
+  const memories = readStorageJson<MemoryFact[]>(KEY_MEMORIES, []);
+  const summaries = readStorageJson<ThreadSummary[]>(KEY_SUMMARIES, []);
   const provider = loadStoredProvider();
   const payload: LocalWorkspaceBackup = {
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     characters,
     threads,
+    memories,
+    summaries,
     provider: includeApiKey ? provider : { ...provider, apiKey: undefined },
   };
   return JSON.stringify(payload, null, 2);

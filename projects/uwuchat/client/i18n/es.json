@@ -923,7 +923,9 @@
       "model_btn": "Modelo",
       "edit_title": "Editar personaje",
       "clear_title": "Reiniciar conversación",
-      "model_title": "Configurar modelo"
+      "model_title": "Configurar modelo",
+      "memory_btn": "Memoria",
+      "memory_title": "Memoria del personaje"
     },
     "composer": {
       "placeholder": "Escribe a {{name}} (IA)…",
@@ -982,7 +984,17 @@
       "test_btn": "Probar Conexión",
       "testing_btn": "Probando…",
       "cancel_btn": "Cancelar",
-      "save_btn": "Guardar y Usar"
+      "save_btn": "Guardar y Usar",
+      "memory_title": "Contexto y memoria",
+      "memory_desc": "Prompts acotados y memoria por personaje. Nada se ejecuta en segundo plano sin tu permiso.",
+      "auto_summarize_label": "Dejar que mi proveedor resuma chats largos (usa mi clave/créditos)",
+      "auto_summarize_hint": "Desactivado por defecto. Al activarlo, los tramos antiguos se resumen con tu proveedor; esto consume tus créditos BYOK.",
+      "summarizer_model_label": "Modelo resumidor más barato (opcional)",
+      "summarizer_model_hint": "p. ej. openai/gpt-4o-mini",
+      "context_override_label": "Sobrescribir ventana de contexto (tokens, opcional)",
+      "context_override_hint": "Vacío para usar el contexto detectado, o 8192 si se desconoce.",
+      "capabilities_title": "Capacidades detectadas del modelo",
+      "capabilities_empty": "Prueba la conexión para detectar longitud de contexto, visión, herramientas y precios."
     },
     "character": {
       "create_title": "Crear Personaje de IA",
@@ -1003,7 +1015,52 @@
       "save_btn": "Guardar Personaje",
       "default_tagline": "Compañero IA personalizado",
       "default_prompt": "Eres {{name}}, un personaje de IA amigable para entretenimiento creativo.",
-      "default_greeting": "¡Hola! Soy {{name}}. ¿De qué te gustaría hablar hoy?"
+      "default_greeting": "¡Hola! Soy {{name}}. ¿De qué te gustaría hablar hoy?",
+      "avatar_label": "Imagen de avatar",
+      "avatar_hint": "JPEG, PNG o WebP cuadrado de hasta 8 MB. SVG y HTML están bloqueados. Se guarda en privado en este navegador.",
+      "avatar_choose": "Elegir imagen",
+      "avatar_remove": "Quitar",
+      "avatar_err_too_large": "La imagen es demasiado grande (máx. 8 MB).",
+      "avatar_err_bad_type": "Tipo de imagen no admitido; usa JPEG, PNG o WebP.",
+      "avatar_err_bad_bytes": "El contenido no es una imagen JPEG, PNG o WebP válida.",
+      "avatar_err_blocked_svg_html": "Las subidas SVG y HTML están bloqueadas por seguridad.",
+      "template_label": "Empezar desde una plantilla",
+      "template_hint": "Las plantillas reutilizan las listas de rasgos del creador UwU. Elegir una rellena la persona; Generar escribe bio y saludo.",
+      "template_none": "Sin plantilla",
+      "generate_bio_btn": "Generar bio y saludo",
+      "generate_hint": "Usa tu proveedor conectado para redactar bio y saludo desde la plantilla.",
+      "generating_bio": "Generando…",
+      "generate_failed": "No se pudo generar; revisa tu conexión e inténtalo de nuevo.",
+      "dialogue_label": "Diálogo de ejemplo",
+      "dialogue_hint": "Intercambios breves que muestran cómo habla el personaje. Solo para este personaje, dentro del presupuesto de tokens.",
+      "dialogue_user_ph": "La persona usuaria dice…",
+      "dialogue_asst_ph": "El personaje responde…",
+      "dialogue_add": "Añadir intercambio",
+      "dialogue_remove": "Quitar intercambio",
+      "lore_label": "Trasfondo",
+      "lore_hint": "Datos sobre el mundo del personaje. Ceden ante recuerdos fijados si el presupuesto es justo.",
+      "lore_placeholder": "p. ej. Cuida un faro sobre un mar tranquilo",
+      "lore_add": "Añadir trasfondo",
+      "lore_remove": "Quitar trasfondo",
+      "tools_label": "Permisos de herramientas",
+      "tools_browser": "Permitir herramientas del navegador (para herramientas de /chat, #21)",
+      "tools_code": "Permitir ejecución de código (para herramientas de /chat, #21)"
+    },
+    "memory": {
+      "title": "Memoria de {{name}}",
+      "desc": "Datos recordados solo para este personaje. Los fijados siempre se incluyen; otros se recuerdan por palabra clave. Nunca se comparten.",
+      "add_label": "Recordar un dato",
+      "add_placeholder": "p. ej. Adora los rituales de té en días lluviosos",
+      "add_btn": "Recordar",
+      "empty": "Aún no hay datos; añade el primero arriba.",
+      "pin_btn": "Fijar",
+      "unpin_btn": "Soltar",
+      "edit_btn": "Editar",
+      "save_btn": "Guardar",
+      "cancel_btn": "Cancelar",
+      "delete_btn": "Eliminar",
+      "close_btn": "Cerrar",
+      "add_failed": "No se pudo guardar ese dato."
     }
   }
 }
