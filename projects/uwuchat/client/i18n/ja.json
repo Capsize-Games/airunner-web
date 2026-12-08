@@ -982,7 +982,9 @@
       "test_btn": "接続テスト",
       "testing_btn": "テスト中…",
       "cancel_btn": "キャンセル",
-      "save_btn": "保存して使用"
+      "save_btn": "保存して使用",
+      "search_endpoint_label": "オプションの検索エンドポイント（CORS対応HTTPS）",
+      "search_endpoint_desc": "/search専用（キャラ許可後）。空欄＝検索無効。"
     },
     "character": {
       "create_title": "AIキャラクターを作成",
@@ -1004,6 +1006,38 @@
       "default_tagline": "カスタムAIコンパニオン",
       "default_prompt": "あなたは{{name}}です。創作エンターテインメント向けの親しみやすいAIキャラクターとして振る舞ってください。",
       "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？"
+    },
+    "commands": {
+      "list_label": "利用可能なスラッシュコマンド",
+      "unknown_hint": "不明なコマンド — /help で確認。何も送信されませんでした。",
+      "help_title": "コマンド",
+      "search_label": "ウェブ検索（設定済みエンドポイントのみ）",
+      "image_label": "画像生成（ローカルエンジン）",
+      "remember_label": "この事実を記憶",
+      "forget_label": "この事実を忘れる",
+      "refused": "このキャラクターはそのツールを使用できません。",
+      "no_endpoint": "検索エンドポイントが未設定です。プロバイダー設定で追加してください。",
+      "cors_blocked": "検索がブロックされました（CORSまたはネットワーク）。エンドポイントを確認してください。",
+      "memory_saved": "保存しました。",
+      "memory_forgotten": "忘れました。"
+    },
+    "sync": {
+      "status_label": "同期ステータス",
+      "last_synced": "最終同期: {{when}}",
+      "never": "なし",
+      "pending": "保留中の変更 {{count}} 件",
+      "conflicts": "競合 {{count}} 件",
+      "opt_in_hint": "同期はオフです。暗号化バックアップやLocal Nodeペアリングには有効化してください。",
+      "enable_btn": "同期を有効化",
+      "export_encrypted_btn": "暗号化バックアップを出力",
+      "import_merge_btn": "インポートしてマージ",
+      "passphrase_label": "バックアップ用パスフレーズ",
+      "conflict_title": "同期の競合",
+      "keep_mine": "自分を保持",
+      "keep_theirs": "相手を保持",
+      "pair_title": "Local Nodeペアリング",
+      "pair_code_label": "ワンタイムペアリングコード",
+      "revoke_btn": "取り消し"
     }
   }
 }

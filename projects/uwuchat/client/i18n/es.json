@@ -982,7 +982,9 @@
       "test_btn": "Probar Conexión",
       "testing_btn": "Probando…",
       "cancel_btn": "Cancelar",
-      "save_btn": "Guardar y Usar"
+      "save_btn": "Guardar y Usar",
+      "search_endpoint_label": "Endpoint de búsqueda opcional (HTTPS con CORS)",
+      "search_endpoint_desc": "Solo para /search con permiso. Vacío = búsqueda desactivada."
     },
     "character": {
       "create_title": "Crear Personaje de IA",
@@ -1004,6 +1006,38 @@
       "default_tagline": "Compañero IA personalizado",
       "default_prompt": "Eres {{name}}, un personaje de IA amigable para entretenimiento creativo.",
       "default_greeting": "¡Hola! Soy {{name}}. ¿De qué te gustaría hablar hoy?"
+    },
+    "commands": {
+      "list_label": "Comandos de barra disponibles",
+      "unknown_hint": "Comando desconocido — escribe /help para ver comandos. No se envió nada.",
+      "help_title": "Comandos",
+      "search_label": "Búsqueda web (solo endpoint configurado)",
+      "image_label": "Generar imagen (motor local)",
+      "remember_label": "Recordar este dato",
+      "forget_label": "Olvidar este dato",
+      "refused": "Este personaje no puede usar esa herramienta.",
+      "no_endpoint": "Sin endpoint de búsqueda. Añade uno en Provider Setup.",
+      "cors_blocked": "Búsqueda bloqueada (CORS o red). Revisa el endpoint.",
+      "memory_saved": "Guardado.",
+      "memory_forgotten": "Olvidado."
+    },
+    "sync": {
+      "status_label": "Estado de sincronización",
+      "last_synced": "Última sincronización: {{when}}",
+      "never": "nunca",
+      "pending": "{{count}} cambio(s) pendiente(s)",
+      "conflicts": "{{count}} conflicto(s)",
+      "opt_in_hint": "La sincronización está desactivada. Actívala para backups cifrados o emparejar un Local Node.",
+      "enable_btn": "Activar sincronización",
+      "export_encrypted_btn": "Exportar copia cifrada",
+      "import_merge_btn": "Importar y fusionar",
+      "passphrase_label": "Frase de contraseña",
+      "conflict_title": "Conflictos de sincronización",
+      "keep_mine": "Conservar lo mío",
+      "keep_theirs": "Conservar lo suyo",
+      "pair_title": "Emparejar Local Node",
+      "pair_code_label": "Código de emparejamiento único",
+      "revoke_btn": "Revocar"
     }
   }
 }

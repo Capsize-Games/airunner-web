@@ -989,7 +989,9 @@
       "test_btn": "Verbindung testen",
       "testing_btn": "Teste…",
       "cancel_btn": "Abbrechen",
-      "save_btn": "Speichern & nutzen"
+      "save_btn": "Speichern & nutzen",
+      "search_endpoint_label": "Optionaler Such-Endpunkt (CORS-fähiges HTTPS)",
+      "search_endpoint_desc": "Nur für /search nach Charakter-Freigabe. Leer = Suche deaktiviert."
     },
     "character": {
       "create_title": "KI-Charakter erstellen",
@@ -1011,6 +1013,38 @@
       "default_tagline": "Eigener KI-Begleiter",
       "default_prompt": "Du bist {{name}}, ein freundlicher KI-Charakter zur kreativen Unterhaltung.",
       "default_greeting": "Hi! Ich bin {{name}}. Worüber wollen wir heute sprechen?"
+    },
+    "commands": {
+      "list_label": "Verfügbare Slash-Befehle",
+      "unknown_hint": "Unbekannter Befehl — tippe /help für Befehle. Nichts wurde gesendet.",
+      "help_title": "Befehle",
+      "search_label": "Websuche (nur konfigurierter Endpunkt)",
+      "image_label": "Bild erzeugen (lokale Engine)",
+      "remember_label": "Diesen Fakt merken",
+      "forget_label": "Diesen Fakt vergessen",
+      "refused": "Dieser Charakter darf dieses Werkzeug nicht nutzen.",
+      "no_endpoint": "Kein Such-Endpunkt konfiguriert. Lege einen im Provider-Setup an.",
+      "cors_blocked": "Suchanfrage blockiert (CORS oder Netzwerk). Prüfe den Endpunkt.",
+      "memory_saved": "Gespeichert.",
+      "memory_forgotten": "Vergessen."
+    },
+    "sync": {
+      "status_label": "Sync-Status",
+      "last_synced": "Zuletzt synchronisiert: {{when}}",
+      "never": "nie",
+      "pending": "{{count}} Änderung(en) ausstehend",
+      "conflicts": "{{count}} Konflikt(e)",
+      "opt_in_hint": "Sync ist aus. Aktiviere ihn für verschlüsselte Backups oder Local-Node-Kopplung.",
+      "enable_btn": "Sync aktivieren",
+      "export_encrypted_btn": "Verschlüsseltes Backup exportieren",
+      "import_merge_btn": "Importieren & zusammenführen",
+      "passphrase_label": "Backup-Passphrase",
+      "conflict_title": "Sync-Konflikte",
+      "keep_mine": "Meine behalten",
+      "keep_theirs": "Ihre behalten",
+      "pair_title": "Local Node koppeln",
+      "pair_code_label": "Einmaliger Kopplungscode",
+      "revoke_btn": "Widerrufen"
     }
   }
 }

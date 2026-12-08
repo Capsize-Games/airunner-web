@@ -1179,7 +1179,9 @@
       "test_btn": "Test Connection",
       "testing_btn": "Testing…",
       "cancel_btn": "Cancel",
-      "save_btn": "Save & Use"
+      "save_btn": "Save & Use",
+      "search_endpoint_label": "Optional search endpoint (CORS-enabled HTTPS)",
+      "search_endpoint_desc": "Used only by /search after per-character permission. Empty = search disabled."
     },
     "character": {
       "create_title": "Create an AI Character",
@@ -1201,6 +1203,38 @@
       "default_tagline": "Custom AI companion",
       "default_prompt": "You are {{name}}, a friendly AI character for creative entertainment.",
       "default_greeting": "Hi! I'm {{name}}. What should we talk about today?"
+    },
+    "commands": {
+      "list_label": "Available slash commands",
+      "unknown_hint": "Unknown command — type /help to see commands. Nothing was sent.",
+      "help_title": "Commands",
+      "search_label": "Web search (configured endpoint only)",
+      "image_label": "Generate image (local engine)",
+      "remember_label": "Remember this fact",
+      "forget_label": "Forget this fact",
+      "refused": "This character is not permitted to use that tool.",
+      "no_endpoint": "No search endpoint configured. Add one in Provider Setup.",
+      "cors_blocked": "Search request blocked (CORS or network). Check the endpoint.",
+      "memory_saved": "Saved.",
+      "memory_forgotten": "Forgotten."
+    },
+    "sync": {
+      "status_label": "Sync status",
+      "last_synced": "Last synced: {{when}}",
+      "never": "never",
+      "pending": "{{count}} change(s) pending",
+      "conflicts": "{{count}} conflict(s)",
+      "opt_in_hint": "Sync is off. Enable it to sync encrypted backups or pair a Local Node.",
+      "enable_btn": "Enable sync",
+      "export_encrypted_btn": "Export encrypted backup",
+      "import_merge_btn": "Import & merge",
+      "passphrase_label": "Backup passphrase",
+      "conflict_title": "Sync conflicts",
+      "keep_mine": "Keep mine",
+      "keep_theirs": "Keep theirs",
+      "pair_title": "Pair Local Node",
+      "pair_code_label": "One-time pairing code",
+      "revoke_btn": "Revoke"
     }
   }
 }

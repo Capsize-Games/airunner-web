@@ -49,6 +49,8 @@ UwUChat is client software. It does **not** proxy your AI conversations through 
 
 - **OpenRouter (Bring Your Own Key):** When you enter your own OpenRouter API key in Browser Mode, your browser sends requests **directly** to \`https://openrouter.ai/api/v1\`. OpenRouter and its upstream model providers process your prompts under OpenRouter's own Privacy Policy and Terms of Service. Your key stays in your browser's \`localStorage\` (or \`sessionStorage\` if you enable tab-only storage) and is never sent to Capsize LLC.
 - **Local AI Engines (\`Capsize-Games/airunner\` or Ollama):** When you connect to \`127.0.0.1\` (or your LAN), all inference stays on your own hardware and never leaves your network.
+- **Optional Web Search (\`/search\`):** Off by default. If you configure your own CORS-enabled search endpoint in Provider Setup, your browser sends only your query to that endpoint under its own policy. Characters need explicit per-character tool permission before \`/search\` may run; denied queries send zero network requests.
+- **Optional Encrypted Sync:** Off by default. Sync exports passphrase-encrypted backups (WebCrypto PBKDF2-SHA256 + AES-256-GCM) or pairs with your own Local Node over loopback (\`http://127.0.0.1:8188\`, one-time pairing code). Nothing syncs before you enable it.
 
 ---
 

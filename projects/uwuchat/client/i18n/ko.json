@@ -982,7 +982,9 @@
       "test_btn": "연결 테스트",
       "testing_btn": "테스트 중…",
       "cancel_btn": "취소",
-      "save_btn": "저장 후 사용"
+      "save_btn": "저장 후 사용",
+      "search_endpoint_label": "선택 검색 엔드포인트(CORS HTTPS)",
+      "search_endpoint_desc": "/search 전용(캐릭터 허용 후). 비움 = 검색 끔."
     },
     "character": {
       "create_title": "AI 캐릭터 만들기",
@@ -1004,6 +1006,38 @@
       "default_tagline": "사용자 지정 AI 컴패니언",
       "default_prompt": "당신은 {{name}}이며, 창의적인 엔터테인먼트를 위한 친근한 AI 캐릭터입니다.",
       "default_greeting": "안녕! 나는 {{name}}이야. 오늘 어떤 이야기를 나눠볼까?"
+    },
+    "commands": {
+      "list_label": "사용 가능한 슬래시 명령",
+      "unknown_hint": "알 수 없는 명령 — /help를 입력하세요. 아무것도 전송되지 않았습니다.",
+      "help_title": "명령",
+      "search_label": "웹 검색(구성된 엔드포인트만)",
+      "image_label": "이미지 생성(로컬 엔진)",
+      "remember_label": "이 사실 기억",
+      "forget_label": "이 사실 삭제",
+      "refused": "이 캐릭터는 해당 도구를 사용할 수 없습니다.",
+      "no_endpoint": "검색 엔드포인트가 없습니다. 제공자 설정에서 추가하세요.",
+      "cors_blocked": "검색이 차단됨(CORS 또는 네트워크). 엔드포인트를 확인하세요.",
+      "memory_saved": "저장됨.",
+      "memory_forgotten": "삭제됨."
+    },
+    "sync": {
+      "status_label": "동기화 상태",
+      "last_synced": "마지막 동기화: {{when}}",
+      "never": "없음",
+      "pending": "대기 중인 변경 {{count}}건",
+      "conflicts": "충돌 {{count}}건",
+      "opt_in_hint": "동기화가 꺼져 있습니다. 암호화 백업이나 Local Node 페어링에 활성화하세요.",
+      "enable_btn": "동기화 켜기",
+      "export_encrypted_btn": "암호화 백업 내보내기",
+      "import_merge_btn": "가져오기 및 병합",
+      "passphrase_label": "백업 암호",
+      "conflict_title": "동기화 충돌",
+      "keep_mine": "내 것 유지",
+      "keep_theirs": "상대 것 유지",
+      "pair_title": "Local Node 페어링",
+      "pair_code_label": "일회용 페어링 코드",
+      "revoke_btn": "취소"
     }
   }
 }
