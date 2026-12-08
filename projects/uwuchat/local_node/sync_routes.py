@@ -68,6 +68,7 @@ async def pair_start(
     return create_pairing_code(config.data_dir)
 
 
+# nosemgrep: missing-auth-dependency (one-time pairing code auth)
 @router.post("/pair/complete")
 async def pair_complete(
     body: PairCompleteIn,
