@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "commit": "4a0f77d",
+    "stamp": "2026-12-08T07:03:29.093Z"
+  },
+  "rows": [
+    {
+      "key": "send-stream/openrouter",
+      "capability": "send-stream",
+      "provider": "openrouter",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no BYOK key (set UWUCHAT_PARITY_OPENROUTER_KEY)"
+    },
+    {
+      "key": "send-stream/airunner",
+      "capability": "send-stream",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "airunner unreachable: HTTP 401"
+    },
+    {
+      "key": "send-stream/ollama",
+      "capability": "send-stream",
+      "provider": "ollama",
+      "kind": "live",
+      "status": "pass",
+      "detail": "ollama serves 6 local model(s)"
+    },
+    {
+      "key": "reasoning-trace/openrouter",
+      "capability": "reasoning-trace",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "fail",
+      "detail": "no reasoning_content/<think> parsing in base client (lands with #29)"
+    },
+    {
+      "key": "reasoning-trace/airunner",
+      "capability": "reasoning-trace",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "fail",
+      "detail": "no reasoning_content/<think> parsing in base client (lands with #29)"
+    },
+    {
+      "key": "reasoning-trace/ollama",
+      "capability": "reasoning-trace",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "fail",
+      "detail": "no reasoning_content/<think> parsing in base client (lands with #29)"
+    },
+    {
+      "key": "memory-recall/openrouter",
+      "capability": "memory-recall",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/idb.ts, projects/uwuchat/client/local_workspace/memory.ts (lands with #15/#17)"
+    },
+    {
+      "key": "memory-recall/airunner",
+      "capability": "memory-recall",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/idb.ts, projects/uwuchat/client/local_workspace/memory.ts (lands with #15/#17)"
+    },
+    {
+      "key": "memory-recall/ollama",
+      "capability": "memory-recall",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/idb.ts, projects/uwuchat/client/local_workspace/memory.ts (lands with #15/#17)"
+    },
+    {
+      "key": "image-generate/airunner",
+      "capability": "image-generate",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "art endpoint unreachable: HTTP 401"
+    },
+    {
+      "key": "image-generate/openrouter",
+      "capability": "image-generate",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "openrouter has no /api/v1/art route; local-only"
+    },
+    {
+      "key": "image-generate/ollama",
+      "capability": "image-generate",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "ollama has no art route; local-only"
+    },
+    {
+      "key": "attachment-vision/openrouter",
+      "capability": "attachment-vision",
+      "provider": "openrouter",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no BYOK key (set UWUCHAT_PARITY_OPENROUTER_KEY)"
+    },
+    {
+      "key": "attachment-vision/ollama",
+      "capability": "attachment-vision",
+      "provider": "ollama",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "needs a live vision-model run even when ollama is up"
+    },
+    {
+      "key": "attachment-vision/airunner",
+      "capability": "attachment-vision",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "fail",
+      "detail": "unsupported: airunner legacy_openai_compat stringifies content (upstream multimodal gap per arch doc)"
+    },
+    {
+      "key": "voice-roundtrip/airunner",
+      "capability": "voice-roundtrip",
+      "provider": "airunner",
+      "kind": "live",
+      "status": "fail",
+      "detail": "stt models unreachable: HTTP 401"
+    },
+    {
+      "key": "voice-roundtrip/openrouter",
+      "capability": "voice-roundtrip",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "no voice route on openrouter; browser fallback unbuilt (lands with #19)"
+    },
+    {
+      "key": "voice-roundtrip/ollama",
+      "capability": "voice-roundtrip",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "no voice route on ollama; browser fallback unbuilt (lands with #19)"
+    },
+    {
+      "key": "tool-search/airunner",
+      "capability": "tool-search",
+      "provider": "airunner",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/tools.ts, projects/uwuchat/client/local_workspace/toolBroker.ts (lands with #21)"
+    },
+    {
+      "key": "tool-search/openrouter",
+      "capability": "tool-search",
+      "provider": "openrouter",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/tools.ts, projects/uwuchat/client/local_workspace/toolBroker.ts (lands with #21)"
+    },
+    {
+      "key": "tool-search/ollama",
+      "capability": "tool-search",
+      "provider": "ollama",
+      "kind": "static",
+      "status": "fail",
+      "detail": "missing projects/uwuchat/client/local_workspace/tools.ts, projects/uwuchat/client/local_workspace/toolBroker.ts (lands with #21)"
+    },
+    {
+      "key": "export-import-merge/client",
+      "capability": "export-import-merge",
+      "provider": "localnode",
+      "kind": "static",
+      "status": "not-run",
+      "detail": "overwrite import exists; LWW merge needs a browser run (lands with #22)"
+    },
+    {
+      "key": "node-pairing/localnode",
+      "capability": "node-pairing",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "fail",
+      "detail": "local node unreachable: Error: connect ECONNREFUSED 127.0.0.1:8188"
+    },
+    {
+      "key": "delta-sync/server",
+      "capability": "delta-sync",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no authenticated server configured (set UWUCHAT_PARITY_SERVER_URL)"
+    },
+    {
+      "key": "dek-unlock-recovery/server",
+      "capability": "dek-unlock-recovery",
+      "provider": "localnode",
+      "kind": "live",
+      "status": "not-run",
+      "detail": "no authenticated server configured (set UWUCHAT_PARITY_SERVER_URL)"
+    }
+  ]
+}

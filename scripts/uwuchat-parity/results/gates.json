@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "name": "egress-inventory",
+      "status": "pass",
+      "detail": "all 5 host(s) inventoried"
+    },
+    {
+      "name": "i18n-en",
+      "status": "pass",
+      "detail": "192 key(s) present"
+    },
+    {
+      "name": "i18n-de",
+      "status": "pass",
+      "detail": "192 key(s) present"
+    },
+    {
+      "name": "i18n-es",
+      "status": "pass",
+      "detail": "192 key(s) present"
+    },
+    {
+      "name": "i18n-id",
+      "status": "pass",
+      "detail": "192 key(s) present"
+    },
+    {
+      "name": "i18n-ja",
+      "status": "fail",
+      "detail": "missing/empty: localChat.consent.check_terms_prefix"
+    },
+    {
+      "name": "i18n-ko",
+      "status": "fail",
+      "detail": "missing/empty: localChat.consent.check_terms_prefix"
+    },
+    {
+      "name": "i18n-pt",
+      "status": "pass",
+      "detail": "192 key(s) present"
+    },
+    {
+      "name": "safari15-build",
+      "status": "fail",
+      "detail": "missing safari target: projects/uwuchat/client/vite.config.ts"
+    }
+  ]
+}
