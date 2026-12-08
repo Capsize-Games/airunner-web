@@ -1,7 +1,17 @@
-import { validateDirectOrigin } from "./urlValidation";
+import {
+  validateCustomVoiceEndpoint,
+  validateDirectOrigin,
+} from "./urlValidation";
+import {
+  convertAudioBlobToWav16k,
+  encodeWavPcm16Mono,
+  wavBufferToBlob,
+} from "./voiceAudio";
 import type { LocalProviderKind, VoiceState } from "./types";
 
 export type { VoiceState };
+export type VoiceBackendKind = "airunner" | "custom" | "browser";
+export { convertAudioBlobToWav16k, encodeWavPcm16Mono, wavBufferToBlob };
 
 export const VOICE_PORTS = { airunner: 8080, localNode: 8188 } as const;
 
@@ -23,48 +33,22 @@ export function airunnerOrigin(rawUrl: string): string {
   return validateDirectOrigin("airunner", rawUrl);
 }
 
-export function encodeWavPcm16Mono(
-  samples: Float32Array,
-  sampleRate: number,
-): ArrayBuffer {
-  const targetRate = 16000;
-  const ratio = sampleRate / targetRate;
-  const outLen = Math.max(1, Math.floor(samples.length / ratio));
-  const data = new Int16Array(outLen);
-  for (let i = 0; i < outLen; i += 1) {
-    const src = samples[Math.min(samples.length - 1, Math.floor(i * ratio))];
-    const clamped = Math.max(-1, Math.min(1, src));
-    data[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+export function resolveVoiceBackend(
+  providerKind: string,
+  voiceEndpoint?: string,
+): VoiceBackendKind | null {
+  if (providerKind === "airunner") return "airunner";
+  const rawCustom = (voiceEndpoint ?? "").trim();
+  if (rawCustom) {
+    try {
+      validateCustomVoiceEndpoint(rawCustom);
+      return "custom";
+    } catch {
+      // Invalid custom endpoint falls through to browser voice if available.
+    }
   }
-  const buffer = new ArrayBuffer(44 + outLen * 2);
-  const view = new DataView(buffer);
-  writeAscii(view, 0, "RIFF");
-  view.setUint32(4, 36 + outLen * 2, true);
-  writeAscii(view, 8, "WAVE");
-  writeAscii(view, 12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, targetRate, true);
-  view.setUint32(28, targetRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeAscii(view, 36, "data");
-  view.setUint32(40, outLen * 2, true);
-  for (let i = 0; i < outLen; i += 1) {
-    view.setInt16(44 + i * 2, data[i], true);
-  }
-  return buffer;
-}
-
-function writeAscii(view: DataView, offset: number, text: string): void {
-  for (let i = 0; i < text.length; i += 1) {
-    view.setUint8(offset + i, text.charCodeAt(i));
-  }
-}
-
-export function wavBufferToBlob(buffer: ArrayBuffer): Blob {
-  return new Blob([buffer], { type: "audio/wav" });
+  if (hasBrowserSTT() || hasBrowserTTS()) return "browser";
+  return null;
 }
 
 interface TtsOptions {
@@ -98,8 +82,9 @@ export async function transcribeWithAirunner(
   audio: Blob,
   signal?: AbortSignal,
 ): Promise<string> {
+  const wav = await convertAudioBlobToWav16k(audio);
   const form = new FormData();
-  form.append("audio", audio, "mic.wav");
+  form.append("audio", wav, "mic.wav");
   const headers: Record<string, string> = {};
   if (token.trim()) {
     headers.Authorization = `Bearer ${token.trim()}`;
@@ -134,8 +119,113 @@ export async function synthesizeWithAirunner(
   return await res.blob();
 }
 
-export function providerKindForVoice(kind: LocalProviderKind): string {
+export async function transcribeWithCustomVoice(
+  voiceEndpoint: string,
+  token: string,
+  audio: Blob,
+  signal?: AbortSignal,
+): Promise<string> {
+  const base = validateCustomVoiceEndpoint(voiceEndpoint);
+  const wav = await convertAudioBlobToWav16k(audio);
+  const form = new FormData();
+  form.append("file", wav, "mic.wav");
+  form.append("model", "whisper-1");
+  const headers: Record<string, string> = {};
+  if (token.trim()) headers.Authorization = `Bearer ${token.trim()}`;
+  const res = await fetch(`${base}/audio/transcriptions`, {
+    method: "POST",
+    headers,
+    body: form,
+    signal,
+  });
+  if (!res.ok) throw new Error(`Custom transcription failed: ${res.status}.`);
+  const json = (await res.json()) as { text?: string };
+  return String(json.text ?? "").trim();
+}
+
+export async function synthesizeWithCustomVoice(opts: {
+  voiceEndpoint: string;
+  token: string;
+  text: string;
+  voiceId?: string;
+  signal?: AbortSignal;
+}): Promise<Blob> {
+  const base = validateCustomVoiceEndpoint(opts.voiceEndpoint);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (opts.token.trim()) headers.Authorization = `Bearer ${opts.token.trim()}`;
+  const res = await fetch(`${base}/audio/speech`, {
+    method: "POST",
+    headers,
+    signal: opts.signal,
+    body: JSON.stringify({
+      model: "tts-1",
+      input: opts.text,
+      voice: opts.voiceId || "alloy",
+      response_format: "mp3",
+    }),
+  });
+  if (!res.ok) throw new Error(`Custom speech synthesis failed: ${res.status}.`);
+  return await res.blob();
+}
+
+export function providerKindForVoice(
+  kind: LocalProviderKind,
+  voiceEndpoint?: string,
+): string {
   if (kind === "airunner") return "airunner";
+  if ((voiceEndpoint ?? "").trim()) return "custom";
   if (kind === "ollama") return "ollama-local";
   return "browser";
+}
+
+export async function transcribeForBackend(
+  backend: "airunner" | "custom",
+  opts: {
+    engineOrigin: string;
+    voiceEndpoint?: string;
+    token: string;
+    audio: Blob;
+    signal?: AbortSignal;
+  },
+): Promise<string> {
+  if (backend === "airunner") {
+    return transcribeWithAirunner(opts.engineOrigin, opts.token, opts.audio, opts.signal);
+  }
+  return transcribeWithCustomVoice(
+    opts.voiceEndpoint ?? "",
+    opts.token,
+    opts.audio,
+    opts.signal,
+  );
+}
+
+export async function synthesizeForBackend(
+  backend: "airunner" | "custom",
+  opts: {
+    engineOrigin: string;
+    voiceEndpoint?: string;
+    token: string;
+    text: string;
+    voiceId?: string;
+    signal?: AbortSignal;
+  },
+): Promise<Blob> {
+  if (backend === "airunner") {
+    return synthesizeWithAirunner({
+      origin: opts.engineOrigin,
+      token: opts.token,
+      text: opts.text,
+      voiceId: opts.voiceId,
+      signal: opts.signal,
+    });
+  }
+  return synthesizeWithCustomVoice({
+    voiceEndpoint: opts.voiceEndpoint ?? "",
+    token: opts.token,
+    text: opts.text,
+    voiceId: opts.voiceId,
+    signal: opts.signal,
+  });
 }

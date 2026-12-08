@@ -40,12 +40,22 @@ describe("initialStep", () => {
     expect(initialStep(noLang, true)).toBe("language");
   });
 
+  it("lands on recovery-key for hosted users before verify-email", () => {
+    const saved = {
+      display_name: "Sam",
+      preferred_language: "en",
+    };
+    expect(initialStep(saved)).toBe("recovery-key");
+    expect(initialStep(saved, false, false)).toBe("recovery-key");
+    expect(initialStep(saved, false, true)).toBe("verify-email");
+  });
+
   it("never lands on the email check when local", () => {
     const saved = {
       display_name: "Sam",
       preferred_language: "en",
     };
-    expect(initialStep(saved)).toBe("verify-email");
     expect(initialStep(saved, true)).toBe("language");
+    expect(initialStep(saved, true, true)).toBe("language");
   });
 });

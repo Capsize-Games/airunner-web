@@ -19,26 +19,76 @@ function bundle(over: Partial<SyncBundle> = {}): SyncBundle {
 }
 
 describe("sync merge (happy)", () => {
-  it("two profiles converge with zero lost records", () => {
+  it("two profiles converge across characters, v2 parts[], memories, and summaries", () => {
     const a = bundle({
       characters: [{ id: "char-1", name: "A", updatedAt: "2026-12-08T01:00:00Z" }],
-      threads: { "char-1": [{ id: "usr-1", role: "user", content: "hi" }] },
+      threads: {
+        "char-1": [
+          {
+            id: "usr-1",
+            role: "user",
+            parts: [{ kind: "text", text: "hi" }],
+            updatedAt: "2026-12-08T01:00:00Z",
+          },
+        ],
+      },
+      memories: [
+        {
+          id: "mem-1",
+          characterId: "char-1",
+          text: "likes tea",
+          updatedAt: "2026-12-08T01:00:00Z",
+        },
+      ],
+      summaries: [
+        {
+          characterId: "char-1",
+          threadKey: "main",
+          summary: "talked about tea",
+          updatedAt: "2026-12-08T01:00:00Z",
+        },
+      ],
     });
     const b = bundle({
       characters: [{ id: "char-2", name: "B", updatedAt: "2026-12-08T01:00:00Z" }],
-      threads: { "char-2": [{ id: "usr-2", role: "user", content: "yo" }] },
+      threads: {
+        "char-2": [
+          {
+            id: "usr-2",
+            role: "user",
+            parts: [{ kind: "text", text: "yo" }],
+            updatedAt: "2026-12-08T01:00:00Z",
+          },
+        ],
+      },
+      memories: [
+        {
+          id: "mem-2",
+          characterId: "char-2",
+          text: "likes coffee",
+          updatedAt: "2026-12-08T01:00:00Z",
+        },
+      ],
     });
     const merged = mergeSyncBundles(a, b);
     expect(merged.characters.length).toBe(2);
     expect(Object.keys(merged.threads).length).toBe(2);
+    expect(merged.threads["char-1"][0].parts?.[0]).toEqual({ kind: "text", text: "hi" });
+    expect(merged.memories.length).toBe(2);
+    expect(merged.summaries.length).toBe(1);
     expect(merged.applied).toBeGreaterThan(0);
   });
+
   it("LWW keeps the newer record per id", () => {
     const oldRec = { id: "char-1", name: "Old", updatedAt: "2026-12-07T00:00:00Z" };
     const newRec = { id: "char-1", name: "New", updatedAt: "2026-12-08T00:00:00Z" };
-    const merged = mergeSyncBundles(bundle({ characters: [oldRec] }), bundle({ characters: [newRec] }));
+    const merged = mergeSyncBundles(
+      bundle({ characters: [oldRec] }),
+      bundle({ characters: [newRec] }),
+    );
     expect(merged.characters[0].name).toBe("New");
   });
+
   it("legacy char-*/usr-*/greet-* ids are preserved", () => {
     const merged = mergeSyncBundles(
       bundle({ characters: [{ id: "char-9", name: "Legacy" }] }),
@@ -54,22 +104,64 @@ describe("sync merge (sad/bad)", () => {
     const b = bundle({
       characters: [{ id: "c1", name: "A", updatedAt: "2026-12-08T01:00:00Z" }],
       threads: { c1: [{ id: "m1", role: "user", updatedAt: "2026-12-08T01:00:00Z" }] },
+      memories: [{ id: "mem1", characterId: "c1", text: "f", updatedAt: "2026-12-08T01:00:00Z" }],
     });
     expect(isIdempotent(b)).toBe(true);
   });
-  it("conflicting edits surface conflict copies", () => {
-    const local = bundle({ characters: [{ id: "c1", name: "Mine", updatedAt: "2026-12-08T01:00:00Z" }] });
-    const inc = bundle({ characters: [{ id: "c1", name: "Theirs", updatedAt: "2026-12-08T02:00:00Z" }] });
+
+  it("conflicting edits on ANY content field surface the LOSING copy in conflicts", () => {
+    const local = bundle({
+      characters: [
+        {
+          id: "c1",
+          name: "SameName",
+          systemPrompt: "Mine prompt",
+          updatedAt: "2026-12-08T01:00:00Z",
+        },
+      ],
+    });
+    const inc = bundle({
+      characters: [
+        {
+          id: "c1",
+          name: "SameName",
+          systemPrompt: "Theirs prompt",
+          updatedAt: "2026-12-08T02:00:00Z",
+        },
+      ],
+    });
     const merged = mergeSyncBundles(local, inc);
+    expect(merged.characters[0].systemPrompt).toBe("Theirs prompt");
     expect(merged.conflicts.length).toBe(1);
-    expect(merged.characters.length).toBe(1);
+    expect(merged.conflicts[0].systemPrompt).toBe("Mine prompt");
   });
-  it("tombstones propagate and resurrect nothing", () => {
-    const local = bundle({ characters: [{ id: "c1", name: "A" }] });
-    const inc = bundle({ characters: [], tombstones: [{ id: "c1", deletedAt: "2026-12-08T03:00:00Z" }] });
+
+  it("tombstones apply to BOTH characters AND threads", () => {
+    const local = bundle({
+      characters: [
+        { id: "c1", name: "A" },
+        { id: "c2", name: "B" },
+      ],
+      threads: {
+        c1: [{ id: "m1", role: "user" }],
+        c2: [
+          { id: "m2", role: "user", updatedAt: "2026-12-08T01:00:00Z" },
+          { id: "m3", role: "assistant", updatedAt: "2026-12-08T01:00:00Z" },
+        ],
+      },
+    });
+    const inc = bundle({
+      tombstones: [
+        { id: "c1", deletedAt: "2026-12-08T03:00:00Z" },
+        { id: "m2", deletedAt: "2026-12-08T03:00:00Z" },
+      ],
+    });
     const merged = mergeSyncBundles(local, inc);
-    expect(merged.characters.length).toBe(0);
+    expect(merged.characters.map((c) => c.id)).toEqual(["c2"]);
+    expect(merged.threads.c1).toBeUndefined();
+    expect(merged.threads.c2.map((m) => m.id)).toEqual(["m3"]);
   });
+
   it("hostile records are rejected with zero partial merge", () => {
     const evil = bundle({
       characters: [

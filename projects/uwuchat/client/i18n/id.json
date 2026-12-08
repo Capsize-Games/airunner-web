@@ -37,7 +37,11 @@
       "language": "Bahasa",
       "location": "Lokasi",
       "account": "Akun & Legal",
-      "headlesscode": "Sesi Koding"
+      "headlesscode": "Sesi Koding",
+      "hostexec": "Perintah Host",
+      "model": "Model AI",
+      "security": "Keamanan",
+      "your_data": "Data Anda"
     },
     "location": {
       "description": "UwU Anda menggunakan lokasi Anda untuk membicarakan hal-hal nyata — cuaca di luar jendela, apa yang terjadi di sekitar Anda.",
@@ -87,7 +91,44 @@
       "promo_heading": "Kode Promo",
       "recovery_key": {
         "reminder_title": "Belum ada kunci pemulihan",
-        "reminder_body": "Kamu melewati langkah ini saat penyiapan. Buat kunci agar tetap ada jalan kembali ke riwayat terenkripsimu."
+        "reminder_body": "Kamu melewati langkah ini saat penyiapan. Buat kunci agar tetap ada jalan kembali ke riwayat terenkripsimu.",
+        "create": "Buat kunci pemulihan",
+        "current_password": "Kata sandi saat ini",
+        "description": "Gunakan kunci ini bersama alamat email Anda untuk mengatur kata sandi baru dan menjaga akses ke riwayat obrolan terenkripsi.",
+        "disabled": "Tidak ada kunci pemulihan yang aktif.",
+        "enabled": "Kunci pemulihan aktif sejak {{date}}.",
+        "errors": {
+          "create-failed": "Tidak dapat membuat kunci pemulihan.",
+          "revoke-failed": "Tidak dapat mencabut kunci pemulihan.",
+          "rotate-failed": "Tidak dapat merotasi kunci pemulihan.",
+          "state-conflict": "Status kunci pemulihan berubah. Muat ulang halaman dan coba lagi.",
+          "status-failed": "Tidak dapat memuat status kunci pemulihan.",
+          "wrong-password": "Kata sandi saat ini tidak diterima."
+        },
+        "loading": "Memeriksa status kunci pemulihan…",
+        "revoke": "Cabut kunci pemulihan",
+        "revoked": "Kunci pemulihan dicabut.",
+        "rotate": "Rotasi kunci pemulihan",
+        "storage_note": "Kunci hanya ditampilkan sekali dan tidak disimpan di browser ini. Simpan di pengelola kata sandi. Membuat atau merotasi kunci memerlukan kata sandi Anda saat ini.",
+        "title": "Kunci pemulihan akun"
+      },
+      "capsize": {
+        "action_failed": "Tidak dapat memperbarui tautan Capsize.",
+        "cancel": "Batal",
+        "confirm_unlink": "Putuskan tautan akun",
+        "connecting": "Menghubungkan…",
+        "description": "Tautkan identitas Capsize untuk masuk ke akun UwUChat ini. Kata sandi UwUChat Anda tetap diperlukan untuk membuka obrolan terenkripsi.",
+        "link": "Tautkan akun Capsize",
+        "linked": "Identitas Capsize sudah ditautkan ke akun ini.",
+        "loading": "Memeriksa status masuk Capsize…",
+        "not_linked": "Belum ada identitas Capsize yang ditautkan ke akun ini.",
+        "password_label": "Kata sandi UwUChat",
+        "status_failed": "Tidak dapat memuat status tautan Capsize.",
+        "submitting": "Memproses…",
+        "title": "Masuk dengan Capsize",
+        "unavailable": "Masuk dengan Capsize tidak tersedia.",
+        "unlink": "Putuskan akun Capsize",
+        "unlinked": "Tautan masuk Capsize telah diputuskan."
       }
     },
     "immersion": {
@@ -165,6 +206,24 @@
       "error": "Kode tidak valid",
       "redeemed": "Kode diterapkan!",
       "redeemed_tier": "Kode diterapkan! Anda sekarang memiliki akses {{tier}}."
+    },
+    "your_data": {
+      "back_up": "Cadangkan data saya",
+      "heading": "Data Anda",
+      "keep_safe": "Cadangan menyimpan salinan obrolan Anda dalam satu berkas. Simpan berkas itu di tempat aman seperti kata sandi. Untuk menggunakannya lagi, pilih Pulihkan dari cadangan dan pilih berkasnya. Pemulihan akan mengganti obrolan di komputer ini dengan yang ada di cadangan.",
+      "log": "Jika terjadi masalah, berkas ini dapat membantu menjelaskan penyebabnya:",
+      "restore": "Pulihkan dari cadangan",
+      "restore_ask": "Ganti obrolan di komputer ini dengan obrolan dalam berkas cadangan ini? Obrolan yang ditambahkan setelah cadangan dibuat akan dihapus.",
+      "status": {
+        "backed-up": "Berkas cadangan Anda telah disimpan. Simpan di tempat yang aman.",
+        "backup-failed": "Cadangan Anda tidak dapat disimpan. Silakan coba lagi.",
+        "loading": "Memeriksa lokasi penyimpanan obrolan Anda…",
+        "restore-failed": "Cadangan tersebut tidak dapat dipulihkan. Pastikan Anda memilih berkas cadangan yang dibuat oleh UwUChat, lalu coba lagi.",
+        "restored": "Selesai. Obrolan Anda dari cadangan sudah kembali. Anda mungkin perlu masuk lagi.",
+        "unavailable": "Cadangan sedang tidak tersedia. Fitur ini bekerja saat UwUChat berjalan di komputer ini, sehingga tombol di atas tidak dapat digunakan di sini.",
+        "working": "Sedang memproses…"
+      },
+      "where": "Obrolan Anda disimpan di folder ini pada komputer Anda:"
     }
   },
   "sidebar": {
@@ -185,7 +244,8 @@
   "setup": {
     "language": {
       "description": "UwU Anda akan berbicara dengan Anda dalam bahasa yang Anda pilih.",
-      "continue": "Lanjutkan →"
+      "continue": "Lanjutkan →",
+      "skip": "Lewati"
     },
     "name": {
       "desc": "UwU Anda akan menggunakan ini untuk menyapa Anda secara alami dalam percakapan.",
@@ -218,7 +278,10 @@
     },
     "wizard": {
       "step_of": "Pengaturan — {{step}} dari {{total}}",
-      "meet_uwu": "Temui UwU saya ✨"
+      "meet_uwu": "Temui UwU saya ✨",
+      "complete_error": "Terjadi kesalahan saat menyelesaikan pengaturan. Silakan coba lagi.",
+      "loading": "Memuat...",
+      "retry": "Coba lagi"
     },
     "step_titles": {
       "name": "Siapa nama Anda?",
@@ -362,6 +425,18 @@
       "greeting_with_name": "Sapa {{name}} — mulai percakapan di bawah.",
       "opener_how_are_you": "Bagaimana harimu?",
       "opener_what_can_you_do": "Apa yang bisa kamu bantu?"
+    },
+    "model_picker": {
+      "default": "Gunakan bawaan",
+      "default_value": "Bawaan",
+      "label": "Model",
+      "loading": "Memuat model…",
+      "no_models": "Tidak ada model tersedia.",
+      "no_results": "Tidak ada model yang cocok.",
+      "refine": "Menampilkan 100 hasil pertama. Cari untuk mempersempit daftar.",
+      "retry": "Coba lagi",
+      "saving": "Menyimpan…",
+      "search": "Cari model"
     }
   },
   "iconbar": {
@@ -616,7 +691,8 @@
       "error_email_exists": "Akun dengan email ini sudah ada. Masuk dengan kata sandi Anda.",
       "verified_success": "Email berhasil diverifikasi. Anda sekarang bisa masuk.",
       "reset_success": "Kata sandi Anda telah direset. Anda sekarang bisa masuk dengan kata sandi baru.",
-      "forgot_password": "Lupa kata sandi?"
+      "forgot_password": "Lupa kata sandi?",
+      "capsize": "Masuk dengan Capsize"
     },
     "register": {
       "title": "Buat Akun",
@@ -671,7 +747,11 @@
       "promo_code_label": "Kode Promo (opsional)",
       "promo_code_placeholder": "Punya kode promo?",
       "promo_code_hint": "Akses gratis atau diskon. Berlaku untuk metode pendaftaran apa pun di bawah. Lewati jika tidak punya.",
-      "sensitive_data_consent": "Saya memahami bahwa pendamping AI mengingat informasi yang saya bagikan dalam percakapan, yang dapat mencakup kategori sensitif (kesehatan, keyakinan agama, pendapat politik, orientasi seksual, dll.). Informasi ini hanya digunakan untuk pengalaman percakapan saya sendiri — tidak pernah dijual atau digunakan untuk analitik."
+      "sensitive_data_consent": "Saya memahami bahwa pendamping AI mengingat informasi yang saya bagikan dalam percakapan, yang dapat mencakup kategori sensitif (kesehatan, keyakinan agama, pendapat politik, orientasi seksual, dll.). Informasi ini hanya digunakan untuk pengalaman percakapan saya sendiri — tidak pernah dijual atau digunakan untuk analitik.",
+      "error_steam_failed": "Masuk dengan Steam tidak berhasil. Silakan coba lagi, atau daftar dengan email.",
+      "hint_boxes": "Centang semua kotak di atas. Setelah itu tombol ini akan aktif.",
+      "hint_fields": "Isi alamat email Anda dan ketik kata sandi yang sama dua kali. Kata sandi minimal 8 karakter.",
+      "next": "Berikutnya"
     },
     "tos": {
       "title": "Satu langkah lagi",
@@ -710,7 +790,10 @@
       "smtp_off_title": "Reset lewat email tidak tersedia",
       "smtp_off_body": "Server ini tidak dapat mengirim email, sehingga tautan reset tidak akan pernah tiba. Gunakan salah satu jalur di bawah — tidak ada permintaan yang dikirim.",
       "smtp_off_use_key": "Pulihkan dengan kunci pemulihan (riwayat terenkripsi tetap terjaga)",
-      "smtp_off_operator": "Minta operator server menjalankan perintah reset kata sandi. Tanpa kunci pemulihan, riwayat chat terenkripsi yang ada tidak akan bisa dibaca."
+      "smtp_off_operator": "Minta operator server menjalankan perintah reset kata sandi. Tanpa kunci pemulihan, riwayat chat terenkripsi yang ada tidak akan bisa dibaca.",
+      "ack_required": "Konfirmasikan bahwa Anda memahami dampaknya pada riwayat obrolan terenkripsi.",
+      "history_loss_ack": "Saya memahami bahwa reset ini akan membuat riwayat obrolan terenkripsi saya yang ada tidak dapat dibaca.",
+      "history_loss_warning": "Reset kata sandi lewat email mengganti kunci enkripsi dan membuat riwayat obrolan terenkripsi tidak dapat dibaca. Gunakan pemulihan dengan kunci untuk menyimpannya."
     },
     "locked": {
       "title": "Riwayat chat terkunci",
@@ -721,6 +804,52 @@
       "unlock": "Buka kunci",
       "unlocking": "Membuka kunci…",
       "unlock_failed": "Rahasia itu tidak diterima. Sesi tetap terkunci."
+    },
+    "capsize": {
+      "action_failed": "Tidak dapat menyelesaikan masuk dengan Capsize.",
+      "back_to_login": "Kembali ke halaman masuk",
+      "connecting": "Menghubungkan ke Capsize…",
+      "error_title": "Masuk Capsize gagal",
+      "existing_account": "Masuk ke UwUChat",
+      "link_description": "Masukkan kata sandi UwUChat Anda untuk menautkan identitas Capsize ini ke akun yang ada.",
+      "link_requires_signin": "Masuk ke akun UwUChat Anda yang ada, lalu mulai penautan dari pengaturan Akun.",
+      "link_submit": "Tautkan akun",
+      "link_title": "Konfirmasi penautan akun",
+      "login_failed": "Tidak dapat masuk dengan Capsize.",
+      "password_label": "Kata sandi UwUChat",
+      "processing": "Memverifikasi masuk Capsize…",
+      "submitting": "Memproses…",
+      "unavailable": "Masuk dengan Capsize tidak tersedia.",
+      "unlinked_description": "Identitas Capsize ini belum ditautkan ke akun UwUChat. Masuk ke akun UwUChat Anda yang ada, lalu tautkan Capsize dari pengaturan Akun.",
+      "unlinked_title": "Akun Capsize belum ditautkan",
+      "unlock_description": "Masukkan kata sandi UwUChat Anda untuk membuka riwayat obrolan terenkripsi akun ini.",
+      "unlock_submit": "Buka obrolan",
+      "unlock_title": "Buka obrolan terenkripsi"
+    },
+    "password_recovery": {
+      "confirm_password": "Konfirmasi kata sandi baru",
+      "description": "Masukkan alamat email akun, kunci pemulihan, dan kata sandi baru. Ini menjaga akses ke riwayat obrolan terenkripsi dan mengganti kunci pemulihan.",
+      "email": "Email akun",
+      "email_reset_link": "Gunakan reset email saja (riwayat obrolan terenkripsi tidak akan bisa dibaca)",
+      "error": "Tidak dapat memulihkan akun. Periksa detailnya dan coba lagi.",
+      "invalid_credentials": "Alamat email atau kunci pemulihan tidak diterima.",
+      "key": "Kunci pemulihan",
+      "new_password": "Kata sandi baru",
+      "password_changed": "Kata sandi diperbarui. Simpan kunci pemulihan pengganti di bawah sebelum meninggalkan halaman ini.",
+      "password_mismatch": "Kata sandi tidak cocok.",
+      "submit": "Pulihkan akun",
+      "submitting": "Memulihkan…",
+      "title": "Pulihkan dengan kunci",
+      "use_key_link": "Pulihkan dengan kunci untuk menyimpan riwayat obrolan terenkripsi"
+    },
+    "recovery_key": {
+      "copied": "Kunci pemulihan disalin. Simpan di pengelola kata sandi Anda.",
+      "copy": "Salin kunci",
+      "copy_failed": "Tidak dapat menyalin kunci. Pilih dan salin ke pengelola kata sandi Anda.",
+      "key_label": "Kunci pemulihan sekali pakai",
+      "save_description": "Kunci ini hanya ditampilkan sekali dan tidak disimpan oleh browser. Salin ke pengelola kata sandi Anda sebelum melanjutkan.",
+      "save_title": "Simpan kunci pemulihan Anda",
+      "saved_done": "Saya sudah menyimpan kuncinya"
     }
   },
   "legal": {
@@ -783,7 +912,8 @@
     "web_chat": "Obrolan Web",
     "ai_runner": "Mesin AI Runner",
     "github": "GitHub",
-    "footer_meta": "Sumber Terbuka Apache-2.0 · Tanpa Penyimpanan Obrolan di Server"
+    "footer_meta": "Sumber Terbuka Apache-2.0 · Tanpa Penyimpanan Obrolan di Server",
+    "docs": "Dokumen"
   },
   "bottomBar": {
     "account": "Akun",
@@ -1021,7 +1151,13 @@
       "capabilities_title": "Kemampuan model terdeteksi",
       "capabilities_empty": "Uji koneksi untuk mendeteksi panjang konteks, visi, alat, dan dukungan harga.",
       "search_endpoint_label": "Endpoint pencarian opsional (HTTPS CORS)",
-      "search_endpoint_desc": "Hanya untuk /search dengan izin. Kosong = pencarian mati."
+      "search_endpoint_desc": "Hanya untuk /search dengan izin. Kosong = pencarian mati.",
+      "embeddings_label": "Embedding memori semantik",
+      "embeddings_none": "Nonaktif (hanya pengingat kata kunci)",
+      "embeddings_local": "Mesin lokal (AI Runner / Ollama)",
+      "embeddings_cloud": "Embedding OpenRouter (memakai kunci BYOK)",
+      "embeddings_cloud_note": "Mengirim potongan memori ke model embedding OpenRouter Anda; memakai kredit BYOK Anda.",
+      "search_endpoint_placeholder": "http://127.0.0.1:8888/search"
     },
     "character": {
       "create_title": "Buat Karakter AI",
@@ -1071,7 +1207,13 @@
       "lore_remove": "Hapus latar",
       "tools_label": "Izin alat",
       "tools_browser": "Izinkan alat browser (untuk alat /chat, #21)",
-      "tools_code": "Izinkan eksekusi kode (untuk alat /chat, #21)"
+      "tools_code": "Izinkan eksekusi kode (untuk alat /chat, #21)",
+      "delete_confirm_title": "Hapus {{name}}?",
+      "delete_confirm_body": "Hapus karakter ini dan semua pesan lokal dengannya? Tindakan ini tidak dapat dibatalkan.",
+      "perm_network": "Izinkan pencarian web / alat jaringan",
+      "perm_exec": "Izinkan eksekusi kode lokal",
+      "perm_memory": "Izinkan membaca dan menyimpan memori karakter",
+      "perm_image": "Izinkan pembuatan gambar"
     },
     "message": {
       "copy": "Salin",
@@ -1128,12 +1270,23 @@
       "mic_denied": "Izin mikrofon ditolak.",
       "stt_failed": "Pengenalan suara gagal.",
       "empty_transcript": "Tidak terdengar apa pun.",
-      "tts_failed": "Pemutaran gagal."
+      "tts_failed": "Pemutaran gagal.",
+      "err_mic_denied": "Izin mikrofon ditolak. Izinkan akses mikrofon di browser Anda dan coba lagi.",
+      "err_browser_missing": "Pengenalan suara browser tidak tersedia di sini. Coba browser yang didukung atau hubungkan AI Runner Local.",
+      "err_stt_failed": "Transkripsi suara gagal. Periksa koneksi Anda dan coba lagi.",
+      "err_tts_failed": "Sintesis suara gagal. Periksa pengaturan suara Anda dan coba lagi.",
+      "err_empty_transcript": "Tidak ada ucapan yang terdeteksi. Coba bicara lebih dekat ke mikrofon.",
+      "err_backend_unreachable": "Backend suara lokal tidak dapat dijangkau. Jalankan AI Runner Local atau beralih ke suara browser.",
+      "browser_label": "Suara browser",
+      "voice_label": "Suara",
+      "voice_default": "Suara bawaan",
+      "endpoint_label": "Endpoint suara",
+      "endpoint_placeholder": "http://127.0.0.1:8080"
     },
     "attach": {
       "pick_btn": "Lampirkan",
       "pick_title": "Lampirkan gambar atau berkas",
-      "remove": "Hapus {name}",
+      "remove": "Hapus {{name}}",
       "rejected": "Lampiran ditolak.",
       "image_alt": "Gambar terlampir",
       "non_vision_warn": "Model ini tidak melihat gambar; teks dikirim."
@@ -1174,7 +1327,10 @@
       "no_endpoint": "Belum ada endpoint pencarian. Tambahkan di Provider Setup.",
       "cors_blocked": "Pencarian diblokir (CORS atau jaringan). Periksa endpoint.",
       "memory_saved": "Tersimpan.",
-      "memory_forgotten": "Terlupakan."
+      "memory_forgotten": "Terlupakan.",
+      "missing_arg": "Argumen tidak ada untuk /{{command}}. Ketik /help untuk petunjuk.",
+      "tool_call_label": "Panggilan alat",
+      "tool_result_label": "Hasil alat"
     },
     "sync": {
       "status_label": "Status sinkronisasi",
@@ -1192,7 +1348,78 @@
       "keep_theirs": "Pertahankan miliknya",
       "pair_title": "Pairing Local Node",
       "pair_code_label": "Kode pairing sekali pakai",
-      "revoke_btn": "Cabut"
+      "revoke_btn": "Cabut",
+      "pair_btn": "Pasangkan node"
+    },
+    "export": {
+      "include_images_label": "Sertakan gambar terlampir/buatan dalam cadangan",
+      "images_size_warn": "Menyertakan gambar dapat membuat ukuran berkas cadangan jauh lebih besar."
+    }
+  },
+  "landing": {
+    "data": {
+      "body": [
+        "Obrolan dan kunci Anda tetap berada di perangkat Anda. Kunci enkripsi dibuat di perangkat Anda.",
+        "Jika Anda kehilangan rahasia pembuka dan kunci pemulihan sekaligus, riwayat terenkripsi Anda hilang. Tidak ada yang bisa memulihkannya, termasuk kami.",
+        "Semuanya dapat diekspor. Data Anda tidak terkunci pada perangkat lunak ini."
+      ],
+      "heading": "Data Anda"
+    },
+    "docs": "Baca dokumentasi",
+    "download": "Unduh",
+    "get": {
+      "body": "UwUChat gratis. Pengembangannya didanai oleh donasi.",
+      "donate_label": "Donasi (ETH):",
+      "heading": "Dapatkan",
+      "license": "UwUChat berlisensi Apache-2.0.",
+      "linux_note": "Build Linux diterbitkan di GitHub Releases. Build Windows dan macOS belum diterbitkan.",
+      "source": "Kode sumber di GitHub"
+    },
+    "intro": [
+      "UwUChat adalah perangkat lunak lokal untuk berbicara dengan karakter AI yang Anda buat.",
+      "Berjalan di komputer Anda. Gratis.",
+      "Capsize tidak menjalankan model Anda dan tidak melihat obrolan Anda."
+    ],
+    "limits": {
+      "heading": "Batasan",
+      "items": [
+        "Dukungan ActivityPub sedang direncanakan dan belum ada di build saat ini.",
+        "Ruang terenkripsi antar-pengguna direncanakan memakai Matrix dan belum ada di build saat ini.",
+        "Model lokal membutuhkan perangkat keras yang mampu menjalankannya. Persyaratan akan dicantumkan bersama unduhan."
+      ]
+    },
+    "runs": {
+      "cloud": "Anda dapat menggunakan model cloud melalui OpenRouter sebagai gantinya. Anda menyediakan kuncinya dan membayar ke OpenRouter. Penyedia OpenRouter melihat percakapan tersebut. UwUChat tidak beralih dari lokal ke cloud dengan sendirinya.",
+      "cloud_label": "Dengan kunci OpenRouter Anda",
+      "heading": "Cara kerjanya",
+      "local": "UwUChat menyajikan antarmukanya dari mesin Anda dan menyimpan datanya di sana. Model lokal berjalan di perangkat keras Anda; hanya mesin Anda yang melihat percakapan.",
+      "local_label": "Di komputer Anda"
+    },
+    "social": {
+      "body": [
+        "Fitur sosial menggunakan Nostr. Identitas Anda adalah pasangan kunci di perangkat Anda; kunci privat tidak meninggalkan perangkat.",
+        "Anda memilih relay sendiri, atau menjalankan milik sendiri.",
+        "Postingan ditandatangani. Umpan berurutan berdasarkan waktu tanpa algoritme peringkat.",
+        "Pemblokiran dan pembisuan terjadi di perangkat Anda. Tidak ada yang bisa menghapus data lokal Anda dari server karena tidak ada salinan server."
+      ],
+      "heading": "Sosial"
+    },
+    "status_linux": "Build Linux 0.1.0 tersedia untuk diunduh. Build Windows dan macOS belum diterbitkan.",
+    "title": "UwUChat",
+    "what": {
+      "is": [
+        "Perangkat lunak yang Anda pasang di komputer Anda sendiri.",
+        "Karakter yang Anda buat, dengan memori tersimpan di komputer Anda.",
+        "Model lokal di perangkat keras Anda, atau model cloud lewat kunci OpenRouter milik Anda sendiri.",
+        "Posting sosial melalui Nostr, dengan kunci yang Anda pegang sendiri."
+      ],
+      "is_heading": "Apa itu UwUChat",
+      "is_not": [
+        "Bukan layanan obrolan terpusat. Situs ini tidak menjalankan obrolan Anda.",
+        "Bukan langganan. Tidak ada paket berbayar maupun batas pesan yang dijual.",
+        "Bukan akun yang bisa hilang. Tidak ada tombol pemutus terpusat untuk data lokal Anda."
+      ],
+      "is_not_heading": "Bukan apa UwUChat"
     }
   }
 }

@@ -1,25 +1,11 @@
 import {
-  EMOJI_OPTIONS,
-  GENDER_OPTIONS,
-  PERSONALITY_OPTIONS,
-  SPECIES_SUBTYPES,
-  SPECIES_TYPES,
-} from "@extensions/uwu_creator/client/creatorData";
-import {
   UWU_TEMPLATES,
   type UwuTemplate,
 } from "@extensions/uwu_creator/client/uwuTemplates";
 import { completeDirectChatOnce } from "./directChatHttp";
 import type { LocalProviderConfig } from "./types";
 
-export {
-  EMOJI_OPTIONS,
-  GENDER_OPTIONS,
-  PERSONALITY_OPTIONS,
-  SPECIES_SUBTYPES,
-  SPECIES_TYPES,
-  UWU_TEMPLATES,
-};
+export { UWU_TEMPLATES };
 export type { UwuTemplate };
 
 export function describeTemplate(t: UwuTemplate): string {

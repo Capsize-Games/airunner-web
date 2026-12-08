@@ -1,13 +1,43 @@
+import {
+  deleteMemoryRecord,
+  deleteMemoryRecordsByCharacter,
+  listMemoryRecords,
+  localDbExists,
+  putMemoryRecord,
+  replaceMemoryRecords,
+} from "./idb";
+import {
+  clearSummaryMirror,
+  deleteCharacterSummaries,
+  getThreadSummary,
+  hydrateSummariesFromIDB,
+  loadAllSummaries,
+  readAllSummaries,
+  replaceAllSummaries,
+  saveThreadSummary,
+  saveThreadSummaryAsync,
+} from "./memorySummaries";
+import { KEY_MEMORIES, KEY_SUMMARIES, readStorageJson } from "./storageKeys";
 import type { MemoryFact, ThreadSummary } from "./types";
 
 export type { MemoryFact, ThreadSummary };
-
-import { KEY_MEMORIES, KEY_SUMMARIES } from "./storageKeys";
-
-export { KEY_MEMORIES, KEY_SUMMARIES };
+export {
+  KEY_MEMORIES,
+  KEY_SUMMARIES,
+  deleteCharacterSummaries,
+  getThreadSummary,
+  loadAllSummaries,
+  readAllSummaries,
+  replaceAllSummaries,
+  saveThreadSummary,
+  saveThreadSummaryAsync,
+};
 
 const MAX_FACT_CHARS = 2000;
 const MAX_FACTS_PER_CHARACTER = 500;
+
+let factsCache: MemoryFact[] = [];
+let legacySeeded = false;
 
 /** Safari 15 / non-secure-context safe id (no crypto.randomUUID). */
 export function newLocalId(prefix: string): string {
@@ -23,31 +53,78 @@ export function newLocalId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${rand}`;
 }
 
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeJson(key: string, value: unknown): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore quota/private-mode exceptions; callers keep in-memory state.
-  }
-}
-
 function cleanFactText(text: string): string {
   return text.trim().slice(0, MAX_FACT_CHARS);
 }
 
+function removeStorageKey(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage unavailability.
+  }
+}
+
+function ensureLegacySeedSync(): void {
+  if (legacySeeded) return;
+  legacySeeded = true;
+  const legacyFacts = readStorageJson<MemoryFact[]>(KEY_MEMORIES, []);
+  if (Array.isArray(legacyFacts) && legacyFacts.length > 0 && factsCache.length === 0) {
+    factsCache = legacyFacts;
+  }
+}
+
+function bg(task: Promise<unknown>): void {
+  if (typeof indexedDB === "undefined") return;
+  void task.catch(() => {});
+}
+
+export function clearMemoryMirror(): void {
+  factsCache = [];
+  legacySeeded = false;
+  clearSummaryMirror();
+}
+
+export async function hydrateMemoryFromIDB(): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  const legacyFacts = readStorageJson<MemoryFact[]>(KEY_MEMORIES, []);
+  const hasLegacy = Array.isArray(legacyFacts) && legacyFacts.length > 0;
+  if ((await localDbExists()) === false && !hasLegacy) {
+    factsCache = [];
+    legacySeeded = true;
+  } else {
+    const dbFacts = await listMemoryRecords();
+    const factMap = new Map<string, MemoryFact>();
+    for (const f of dbFacts) factMap.set(f.id, f);
+    if (Array.isArray(legacyFacts)) {
+      for (const f of legacyFacts) {
+        if (!factMap.has(f.id)) {
+          factMap.set(f.id, f);
+          await putMemoryRecord(f);
+        }
+      }
+      if (legacyFacts.length > 0) removeStorageKey(KEY_MEMORIES);
+    }
+    for (const f of factsCache) {
+      if (!factMap.has(f.id)) {
+        factMap.set(f.id, f);
+        await putMemoryRecord(f);
+      }
+    }
+    factsCache = [...factMap.values()];
+    legacySeeded = true;
+  }
+  await hydrateSummariesFromIDB();
+}
+
+export async function loadAllFacts(): Promise<MemoryFact[]> {
+  await hydrateMemoryFromIDB();
+  return [...factsCache];
+}
+
 export function readAllFacts(): MemoryFact[] {
-  const list = readJson<MemoryFact[]>(KEY_MEMORIES, []);
-  return Array.isArray(list) ? list : [];
+  ensureLegacySeedSync();
+  return [...factsCache];
 }
 
 /** Facts are strictly partitioned: only this character's facts return. */
@@ -56,10 +133,10 @@ export function listFacts(characterId: string): MemoryFact[] {
 }
 
 export function addFact(characterId: string, text: string): MemoryFact {
+  ensureLegacySeedSync();
   const clean = cleanFactText(text);
   if (!clean) throw new Error("Fact text is empty.");
-  const existing = readAllFacts();
-  const mine = existing.filter((f) => f.characterId === characterId);
+  const mine = factsCache.filter((f) => f.characterId === characterId);
   if (mine.length >= MAX_FACTS_PER_CHARACTER) {
     throw new Error("Fact limit reached for this character.");
   }
@@ -72,77 +149,67 @@ export function addFact(characterId: string, text: string): MemoryFact {
     createdAt: now,
     updatedAt: now,
   };
-  writeJson(KEY_MEMORIES, [...existing, fact]);
+  factsCache = [...factsCache, fact];
+  bg(putMemoryRecord(fact));
+  return fact;
+}
+
+export async function addFactAsync(
+  characterId: string,
+  text: string,
+): Promise<MemoryFact> {
+  await hydrateMemoryFromIDB();
+  const fact = addFact(characterId, text);
+  if (typeof indexedDB !== "undefined") await putMemoryRecord(fact);
   return fact;
 }
 
 export function updateFactText(id: string, text: string): MemoryFact {
+  ensureLegacySeedSync();
   const clean = cleanFactText(text);
   if (!clean) throw new Error("Fact text is empty.");
-  const all = readAllFacts();
-  const idx = all.findIndex((f) => f.id === id);
+  const idx = factsCache.findIndex((f) => f.id === id);
   if (idx < 0) throw new Error("Fact not found.");
   const updated: MemoryFact = {
-    ...all[idx],
+    ...factsCache[idx],
     text: clean,
     updatedAt: new Date().toISOString(),
   };
-  writeJson(KEY_MEMORIES, all.map((f) => (f.id === id ? updated : f)));
+  factsCache = factsCache.map((f) => (f.id === id ? updated : f));
+  bg(putMemoryRecord(updated));
   return updated;
 }
 
 export function setFactPinned(id: string, pinned: boolean): void {
-  const all = readAllFacts();
-  if (!all.some((f) => f.id === id)) throw new Error("Fact not found.");
-  writeJson(
-    KEY_MEMORIES,
-    all.map((f) =>
-      f.id === id ? { ...f, pinned, updatedAt: new Date().toISOString() } : f,
-    ),
-  );
+  ensureLegacySeedSync();
+  const target = factsCache.find((f) => f.id === id);
+  if (!target) throw new Error("Fact not found.");
+  const updated: MemoryFact = {
+    ...target,
+    pinned,
+    updatedAt: new Date().toISOString(),
+  };
+  factsCache = factsCache.map((f) => (f.id === id ? updated : f));
+  bg(putMemoryRecord(updated));
 }
 
 export function deleteFact(id: string): void {
-  writeJson(
-    KEY_MEMORIES,
-    readAllFacts().filter((f) => f.id !== id),
-  );
+  ensureLegacySeedSync();
+  factsCache = factsCache.filter((f) => f.id !== id);
+  bg(deleteMemoryRecord(id));
 }
 
 export function deleteCharacterFacts(characterId: string): void {
-  writeJson(
-    KEY_MEMORIES,
-    readAllFacts().filter((f) => f.characterId !== characterId),
-  );
+  ensureLegacySeedSync();
+  factsCache = factsCache.filter((f) => f.characterId !== characterId);
+  bg(deleteMemoryRecordsByCharacter(characterId));
 }
 
-export function readAllSummaries(): ThreadSummary[] {
-  const list = readJson<ThreadSummary[]>(KEY_SUMMARIES, []);
-  return Array.isArray(list) ? list : [];
-}
-
-export function getThreadSummary(
-  characterId: string,
-  threadKey: string,
-): ThreadSummary | null {
-  return (
-    readAllSummaries().find(
-      (s) => s.characterId === characterId && s.threadKey === threadKey,
-    ) ?? null
-  );
-}
-
-export function saveThreadSummary(entry: ThreadSummary): void {
-  const rest = readAllSummaries().filter(
-    (s) =>
-      !(s.characterId === entry.characterId && s.threadKey === entry.threadKey),
-  );
-  writeJson(KEY_SUMMARIES, [...rest, entry]);
-}
-
-export function deleteCharacterSummaries(characterId: string): void {
-  writeJson(
-    KEY_SUMMARIES,
-    readAllSummaries().filter((s) => s.characterId !== characterId),
-  );
+export async function replaceAllFacts(facts: MemoryFact[]): Promise<void> {
+  factsCache = [...facts];
+  legacySeeded = true;
+  removeStorageKey(KEY_MEMORIES);
+  if (typeof indexedDB !== "undefined") {
+    await replaceMemoryRecords(facts);
+  }
 }

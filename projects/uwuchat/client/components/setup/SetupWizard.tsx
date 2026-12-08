@@ -6,6 +6,7 @@ import { RecoveryKeyStep } from "./RecoveryKeyStep";
 import { VerifyEmailStep } from "./VerifyEmailStep";
 import { UwuLogo } from "../auth/UwuLogo";
 import { useLocalNode } from "../../hooks/useLocalNode";
+import { useRecoveryKeyReminder } from "../../hooks/useRecoveryKeyReminder";
 import type { UserProfile } from "../../api/user";
 import type { Step } from "./stepTypes";
 import { initialStep, visibleStepsFor } from "./stepTypes";
@@ -21,7 +22,10 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   const { t } = useTranslation();
   const localNode = useLocalNode();
   const isLocal = localNode === true;
-  const [step, setStep] = useState<Step>(() => initialStep(user));
+  const { skipped } = useRecoveryKeyReminder();
+  const [step, setStep] = useState<Step>(() =>
+    initialStep(user, false, skipped),
+  );
   const [lang, setLang] = useState(user?.preferred_language ?? "en");
   const [completeError, setCompleteError] = useState(false);
   const visibleSteps = visibleStepsFor(isLocal);
@@ -53,8 +57,8 @@ export function SetupWizard({ user, onSave, onComplete }: Props) {
   useEffect(() => {
     if (localNode === null || placedRef.current) return;
     placedRef.current = true;
-    setStep(initialStep(user, localNode));
-  }, [localNode, user]);
+    setStep(initialStep(user, localNode, skipped));
+  }, [localNode, skipped, user]);
 
   const errorWords = t(
     "setup.wizard.complete_error",

@@ -4,9 +4,9 @@ import {
   forkFrom,
   truncateAfter,
 } from "../local_workspace/messageOps";
-import { saveThreadMeta } from "../local_workspace/workspaceStore";
-import { uuidv4 } from "../local_workspace/uuid";
 import type { LocalCharacter, LocalMessage } from "../local_workspace/types";
+import { uuidv4 } from "../local_workspace/uuid";
+import { saveThreadMeta } from "../local_workspace/workspaceStore";
 
 function freshGreeting(char: LocalCharacter): LocalMessage {
   return {
@@ -20,6 +20,7 @@ function freshGreeting(char: LocalCharacter): LocalMessage {
 export function useLocalThreadOps(
   markDirty: () => void,
   emptyError: string,
+  onStorageError?: (code: string | null) => void,
 ) {
   const [threads, setThreads] = useState<Record<string, LocalMessage[]>>({});
   const [branches, setBranches] = useState<Record<string, string | null>>({});
@@ -30,6 +31,34 @@ export function useLocalThreadOps(
       setThreads((prev) => ({
         ...prev,
         [charId]: updater(prev[charId] ?? []),
+      }));
+    },
+    [markDirty],
+  );
+
+  const appendMessage = useCallback(
+    (charId: string, msg: LocalMessage) => {
+      markDirty();
+      setThreads((prev) => ({
+        ...prev,
+        [charId]: [...(prev[charId] ?? []), msg],
+      }));
+    },
+    [markDirty],
+  );
+
+  const updateMessage = useCallback(
+    (
+      charId: string,
+      msgId: string,
+      updater: (msg: LocalMessage) => LocalMessage,
+    ) => {
+      markDirty();
+      setThreads((prev) => ({
+        ...prev,
+        [charId]: (prev[charId] ?? []).map((m) =>
+          m.id === msgId ? updater(m) : m,
+        ),
       }));
     },
     [markDirty],
@@ -106,9 +135,11 @@ export function useLocalThreadOps(
     (charId: string, branchId: string | null) => {
       markDirty();
       setBranches((prev) => ({ ...prev, [charId]: branchId }));
-      saveThreadMeta(charId, branchId).catch(() => {});
+      saveThreadMeta(charId, branchId)
+        .then(() => onStorageError?.(null))
+        .catch(() => onStorageError?.("save-failed"));
     },
-    [markDirty],
+    [markDirty, onStorageError],
   );
 
   const editMessage = useCallback(
@@ -141,21 +172,27 @@ export function useLocalThreadOps(
   const deleteMessage = useCallback(
     (char: LocalCharacter, msgId: string) => {
       markDirty();
-      if (msgId.startsWith("greet-")) {
-        setThreads((prev) => ({
-          ...prev,
-          [char.id]: char.greeting.trim() ? [freshGreeting(char)] : [],
-        }));
-        setBranches((prev) => ({ ...prev, [char.id]: null }));
-        return;
-      }
       const now = new Date().toISOString();
-      setThreads((prev) => ({
-        ...prev,
-        [char.id]: (prev[char.id] ?? []).map((m) =>
-          m.id === msgId ? { ...m, deletedAt: now, updatedAt: now } : m,
-        ),
-      }));
+      setThreads((prev) => {
+        const list = prev[char.id] ?? [];
+        const active = list.filter((m) => !m.deletedAt);
+        if (
+          msgId.startsWith("greet-") &&
+          active.length === 1 &&
+          active[0].id === msgId
+        ) {
+          return {
+            ...prev,
+            [char.id]: char.greeting.trim() ? [freshGreeting(char)] : [],
+          };
+        }
+        return {
+          ...prev,
+          [char.id]: list.map((m) =>
+            m.id === msgId ? { ...m, deletedAt: now, updatedAt: now } : m,
+          ),
+        };
+      });
     },
     [markDirty],
   );
@@ -188,6 +225,8 @@ export function useLocalThreadOps(
     threads,
     branches,
     setThreadMessages,
+    appendMessage,
+    updateMessage,
     adoptThreads,
     replaceThreads,
     seedThread,

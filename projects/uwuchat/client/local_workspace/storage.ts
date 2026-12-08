@@ -4,6 +4,23 @@ import {
   DEFAULT_PROVIDER,
   RETIRED_OPENROUTER_MODELS,
 } from "./defaults";
+import { migrateLocalCharacter } from "./sanitize";
+import {
+  ALL_LOCAL_KEYS,
+  KEY_ACTIVE_ID,
+  KEY_CHARS,
+  KEY_CONSENT,
+  KEY_MIGRATED,
+  KEY_PROVIDER,
+  KEY_SEARCH,
+  KEY_SESSION_API_KEY,
+  KEY_SYNC_OPTIN,
+  KEY_THEME,
+  KEY_THREADS,
+  collectAllUwUChatLocalKeys,
+  readStorageJson,
+  writeStorageJson,
+} from "./storageKeys";
 import type {
   LocalCharacter,
   LocalConsent,
@@ -15,20 +32,6 @@ export {
   migrateLocalCharacter,
   normalizeImportedWorkspace,
 } from "./sanitize";
-import { migrateLocalCharacter } from "./sanitize";
-import {
-  ALL_LOCAL_KEYS,
-  KEY_ACTIVE_ID,
-  KEY_CHARS,
-  KEY_CONSENT,
-  KEY_MIGRATED,
-  KEY_PROVIDER,
-  KEY_SESSION_API_KEY,
-  KEY_THREADS,
-  readStorageJson,
-  writeStorageJson,
-} from "./storageKeys";
-
 export {
   ALL_LOCAL_KEYS,
   KEY_ACTIVE_ID,
@@ -36,7 +39,10 @@ export {
   KEY_CONSENT,
   KEY_MIGRATED,
   KEY_PROVIDER,
+  KEY_SEARCH,
   KEY_SESSION_API_KEY,
+  KEY_SYNC_OPTIN,
+  KEY_THEME,
   KEY_THREADS,
   readStorageJson,
   writeStorageJson,
@@ -44,7 +50,8 @@ export {
 
 export function hasStoredUwUChatData(): boolean {
   try {
-    if (ALL_LOCAL_KEYS.some((k) => window.localStorage.getItem(k) !== null)) {
+    const keys = collectAllUwUChatLocalKeys();
+    if (keys.some((k) => window.localStorage.getItem(k) !== null)) {
       return true;
     }
     return window.sessionStorage.getItem(KEY_SESSION_API_KEY) !== null;
@@ -102,4 +109,55 @@ export function loadStoredCharacters(): LocalCharacter[] {
 
 export function loadStoredConsent(): LocalConsent {
   return readStorageJson<LocalConsent>(KEY_CONSENT, DEFAULT_CONSENT);
+}
+
+export function loadSearchEndpoint(): string {
+  try {
+    return window.localStorage.getItem(KEY_SEARCH) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveSearchEndpoint(endpoint: string): void {
+  try {
+    const trimmed = endpoint.trim();
+    if (trimmed) window.localStorage.setItem(KEY_SEARCH, trimmed);
+    else window.localStorage.removeItem(KEY_SEARCH);
+  } catch {
+    // Ignore storage exceptions.
+  }
+}
+
+export function loadSyncOptIn(): boolean {
+  try {
+    return window.localStorage.getItem(KEY_SYNC_OPTIN) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveSyncOptIn(enabled: boolean): void {
+  try {
+    if (enabled) window.localStorage.setItem(KEY_SYNC_OPTIN, "1");
+    else window.localStorage.removeItem(KEY_SYNC_OPTIN);
+  } catch {
+    // Ignore storage exceptions.
+  }
+}
+
+export function loadTheme(): string {
+  try {
+    return window.localStorage.getItem(KEY_THEME) ?? "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+export function saveTheme(theme: string): void {
+  try {
+    window.localStorage.setItem(KEY_THEME, theme);
+  } catch {
+    // Ignore storage exceptions.
+  }
 }

@@ -1,15 +1,44 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   isUnlockRequired,
-  reconnectWs,
+  resumeAfterUnlock,
 } from "@/features/api/WsApiClient";
-import { unlockCapsizeLogin } from "../api/capsize";
+import { unlockCapsizeLogin, type UwuchatTokenPair } from "../api/capsize";
 import { useAuth } from "./useAuth";
 import { useLocalNode } from "./useLocalNode";
 
 type SecretKind = "password" | "unlock-secret";
 
 const STATUS_URL = "/api/v1/auth/capsize/client-keys/status";
+const UNLOCK_URL = "/api/v1/auth/unlock";
+
+interface GenericUnlockResponse extends Partial<UwuchatTokenPair> {
+  unlocked?: boolean;
+}
+
+class UnlockFallbackNeeded extends Error {}
+
+async function unlockWithGenericEndpoint(
+  token: string,
+  password: string,
+): Promise<GenericUnlockResponse> {
+  const response = await fetch(UNLOCK_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    body: JSON.stringify({ current_password: password }),
+  });
+  if (response.status === 404 || response.status === 409) {
+    throw new UnlockFallbackNeeded();
+  }
+  if (!response.ok) {
+    throw new Error("unlock-failed");
+  }
+  return (await response.json()) as GenericUnlockResponse;
+}
 
 /** Resolve which secret unlocks this account on this backend. */
 async function resolveSecretKind(
@@ -76,17 +105,29 @@ export function useEncryptionLocked() {
     setBusy(true);
     setError("");
     try {
-      const pair = await unlockCapsizeLogin(token, secret);
-      await auth.acceptTokens(pair.access_token, pair.refresh_token);
+      let result: GenericUnlockResponse;
+      if (kind === "unlock-secret") {
+        result = await unlockCapsizeLogin(token, secret);
+      } else {
+        try {
+          result = await unlockWithGenericEndpoint(token, secret);
+        } catch (err) {
+          if (!(err instanceof UnlockFallbackNeeded)) throw err;
+          result = await unlockCapsizeLogin(token, secret);
+        }
+      }
+      if (result.access_token && result.refresh_token) {
+        await auth.acceptTokens(result.access_token, result.refresh_token);
+      }
       setLocked(false);
       setSecret("");
-      reconnectWs();
+      resumeAfterUnlock();
     } catch {
       setError("unlock-failed");
     } finally {
       setBusy(false);
     }
-  }, [auth, secret, busy]);
+  }, [auth, kind, secret, busy]);
 
   return { locked, kind, secret, setSecret, busy, error, unlock };
 }

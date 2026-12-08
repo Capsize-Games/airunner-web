@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
+  chatToPortable,
+  computePortableRevision,
+  portableToChat,
+  toPortableUuid,
+} from "./characterAdapter";
+import {
   buildPresetPrompt,
   describeTemplate,
   generateCardDraft,
@@ -67,7 +73,7 @@ describe("CharacterCard v2", () => {
           ...v1Character(),
           exampleDialogues: [{ user: "a", assistant: "b" }, { user: "", assistant: "" }],
           lore: ["  Keep the light.  ", 42],
-          toolPermissions: { browserTools: true },
+          toolPermissions: { browserTools: true, codeExecution: false },
           avatarBlobId: "__proto__",
         },
       ],
@@ -84,10 +90,62 @@ describe("CharacterCard v2", () => {
     const char = normalized.characters[0];
     expect(char.exampleDialogues).toEqual([{ user: "a", assistant: "b" }]);
     expect(char.lore).toEqual(["Keep the light."]);
-    expect(char.toolPermissions).toEqual({ browserTools: true, codeExecution: false });
+    expect(char.toolPermissions).toEqual({
+      allowNetwork: true,
+      allowExec: false,
+      allowMemory: false,
+      allowImage: false,
+    });
     expect(char.avatarBlobId).toBeUndefined();
     expect(normalized.memories.map((m) => m.id)).toEqual(["f1"]);
     expect(normalized.summaries).toHaveLength(1);
+  });
+
+  it("happy: characterAdapter maps all v2 fields with strict UUID and 64-hex SHA-256 revision", () => {
+    const bundle = chatToPortable({
+      id: "char-legacy",
+      name: "Kestrel",
+      tagline: "Harbor keeper",
+      systemPrompt: "Be kind.",
+      greeting: "Ahoy!",
+      accent: "#38bdf8",
+      temperature: 0.7,
+      avatarBlobId: "avatar-1",
+      voiceId: "voice-1",
+      exampleDialogues: [{ user: "Hi", assistant: "Hello" }],
+      lore: ["Watches the lighthouse."],
+      toolPermissions: {
+        allowNetwork: true,
+        allowExec: false,
+        allowMemory: true,
+        allowImage: false,
+      },
+      updatedAt: "2026-12-08T00:00:00.000Z",
+      deletedAt: null,
+    });
+    expect(bundle.character.portable_id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(bundle.character.portable_id).toBe(toPortableUuid("char-legacy"));
+    expect(bundle.revision).toMatch(/^[0-9a-f]{64}$/);
+    expect(computePortableRevision({ id: "a", name: "b" })).toMatch(/^[0-9a-f]{64}$/);
+    const round = portableToChat(bundle);
+    expect(round.id).toBe("char-legacy");
+    expect(round.greeting).toBe("Ahoy!");
+    expect(round.avatarBlobId).toBe("avatar-1");
+    expect(round.voiceId).toBe("voice-1");
+    expect(round.exampleDialogues).toEqual([{ user: "Hi", assistant: "Hello" }]);
+    expect(round.lore).toEqual(["Watches the lighthouse."]);
+    expect(round.toolPermissions).toEqual({
+      allowNetwork: true,
+      allowExec: false,
+      allowMemory: true,
+      allowImage: false,
+    });
+    expect(round.accent).toBe("#38bdf8");
+    expect(round.temperature).toBe(0.7);
+    expect(round.updatedAt).toBe("2026-12-08T00:00:00.000Z");
+    expect(round.deletedAt).toBeNull();
   });
 
   it("sad: generation without a provider returns null without network", async () => {

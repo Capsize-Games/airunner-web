@@ -79,6 +79,52 @@ export default function ProviderMemoryFields({ draft, setDraft, probed }: Props)
         />
       </label>
 
+      <label className={styles.field}>
+        <span>{t("localChat.provider.embeddings_label")}</span>
+        <select
+          className={styles.input}
+          value={draft.embeddingsMode ?? "none"}
+          onChange={(e) =>
+            setDraft({
+              ...draft,
+              embeddingsMode: e.target.value as LocalProviderConfig["embeddingsMode"],
+            })
+          }
+        >
+          <option value="none">{t("localChat.provider.embeddings_none")}</option>
+          <option value="local">{t("localChat.provider.embeddings_local")}</option>
+          <option value="cloud">{t("localChat.provider.embeddings_cloud")}</option>
+        </select>
+        {draft.embeddingsMode === "cloud" && (
+          <small style={{ opacity: 0.75 }}>
+            {t("localChat.provider.embeddings_cloud_note")}
+          </small>
+        )}
+      </label>
+
+      <label className={styles.field}>
+        <span>{t("localChat.voice.endpoint_label")}</span>
+        <input
+          className={styles.input}
+          value={draft.voiceEndpoint ?? ""}
+          placeholder={t("localChat.voice.endpoint_placeholder")}
+          onChange={(e) => setDraft({ ...draft, voiceEndpoint: e.target.value })}
+        />
+      </label>
+
+      <label className={styles.field}>
+        <span>{t("localChat.provider.search_endpoint_label")}</span>
+        <input
+          className={styles.input}
+          value={draft.searchEndpoint ?? ""}
+          placeholder={t("localChat.provider.search_endpoint_placeholder")}
+          onChange={(e) => setDraft({ ...draft, searchEndpoint: e.target.value })}
+        />
+        <span className={styles.modalDesc}>
+          {t("localChat.provider.search_endpoint_desc")}
+        </span>
+      </label>
+
       <div className={styles.field}>
         <span>{t("localChat.provider.capabilities_title")}</span>
         {shown.length === 0 ? (

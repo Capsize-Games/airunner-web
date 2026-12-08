@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { useLocalPersistence } from "../hooks/useLocalPersistence";
+import { useLocalThreadOps } from "../hooks/useLocalThreadOps";
+import { useThreadSearch } from "../hooks/useThreadSearch";
+import * as localSync from "./localSync";
+import * as workspaceStore from "./workspaceStore";
 import {
   buildThreadIndex,
   forkDownstream,
@@ -9,7 +15,7 @@ import {
   truncateAfter,
   visibleMessages,
 } from "./messageOps";
-import type { LocalMessage } from "./types";
+import type { LocalCharacter, LocalMessage } from "./types";
 
 function msg(
   id: string,
@@ -141,5 +147,133 @@ describe("messageOps (bad input)", () => {
   it("tokenizes unicode safely without lookbehind", () => {
     expect(tokenize("Grüße, Gérard! 123")).toContain("grüße");
     expect(tokenize("hi")).toEqual(["hi"]);
+  });
+});
+
+describe("hooks: threadOps, persistence, search", () => {
+  const CHAR: LocalCharacter = {
+    id: "c1",
+    name: "UwU",
+    tagline: "t",
+    systemPrompt: "s",
+    greeting: "Hello!",
+    accent: "#38bdf8",
+    temperature: 0.7,
+    createdAt: "2026-01-01T00:00:00Z",
+  };
+
+  it("deleteMessage soft-deletes greet-* when other messages exist and resets only when sole active", () => {
+    const onErr = vi.fn();
+    const { result } = renderHook(() =>
+      useLocalThreadOps(vi.fn(), "empty", onErr),
+    );
+    act(() => {
+      result.current.seedThread(CHAR);
+      result.current.appendMessage("c1", msg("u1", "user", "keep me"));
+    });
+    const greetId = result.current.threads.c1[0].id;
+    act(() => result.current.deleteMessage(CHAR, greetId));
+    expect(result.current.threads.c1.find((m) => m.id === "u1")).toBeDefined();
+    expect(result.current.threads.c1.find((m) => m.id === greetId)?.deletedAt).toBeTruthy();
+
+    act(() => {
+      result.current.clearThread(CHAR);
+    });
+    const soleGreetId = result.current.threads.c1[0].id;
+    act(() => result.current.deleteMessage(CHAR, soleGreetId));
+    expect(result.current.threads.c1).toHaveLength(1);
+    expect(result.current.threads.c1[0].deletedAt).toBeUndefined();
+  });
+
+  it("appendMessage and updateMessage preserve tombstones and inactive branches", () => {
+    const { result } = renderHook(() => useLocalThreadOps(vi.fn(), "empty"));
+    act(() => {
+      result.current.replaceThreads({
+        c1: [
+          msg("m1", "user", "trunk"),
+          msg("m2", "assistant", "deleted", { deletedAt: "2026-01-02T00:00:00Z" }),
+          msg("m3", "assistant", "forked", { branchId: "fork-1" }),
+        ],
+      });
+      result.current.appendMessage("c1", msg("m4", "user", "new"));
+      result.current.updateMessage("c1", "m1", (m) => ({
+        ...m,
+        parts: [{ kind: "text", text: "updated" }],
+      }));
+    });
+    expect(result.current.threads.c1.map((m) => m.id)).toEqual([
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+    ]);
+    expect(result.current.threads.c1[1].deletedAt).toBeTruthy();
+    expect(result.current.threads.c1[2].branchId).toBe("fork-1");
+  });
+
+  it("surfaces saveThreadMeta failures via onStorageError", async () => {
+    vi.spyOn(workspaceStore, "saveThreadMeta").mockRejectedValueOnce(new Error("idb down"));
+    const onErr = vi.fn();
+    const { result } = renderHook(() => useLocalThreadOps(vi.fn(), "empty", onErr));
+    act(() => result.current.setActiveBranch("c1", "fork-1"));
+    await waitFor(() => expect(onErr).toHaveBeenCalledWith("save-failed"));
+    vi.restoreAllMocks();
+  });
+
+  it("useLocalPersistence updates lastSaved on external write so sibling tabs do not loop", async () => {
+    let listener: ((s: localSync.LocalSignal) => void) | null = null;
+    vi.spyOn(localSync, "onLocalSignal").mockImplementation((cb) => {
+      listener = cb;
+      return () => {};
+    });
+    const saveSpy = vi.spyOn(workspaceStore, "saveWorkspaceToIDB").mockResolvedValue();
+    const loaded = {
+      characters: [CHAR],
+      threads: { c1: [msg("m1", "user", "synced")] },
+      branches: { c1: null },
+    };
+    vi.spyOn(workspaceStore, "loadWorkspaceFromIDB").mockResolvedValue(loaded);
+
+    const { rerender } = renderHook(
+      (props: { chars: LocalCharacter[]; threads: Record<string, LocalMessage[]> }) =>
+        useLocalPersistence(true, true, props.chars, props.threads, { c1: null }, vi.fn(), (d) => {
+          rerender({ chars: d.characters, threads: d.threads });
+        }),
+      { initialProps: { chars: [] as LocalCharacter[], threads: {} as Record<string, LocalMessage[]> } },
+    );
+    saveSpy.mockClear();
+    await act(async () => {
+      listener?.("uwuchat-write");
+    });
+    expect(saveSpy).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it("useThreadSearch filters to active branch by default and switches branch/char on hit", () => {
+    const switchChar = vi.fn();
+    const switchBranch = vi.fn();
+    const threads = {
+      c1: [
+        msg("m1", "user", "trunk nebula"),
+        msg("m2", "assistant", "branch nebula", { branchId: "b1" }),
+      ],
+    };
+    const { result: scoped } = renderHook(() =>
+      useThreadSearch([CHAR], threads, "c1", switchChar),
+    );
+    act(() => scoped.current.setQuery("nebula"));
+    expect(scoped.current.hits.map((h) => h.id)).toEqual(["m1"]);
+
+    const { result: allBranches } = renderHook(() =>
+      useThreadSearch([CHAR], threads, "c1", switchChar, {
+        activeBranch: null,
+        onSwitchBranch: switchBranch,
+        includeAllBranches: true,
+      }),
+    );
+    act(() => allBranches.current.setQuery("nebula"));
+    expect(allBranches.current.hits.map((h) => h.id)).toEqual(["m1", "m2"]);
+    act(() => allBranches.current.jump(1));
+    expect(switchBranch).toHaveBeenCalledWith("c1", "b1");
   });
 });

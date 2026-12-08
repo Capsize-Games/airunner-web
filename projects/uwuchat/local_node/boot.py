@@ -45,6 +45,10 @@ from projects.uwuchat.local_node.llm_backend import (
 from projects.uwuchat.local_node.model_routes import (
     router as model_router,
 )
+from projects.uwuchat.local_node.sync_cors import SyncCorsMiddleware
+from projects.uwuchat.local_node.sync_routes import (
+    router as sync_router,
+)
 from projects.uwuchat.server.routes.client_keys_routes import (
     router as client_keys_router,
 )
@@ -95,6 +99,11 @@ def _include_before_catch_all(app: FastAPI) -> None:
         client_keys_router,
         prefix="/api/v1/auth/capsize",
         tags=["client-keys"],
+    )
+    app.include_router(
+        sync_router,
+        prefix="/api/v1/uwuchat/sync",
+        tags=["uwuchat-sync"],
     )
     added = routes[before:]
     mount_at = next(
@@ -168,6 +177,7 @@ class LocalNode:
         app.state.local_model_rpc = rpc_module
 
         _include_before_catch_all(app)
+        app.add_middleware(SyncCorsMiddleware)
         backend = register_node_llm(
             app, data_dir=self._config.data_dir
         )

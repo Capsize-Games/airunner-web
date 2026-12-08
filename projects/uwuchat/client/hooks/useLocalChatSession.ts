@@ -1,189 +1,167 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { persistRollingSummary } from "../local_workspace/assembledChat";
 import {
-  buildAssembledContext,
-  persistRollingSummary,
-} from "../local_workspace/assembledChat";
+  calibrateCharsPerToken,
+  DEFAULT_CHARS_PER_TOKEN,
+} from "../local_workspace/contextAssembler";
 import { detectCrisisTheme } from "../local_workspace/crisisDetector";
-import { buildChatMessages } from "../local_workspace/chatPayload";
 import {
   streamDirectChat,
-  type DirectChatMessage,
   type VisionImageInput,
 } from "../local_workspace/directChatClient";
-import { messageText } from "../local_workspace/types";
-import type {
-  LocalCharacter,
-  LocalMessage,
-  LocalProviderConfig,
-} from "../local_workspace/types";
+import { onLocalSignal } from "../local_workspace/localSync";
+import type { LocalCharacter, LocalMessage } from "../local_workspace/types";
 import { uuidv4 } from "../local_workspace/uuid";
+import {
+  prepareContext,
+  settleReply,
+  type SessionOpts,
+} from "./localChatSessionHelpers";
 
-interface SessionOpts {
-  char: LocalCharacter | undefined;
-  provider: LocalProviderConfig;
-  providerReady: boolean;
-  sendBlocked: boolean;
-  activeMessages: LocalMessage[];
-  setThreadMessages: (
-    charId: string,
-    updater: (prev: LocalMessage[]) => LocalMessage[],
-  ) => void;
-  regenerateFrom: (charId: string, msgId: string) => void;
-  onCrisis: () => void;
-  requestFailedText: string;
-  personaBlock?: string;
-  visionImages?: VisionImageInput[];
-  visionCapable?: boolean;
-  onAssistantReply?: (text: string, reasoning: string) => void;
-}
-
-function settleReply(
-  set: SessionOpts["setThreadMessages"],
-  charId: string,
-  replyId: string,
-  aborted: boolean,
-  errorText: string,
-): void {
-  if (aborted) {
-    set(charId, (prev) =>
-      prev.filter((m) => m.id !== replyId || Boolean(messageText(m).trim())),
-    );
-    return;
-  }
-  set(charId, (prev) =>
-    prev.map((m) =>
-      m.id === replyId
-        ? { ...m, parts: [{ kind: "text", text: errorText }], error: true }
-        : m,
-    ),
-  );
-}
+export type { SessionOpts };
 
 export function useLocalChatSession(opts: SessionOpts) {
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const charsPerTokenRef = useRef<number>(DEFAULT_CHARS_PER_TOKEN);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () =>
+      onLocalSignal((signal) => {
+        if (signal === "uwuchat-wipe") abortRef.current?.abort();
+      }),
+    [],
+  );
+
+  const appendMsg = useCallback(
+    (charId: string, msg: LocalMessage) => {
+      if (opts.appendMessage) opts.appendMessage(charId, msg);
+      else opts.setThreadMessages(charId, (prev) => [...prev, msg]);
+    },
+    [opts],
+  );
+
+  const updateMsg = useCallback(
+    (charId: string, msgId: string, fn: (m: LocalMessage) => LocalMessage) => {
+      if (opts.updateMessage) opts.updateMessage(charId, msgId, fn);
+      else opts.setThreadMessages(charId, (p) => p.map((m) => (m.id === msgId ? fn(m) : m)));
+    },
+    [opts],
+  );
+
+  const truncateAfterMsg = useCallback(
+    (charId: string, msgId: string) => {
+      if (opts.truncateThreadAfter) {
+        opts.truncateThreadAfter(charId, msgId);
+        return;
+      }
+      opts.setThreadMessages(charId, (prev) => {
+        const idx = prev.findIndex((m) => m.id === msgId);
+        return idx === -1 ? prev : prev.slice(0, idx + 1);
+      });
+    },
+    [opts],
+  );
 
   const runGeneration = useCallback(
-    async (char: LocalCharacter, history: LocalMessage[]) => {
-      const replyId = `bot-${uuidv4()}`;
+    async (
+      char: LocalCharacter,
+      history: LocalMessage[],
+      reuseReplyId?: string,
+      overrideVisionImages?: VisionImageInput[],
+    ) => {
+      if (opts.sendBlocked) return;
+      const replyId = reuseReplyId ?? `bot-${uuidv4()}`;
       const controller = new AbortController();
       abortRef.current = controller;
       setStreaming(true);
-      opts.setThreadMessages(char.id, (prev) => [
-        ...prev,
-        {
+      if (reuseReplyId) {
+        truncateAfterMsg(char.id, reuseReplyId);
+        updateMsg(char.id, reuseReplyId, (m) => ({
+          ...m,
+          parts: [{ kind: "text", text: "" }],
+          error: undefined,
+          reasoning: undefined,
+          usage: undefined,
+          updatedAt: new Date().toISOString(),
+        }));
+      } else {
+        appendMsg(char.id, {
           id: replyId,
           role: "assistant",
           parts: [{ kind: "text", text: "" }],
+          branchId: opts.activeBranch ?? undefined,
           createdAt: new Date().toISOString(),
-        },
-      ]);
-      const updateAcc = (acc: string) => {
-        opts.setThreadMessages(char.id, (prev) =>
-          prev.map((m) =>
-            m.id === replyId
-              ? { ...m, parts: [{ kind: "text", text: acc }] }
-              : m,
-          ),
-        );
-      };
-      let preparedMessages:
-        | Array<DirectChatMessage | Record<string, unknown>>
-        | undefined;
-      try {
-        const assembled = buildAssembledContext({
-          character: char,
-          history,
-          provider: opts.provider,
-          persona: opts.personaBlock,
-        }).messages;
-        const visionList = opts.visionImages ?? [];
-        if (
-          visionList.length > 0 &&
-          opts.visionCapable &&
-          opts.provider.kind !== "airunner"
-        ) {
-          const systems = assembled.filter((m) => m.role === "system");
-          const tail = buildChatMessages(
-            "",
-            "",
-            history,
-            visionList,
-            true,
-            false,
-          );
-          preparedMessages = [...systems, ...tail];
-        } else {
-          preparedMessages = assembled;
-        }
-      } catch {
-        preparedMessages = undefined;
-      }
-      try {
-        const onTokenWithReason = Object.assign(updateAcc, {
-          reasoning: "",
         });
-        const full = await streamDirectChat({
+      }
+      const { preparedMessages, estimatedChars } = prepareContext(
+        char,
+        history,
+        opts,
+        charsPerTokenRef.current,
+        overrideVisionImages,
+      );
+      let full = "";
+      let reasoning = "";
+      try {
+        const onTokenWithReason = Object.assign(
+          (acc: string) =>
+            updateMsg(char.id, replyId, (m) => ({ ...m, parts: [{ kind: "text", text: acc }] })),
+          { reasoning: "" },
+        );
+        full = await streamDirectChat({
           config: opts.provider,
           character: char,
           history,
           preparedMessages,
           signal: controller.signal,
           onToken: onTokenWithReason,
-          onReasoning: (acc) => {
-            opts.setThreadMessages(char.id, (prev) =>
-              prev.map((m) =>
-                m.id === replyId ? { ...m, reasoning: acc } : m,
-              ),
-            );
+          onReasoning: (acc) =>
+            updateMsg(char.id, replyId, (m) => ({ ...m, reasoning: acc })),
+          onUsage: (usage) => {
+            updateMsg(char.id, replyId, (m) => ({ ...m, usage }));
+            if (usage.promptTokens && usage.promptTokens > 0 && estimatedChars > 0) {
+              charsPerTokenRef.current = calibrateCharsPerToken(estimatedChars, usage.promptTokens);
+            }
           },
           personaBlock: opts.personaBlock,
-          visionImages: opts.visionImages,
+          visionImages: overrideVisionImages ?? opts.visionImages,
           visionCapable: opts.visionCapable,
         });
-        const reasoning =
-          (onTokenWithReason as { reasoning?: string }).reasoning ?? "";
+        reasoning = (onTokenWithReason as { reasoning?: string }).reasoning ?? "";
         if (controller.signal.aborted && !full.trim() && !reasoning.trim()) {
-          opts.setThreadMessages(char.id, (prev) =>
-            prev.filter((m) => m.id !== replyId),
-          );
+          opts.setThreadMessages(char.id, (prev) => prev.filter((m) => m.id !== replyId));
           return;
         }
         if (detectCrisisTheme(`${full}\n${reasoning}`)) opts.onCrisis();
         opts.onAssistantReply?.(full, reasoning);
-        persistRollingSummary({
-          character: char,
-          finalHistory: [
-            ...history,
-            {
-              id: replyId,
-              role: "assistant",
-              parts: [{ kind: "text", text: full }],
-              reasoning: reasoning || undefined,
-              createdAt: new Date().toISOString(),
-            },
-          ],
-          provider: opts.provider,
-        });
       } catch (err) {
-        const text =
-          err instanceof Error ? err.message : opts.requestFailedText;
-        settleReply(
-          opts.setThreadMessages,
-          char.id,
-          replyId,
-          controller.signal.aborted,
-          text,
-        );
+        const text = err instanceof Error ? err.message : opts.requestFailedText;
+        settleReply(opts.setThreadMessages, char.id, replyId, controller.signal.aborted, text);
         return;
       } finally {
         abortRef.current = null;
         setStreaming(false);
       }
+      const rollup = await persistRollingSummary({
+        character: char,
+        finalHistory: [
+          ...history,
+          {
+            id: replyId,
+            role: "assistant",
+            parts: [{ kind: "text", text: full }],
+            reasoning: reasoning || undefined,
+            branchId: opts.activeBranch ?? undefined,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        provider: opts.provider,
+      });
+      if (!rollup.ok && rollup.error) opts.onStatusNote?.(rollup.error);
     },
-    [opts],
+    [appendMsg, opts, truncateAfterMsg, updateMsg],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -197,45 +175,47 @@ export function useLocalChatSession(opts: SessionOpts) {
         id: `usr-${uuidv4()}`,
         role: "user",
         parts: [{ kind: "text", text: trimmed }],
+        branchId: opts.activeBranch ?? undefined,
         createdAt: new Date().toISOString(),
       };
-      const nextHistory = [...opts.activeMessages, userMsg];
-      opts.setThreadMessages(opts.char.id, (prev) => [...prev, userMsg]);
-      await runGeneration(opts.char, nextHistory);
+      appendMsg(opts.char.id, userMsg);
+      await runGeneration(opts.char, [...opts.activeMessages, userMsg]);
     },
-    [opts, runGeneration, streaming],
+    [appendMsg, opts, runGeneration, streaming],
   );
 
   const regenerateLast = useCallback(async () => {
-    if (streaming || !opts.char || opts.activeMessages.length === 0) return;
+    if (streaming || !opts.char || opts.sendBlocked || opts.activeMessages.length === 0) return;
     const trimmed = [...opts.activeMessages];
     const last = trimmed[trimmed.length - 1];
     if (last?.role === "assistant") trimmed.pop();
     if (!trimmed.some((m) => m.role === "user")) return;
     if (last?.role === "assistant") {
       const dropped = last.id;
-      opts.setThreadMessages(opts.char.id, (prev) =>
-        prev.filter((m) => m.id !== dropped),
-      );
+      opts.setThreadMessages(opts.char.id, (prev) => prev.filter((m) => m.id !== dropped));
     }
     await runGeneration(opts.char, trimmed);
   }, [opts, runGeneration, streaming]);
 
   const retryMessage = useCallback(
     async (msgId: string) => {
-      if (streaming || !opts.char) return;
-      opts.setThreadMessages(opts.char.id, (prev) =>
-        prev.filter((m) => m.id !== msgId),
-      );
-      const history = opts.activeMessages.filter((m) => m.id !== msgId);
-      await runGeneration(opts.char, history);
+      if (streaming || !opts.char || opts.sendBlocked) return;
+      const idx = opts.activeMessages.findIndex((m) => m.id === msgId);
+      if (idx === -1) return;
+      const target = opts.activeMessages[idx];
+      if (target.role === "assistant") {
+        await runGeneration(opts.char, opts.activeMessages.slice(0, idx), msgId);
+      } else {
+        truncateAfterMsg(opts.char.id, msgId);
+        await runGeneration(opts.char, opts.activeMessages.slice(0, idx + 1));
+      }
     },
-    [opts, runGeneration, streaming],
+    [opts, runGeneration, streaming, truncateAfterMsg],
   );
 
   const regenerateFromMsg = useCallback(
     async (char: LocalCharacter, trunk: LocalMessage[], msgId: string) => {
-      if (streaming) return;
+      if (streaming || opts.sendBlocked) return;
       opts.regenerateFrom(char.id, msgId);
       await runGeneration(char, trunk);
     },

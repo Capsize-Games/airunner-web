@@ -23,10 +23,10 @@ const CRISIS_PATTERNS: RegExp[] = [
 ];
 
 const BENIGN_GUARD =
-  /\b(suicide\s+prevention|suizidpr[äa]vention|prevenci[óo]n\s+del\s+suicidio|pencegahan\s+bunuh\s+diri|自殺防止|자살\s*예방|preven[çc][aã]o\s+ao\s+suic[ií]dio)\b/i;
+  /\b(suicide\s+prevention|suizidpr[äa]vention|prevenci[óo]n\s+del\s+suicidio|pencegahan\s+bunuh\s+diri|自殺防止|자살\s*예방|preven[çc][aã]o\s+ao\s+suic[ií]dio)\b/gi;
 
 export function detectCrisisTheme(text: string): boolean {
   if (!text || text.length < 4) return false;
-  if (BENIGN_GUARD.test(text)) return false;
-  return CRISIS_PATTERNS.some((pattern) => pattern.test(text));
+  const cleaned = text.replace(BENIGN_GUARD, " ");
+  return CRISIS_PATTERNS.some((pattern) => pattern.test(cleaned));
 }

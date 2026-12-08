@@ -90,6 +90,37 @@ describe("sanitize v1 -> v2 migration (happy)", () => {
     expect(edited.editedAt).toBeTruthy();
     expect(tomb.deletedAt).toBeTruthy();
   });
+
+  it("preserves valid msg.usage and rejects invalid negative usage", () => {
+    const raw = JSON.stringify({
+      schemaVersion: 2,
+      characters: JSON.parse(V1_BACKUP).characters,
+      threads: {
+        "char-legacy-1": [
+          {
+            id: "m-usage",
+            role: "assistant",
+            parts: [{ kind: "text", text: "ok" }],
+            createdAt: "2026-12-01T00:00:00.000Z",
+            usage: { promptTokens: 120, completionTokens: 45 },
+          },
+          {
+            id: "m-bad-usage",
+            role: "assistant",
+            parts: [{ kind: "text", text: "bad" }],
+            createdAt: "2026-12-01T00:00:01.000Z",
+            usage: { promptTokens: -5, completionTokens: "NaN" },
+          },
+        ],
+      },
+    });
+    const norm = normalizeImportedWorkspace(raw);
+    expect(norm.threads["char-legacy-1"][0].usage).toEqual({
+      promptTokens: 120,
+      completionTokens: 45,
+    });
+    expect(norm.threads["char-legacy-1"][1].usage).toBeUndefined();
+  });
 });
 
 describe("sanitize (sad paths)", () => {

@@ -3,15 +3,17 @@
  * live_smoke.mjs -- run every matrix probe and write results.
  *
  * Offline-safe: unreachable endpoints become red rows with the real
- * error, never silent green. OpenRouter rows without a BYOK key are
- * "not-run (no key)" rather than failures.
+ * error, never silent green. Reachability alone reports "not-run"
+ * until UWUCHAT_PARITY_RUN_INFERENCE=1 executes bounded live probes.
  *
  * Env:
- *   UWUCHAT_PARITY_OPENROUTER_KEY  optional BYOK key for live rows
- *   UWUCHAT_PARITY_AIRUNNER_URL    default http://127.0.0.1:8080
- *   UWUCHAT_PARITY_OLLAMA_URL      default http://127.0.0.1:11434
- *   UWUCHAT_PARITY_LOCALNODE_URL   default http://127.0.0.1:8188
- *   UWUCHAT_PARITY_SERVER_URL      unset => server rows are not-run
+ *   UWUCHAT_PARITY_OPENROUTER_KEY   optional BYOK key for live rows
+ *   UWUCHAT_PARITY_AIRUNNER_URL     default http://127.0.0.1:8080
+ *   UWUCHAT_PARITY_AIRUNNER_TOKEN   optional token for local AIRunner
+ *   UWUCHAT_PARITY_OLLAMA_URL       default http://127.0.0.1:11434
+ *   UWUCHAT_PARITY_LOCALNODE_URL    default http://127.0.0.1:8188
+ *   UWUCHAT_PARITY_SERVER_URL       unset => server rows are not-run
+ *   UWUCHAT_PARITY_RUN_INFERENCE    "1" => run bounded generation probes
  *
  * Exit: 0 when no row fails, 1 when any row fails.
  */
@@ -24,6 +26,8 @@ import { ROW_DEFS, evaluateRows, renderMarkdown, summarize } from "./matrix.mjs"
 import {
   probeArtModels,
   probeChatModels,
+  probeDekUnlockRecovery,
+  probeDeltaSync,
   probeLocalNode,
   probeOllamaTags,
   probeVoiceModels,
@@ -73,16 +77,27 @@ async function loadVisionNote() {
 
 async function collect() {
   const airunner = env("UWUCHAT_PARITY_AIRUNNER_URL", "http://127.0.0.1:8080");
+  const airunnerToken = env("UWUCHAT_PARITY_AIRUNNER_TOKEN", "");
   const ollama = env("UWUCHAT_PARITY_OLLAMA_URL", "http://127.0.0.1:11434");
   const localnode = env("UWUCHAT_PARITY_LOCALNODE_URL", "http://127.0.0.1:8188");
   const serverUrl = env("UWUCHAT_PARITY_SERVER_URL", "");
   const orKey = env("UWUCHAT_PARITY_OPENROUTER_KEY", "");
+  const runInference = env("UWUCHAT_PARITY_RUN_INFERENCE", "") === "1";
+  const orModel = env("UWUCHAT_PARITY_OPENROUTER_MODEL", "");
+  const airModel = env("UWUCHAT_PARITY_AIRUNNER_MODEL", "");
+  const olModel = env("UWUCHAT_PARITY_OLLAMA_MODEL", "");
+  const airHeaders = airunnerToken
+    ? { Authorization: "Bearer " + airunnerToken, "X-AIRunner-Token": airunnerToken }
+    : {};
   const outcomes = [];
 
   if (orKey) {
-    const r = await probeChatModels("openrouter", "https://openrouter.ai/api/v1", {
-      Authorization: "Bearer " + orKey,
-    });
+    const r = await probeChatModels(
+      "openrouter",
+      "https://openrouter.ai/api/v1",
+      { Authorization: "Bearer " + orKey },
+      { runInference, model: orModel },
+    );
     outcomes.push({ key: "send-stream/openrouter", ...r });
     outcomes.push({
       key: "attachment-vision/openrouter",
@@ -102,19 +117,30 @@ async function collect() {
     });
   }
 
-  const air = await probeChatModels("airunner", airunner + "/v1");
+  const air = await probeChatModels("airunner", airunner + "/v1", airHeaders, {
+    runInference,
+    model: airModel,
+  });
   outcomes.push({ key: "send-stream/airunner", ...air });
-  outcomes.push({ key: "image-generate/airunner", ...(await probeArtModels(airunner)) });
-  outcomes.push({ key: "voice-roundtrip/airunner", ...(await probeVoiceModels(airunner)) });
+  outcomes.push({
+    key: "image-generate/airunner",
+    ...(await probeArtModels(airunner, { runInference, headers: airHeaders })),
+  });
+  outcomes.push({
+    key: "voice-roundtrip/airunner",
+    ...(await probeVoiceModels(airunner, { runInference, headers: airHeaders })),
+  });
   outcomes.push({ key: "attachment-vision/airunner", ...(await loadVisionNote()) });
 
-  const ol = await probeOllamaTags(ollama);
+  const ol = await probeOllamaTags(ollama, { runInference, model: olModel });
   outcomes.push({ key: "send-stream/ollama", ...ol });
   outcomes.push({
     key: "attachment-vision/ollama",
     ...(ol.status === "pass"
       ? staticNotApplicable("needs a live vision-model run even when ollama is up")
-      : { status: "not-run", detail: "ollama down (" + ol.detail + ")" }),
+      : ol.status === "not-run"
+        ? staticNotApplicable("needs a live vision-model run")
+        : { status: "not-run", detail: "ollama down (" + ol.detail + ")" }),
   });
 
   const voiceClient = staticVoiceClient(root);
@@ -134,25 +160,11 @@ async function collect() {
 
   outcomes.push({ key: "export-import-merge/client", ...staticExportMerge(root) });
   outcomes.push({ key: "node-pairing/localnode", ...(await probeLocalNode(localnode)) });
-
-  if (serverUrl) {
-    outcomes.push({ key: "delta-sync/server", ...(await probeLocalNode(serverUrl)) });
-    outcomes.push({
-      key: "dek-unlock-recovery/server",
-      ...(await probeLocalNode(serverUrl)),
-    });
-  } else {
-    outcomes.push({
-      key: "delta-sync/server",
-      status: "not-run",
-      detail: "no authenticated server configured (set UWUCHAT_PARITY_SERVER_URL)",
-    });
-    outcomes.push({
-      key: "dek-unlock-recovery/server",
-      status: "not-run",
-      detail: "no authenticated server configured (set UWUCHAT_PARITY_SERVER_URL)",
-    });
-  }
+  outcomes.push({ key: "delta-sync/server", ...(await probeDeltaSync(serverUrl)) });
+  outcomes.push({
+    key: "dek-unlock-recovery/server",
+    ...(await probeDekUnlockRecovery(serverUrl)),
+  });
   return outcomes;
 }
 

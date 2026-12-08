@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
+  IMAGE_PART_TOKENS,
   assembleContext,
+  calibrateCharsPerToken,
+  cosineSimilarity,
+  estimateMessageTokens,
   estimateTokens,
   messageTextOf,
   truncateToolOutput,
@@ -140,5 +144,62 @@ describe("contextAssembler", () => {
     const text = messageTextOf(v2message);
     expect(text.length).toBeLessThan(9000);
     expect(text).toContain("[truncated]");
+  });
+
+  it("happy: charges real IMAGE_PART_TOKENS (1024) per image and filters deletedAt", () => {
+    const imgMsg: LocalMessage = {
+      id: "m-img",
+      role: "user",
+      parts: [
+        { kind: "text", text: "see this" },
+        { kind: "image", blobId: "b1", mime: "image/png" },
+      ],
+      createdAt: "2026-12-07T00:00:00.000Z",
+    };
+    const deletedMsg: LocalMessage = {
+      id: "m-del",
+      role: "user",
+      parts: [{ kind: "text", text: "DELETED_SECRET_TEXT" }],
+      createdAt: "2026-12-07T00:00:01.000Z",
+      deletedAt: "2026-12-07T00:00:02.000Z",
+    };
+    expect(estimateMessageTokens(imgMsg)).toBeGreaterThanOrEqual(IMAGE_PART_TOKENS);
+    const res = assembleContext({
+      character: makeCharacter(),
+      history: [imgMsg, deletedMsg],
+    });
+    expect(res.estimatedTokens).toBeGreaterThanOrEqual(IMAGE_PART_TOKENS);
+    expect(res.messages.map((m) => m.content).join("\n")).not.toContain(
+      "DELETED_SECRET_TEXT",
+    );
+  });
+
+  it("sad: tight budget trims lore/examples/retrieved/summary in priority order before pinned & system", () => {
+    const res = assembleContext({
+      character: makeCharacter({
+        systemPrompt: "SYS_CORE",
+        lore: ["LORE_BLOCK ".repeat(40)],
+        exampleDialogues: [{ user: "EX_U ".repeat(40), assistant: "EX_A ".repeat(40) }],
+      }),
+      history: makeThread(1),
+      pinnedFacts: ["PINNED_KEEP"],
+      retrievedFacts: ["RECALLED_DROP ".repeat(40)],
+      summary: "SUMMARY_TEXT ".repeat(30),
+      contextOverride: 160,
+    });
+    const joined = res.messages.map((m) => m.content).join("\n");
+    expect(joined).toContain("SYS_CORE");
+    expect(joined).toContain("PINNED_KEEP");
+    expect(joined).not.toContain("LORE_BLOCK");
+    expect(joined).not.toContain("EX_U");
+  });
+
+  it("happy/bad: calibrateCharsPerToken and cosineSimilarity handle valid and invalid inputs", () => {
+    expect(calibrateCharsPerToken(600, 100)).toBe(6);
+    expect(calibrateCharsPerToken(10, 1000)).toBe(1.5);
+    expect(calibrateCharsPerToken(0, 100)).toBe(4);
+    expect(calibrateCharsPerToken(100, -1)).toBe(4);
+    expect(cosineSimilarity([1, 0], [1, 0])).toBeCloseTo(1);
+    expect(cosineSimilarity([], [])).toBe(0);
   });
 });

@@ -6,6 +6,12 @@
  * Discovery is read-only and never exposes secrets.
  */
 
+import { evaluateArithmetic } from "./calcParser";
+import {
+  frameToolResult,
+  makeToolParts,
+  validateSearchEndpointUrl,
+} from "./fetchGuard";
 import {
   canUseImageTool,
   canUseMemoryTool,
@@ -13,7 +19,7 @@ import {
   type CharacterLike,
   type SlashCommandName,
 } from "./tools";
-import { frameToolResult, validatePublicFetchUrl } from "./fetchGuard";
+import type { MessagePart } from "./types";
 import { uuidv4 } from "./uuid";
 
 export interface McpServiceView {
@@ -36,6 +42,7 @@ export interface BrokerContext {
   listMemories?: () => string[];
   requestImage?: (prompt: string) => Promise<string>;
   fetchFn?: typeof fetch;
+  nowFn?: () => Date;
 }
 
 export interface BrokerResult {
@@ -44,24 +51,31 @@ export interface BrokerResult {
   sources?: string[];
   callId: string;
   command: SlashCommandName | "help-alias";
+  parts: MessagePart[];
 }
 
-function calcExpression(expr: string): string {
-  const clean = expr.trim().slice(0, 120);
-  if (!/^[0-9+\-*/(). %^]*$/.test(clean) || !clean) {
-    throw new Error("calc.invalid");
-  }
-  const jsExpr = clean.replace(/\^/g, "**");
-  let value: unknown;
-  try {
-    value = Function(`"use strict"; return (${jsExpr});`)() as unknown;
-  } catch {
-    throw new Error("calc.invalid");
-  }
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new Error("calc.invalid");
-  }
-  return String(value);
+function buildResult(
+  callId: string,
+  command: SlashCommandName,
+  arg: string,
+  opts: { refused: boolean; text: string; sources?: string[] },
+): BrokerResult {
+  const { call, result } = makeToolParts(
+    callId,
+    command,
+    arg,
+    opts.text,
+    opts.sources,
+    opts.refused ? opts.text : undefined,
+  );
+  return {
+    refused: opts.refused,
+    text: opts.text,
+    ...(opts.sources?.length ? { sources: opts.sources } : {}),
+    callId,
+    command,
+    parts: [call, result],
+  };
 }
 
 function describeCatalog(ctx: BrokerContext, kind: string): string {
@@ -82,6 +96,19 @@ function describeCatalog(ctx: BrokerContext, kind: string): string {
   return skills.map((s) => `${s.id}: ${s.description}`).join("\n");
 }
 
+function formatLocalTime(now: Date): string {
+  const iso = now.toISOString();
+  try {
+    const local = now.toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "medium",
+    });
+    return `${local} (${iso})`;
+  } catch {
+    return iso;
+  }
+}
+
 async function runSearch(
   query: string,
   ctx: BrokerContext,
@@ -94,13 +121,14 @@ async function runSearch(
   if (!endpoint && !proxy) {
     throw new Error("search.no_endpoint_configured");
   }
+  const rawTarget = endpoint || `${proxy.replace(/\/+$/, "")}/search`;
+  const validated = validateSearchEndpointUrl(rawTarget);
+  const reqUrl = new URL(validated);
+  reqUrl.searchParams.set("q", query);
   const fetchImpl = ctx.fetchFn ?? fetch;
-  const target = endpoint || `${proxy.replace(/\/+$/, "")}/search`;
-  const url = `${target}?q=${encodeURIComponent(query)}`;
-  validatePublicFetchUrl(endpoint || "https://example.com/");
   let res: Response;
   try {
-    res = await fetchImpl(url, { method: "GET" });
+    res = await fetchImpl(reqUrl.toString(), { method: "GET" });
   } catch {
     throw new Error("search.cors_or_network_blocked");
   }
@@ -116,7 +144,8 @@ async function runSearch(
   const sources = results
     .map((r) => (typeof r.url === "string" ? r.url : ""))
     .filter(Boolean);
-  return { text: lines.join("\n\n") || "search.no_results", sources };
+  const body = lines.join("\n\n") || "search.no_results";
+  return { text: frameToolResult("search", body), sources };
 }
 
 export async function runSlashCommand(
@@ -126,51 +155,82 @@ export async function runSlashCommand(
 ): Promise<BrokerResult> {
   const callId = `call-${uuidv4()}`;
   if (name === "help") {
-    return {
+    return buildResult(callId, name, arg, {
       refused: false,
-      callId,
-      command: name,
       text:
-        "/help /skills /mcp /tools /search <query> " +
+        "/help /skills /mcp /tools /time /search <query> " +
         "/image <prompt> /remember <fact> /forget <fact>",
-    };
+    });
+  }
+  if (name === "time") {
+    const now = ctx.nowFn ? ctx.nowFn() : new Date();
+    return buildResult(callId, name, arg, {
+      refused: false,
+      text: formatLocalTime(now),
+    });
   }
   if (name === "skills" || name === "mcp" || name === "tools") {
-    return { refused: false, callId, command: name, text: describeCatalog(ctx, name) };
+    return buildResult(callId, name, arg, {
+      refused: false,
+      text: describeCatalog(ctx, name),
+    });
   }
   if (name === "remember" || name === "forget") {
     if (!canUseMemoryTool(ctx.character)) {
-      return { refused: true, callId, command: name, text: "memory.refused" };
+      return buildResult(callId, name, arg, {
+        refused: true,
+        text: "memory.refused",
+      });
     }
     const fact = arg.trim().slice(0, 2000);
-    if (!fact) return { refused: true, callId, command: name, text: "memory.empty_fact" };
+    if (!fact) {
+      return buildResult(callId, name, arg, {
+        refused: true,
+        text: "memory.empty_fact",
+      });
+    }
     if (name === "remember") ctx.remember?.(fact);
     else ctx.forget?.(fact);
-    return { refused: false, callId, command: name, text: `memory.ok:${fact}` };
+    return buildResult(callId, name, arg, {
+      refused: false,
+      text: `memory.ok:${fact}`,
+    });
   }
   if (name === "image") {
     if (!canUseImageTool(ctx.character)) {
-      return { refused: true, callId, command: name, text: "image.refused" };
+      return buildResult(callId, name, arg, {
+        refused: true,
+        text: "image.refused",
+      });
     }
     if (!ctx.requestImage) {
-      return { refused: true, callId, command: name, text: "image.unavailable" };
+      return buildResult(callId, name, arg, {
+        refused: true,
+        text: "image.unavailable",
+      });
     }
     const out = await ctx.requestImage(arg);
-    return { refused: false, callId, command: name, text: frameToolResult("image", out) };
+    return buildResult(callId, name, arg, {
+      refused: false,
+      text: frameToolResult("image", out),
+    });
   }
   if (name === "search") {
     try {
       const { text, sources } = await runSearch(arg, ctx);
-      return { refused: false, callId, command: name, text, sources };
+      return buildResult(callId, name, arg, { refused: false, text, sources });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "search.failed";
       const refused = msg.includes("refused");
-      return { refused, callId, command: name, text: msg };
+      return buildResult(callId, name, arg, { refused, text: msg });
     }
   }
-  return { refused: true, callId, command: name, text: "unknown_command" };
+  return buildResult(callId, name, arg, {
+    refused: true,
+    text: "unknown_command",
+  });
 }
 
 export function tryLocalCalculator(arg: string): string {
-  return calcExpression(arg);
+  return String(evaluateArithmetic(arg));
 }

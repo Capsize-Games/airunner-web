@@ -2,8 +2,11 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  cropSquareResize,
   deleteAvatarBlob,
+  getAvatarObjectUrl,
   loadAvatarBlob,
+  revokeAvatarUrl,
   saveAvatarBlob,
   sniffImageKind,
   validateAvatarFile,
@@ -54,6 +57,43 @@ describe("avatarStore", () => {
     expect(loaded).toBeInstanceOf(Blob);
     await deleteAvatarBlob(id);
     expect(await loadAvatarBlob(id)).toBeNull();
+  });
+
+  it("happy: cropSquareResize returns { blob, mime } and saveAvatarBlob stores re-encoded MIME", async () => {
+    const fakeBitmap = { width: 512, height: 256, close: vi.fn() };
+    vi.stubGlobal("createImageBitmap", vi.fn(async () => fakeBitmap));
+    const origCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag !== "canvas") return origCreate(tag);
+      return {
+        width: 0,
+        height: 0,
+        getContext: () => ({ drawImage: vi.fn() }),
+        toBlob: (cb: (b: Blob | null) => void, mime: string) =>
+          cb(new Blob([new Uint8Array([1, 2, 3])], { type: mime })),
+      } as unknown as HTMLCanvasElement;
+    }) as typeof document.createElement);
+    const resized = await cropSquareResize(
+      new Blob([bytesFor("jpeg")], { type: "image/jpeg" }),
+    );
+    expect(resized.mime).toBe("image/webp");
+    const id = await saveAvatarBlob(resized);
+    const loaded = await loadAvatarBlob(id);
+    expect(loaded?.type).toBe("image/webp");
+    revokeAvatarUrl(id);
+    vi.restoreAllMocks();
+  });
+
+  it("happy: revokeAvatarUrl clears cached object URLs cleanly", async () => {
+    vi.stubGlobal("URL", {
+      ...URL,
+      createObjectURL: vi.fn(() => "blob:mock-avatar"),
+      revokeObjectURL: vi.fn(),
+    });
+    const checked = await validateAvatarFile(fileFor("png", "a.png", "image/png"));
+    const id = await saveAvatarBlob(checked.blob as Blob, checked.mime as string);
+    expect(await getAvatarObjectUrl(id)).toBe("blob:mock-avatar");
+    revokeAvatarUrl(id);
   });
 
   it("sad: oversized files and unknown types are rejected", async () => {

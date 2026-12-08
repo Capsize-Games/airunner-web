@@ -8,6 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { UserProfile } from "../../api/user";
+import { RECOVERY_SKIP_KEY } from "../../hooks/useRecoveryKeyReminder";
 import { SetupWizard } from "./SetupWizard";
 
 const node = vi.hoisted(() => ({ value: true as boolean | null }));
@@ -64,9 +65,11 @@ const savedUser: UserProfile = {
 
 beforeEach(() => {
   node.value = true;
+  localStorage.removeItem(RECOVERY_SKIP_KEY);
 });
 
 afterEach(() => {
+  localStorage.removeItem(RECOVERY_SKIP_KEY);
   cleanup();
 });
 
@@ -101,8 +104,20 @@ describe("SetupWizard saved local user", () => {
     expect(screen.getByText("Retry")).toBeTruthy();
   });
 
-  it("keeps the email check step when not local", () => {
+  it("lands hosted user on recovery-key until skipped, then verify-email", () => {
     node.value = false;
+    render(
+      <SetupWizard
+        user={savedUser}
+        onSave={async () => true}
+        onComplete={async () => {}}
+      />,
+    );
+    expect(screen.getByText("Save a recovery key")).toBeTruthy();
+    expect(screen.queryByText("email check step")).toBeNull();
+
+    cleanup();
+    localStorage.setItem(RECOVERY_SKIP_KEY, "1");
     render(
       <SetupWizard
         user={savedUser}

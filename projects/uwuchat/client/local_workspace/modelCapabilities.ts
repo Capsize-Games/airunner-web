@@ -1,23 +1,34 @@
 import { DEFAULT_MODELS } from "./defaults";
 import { buildHeaders, normalizedBaseUrl } from "./directChatHttp";
-import { validateDirectOrigin } from "./urlValidation";
 import type { LocalProviderConfig, ModelCapabilities } from "./types";
+import { validateDirectOrigin } from "./urlValidation";
 
 export const FALLBACK_CONTEXT_LENGTH = 8192;
 const MAX_CAPABILITY_MODELS = 60;
+const MAX_OPENROUTER_PARSE = 2000;
 
-function toNumber(value: unknown): number | undefined {
+function toPositiveInt(value: unknown): number | undefined {
   const num = typeof value === "number" ? value : Number(value);
   return Number.isFinite(num) && num > 0 ? Math.floor(num) : undefined;
+}
+
+function toPrice(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const num = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(num) && num >= 0 ? num : undefined;
 }
 
 function parsePricing(raw: unknown): ModelCapabilities["pricing"] {
   if (!raw || typeof raw !== "object") return undefined;
   const rec = raw as Record<string, unknown>;
-  const prompt = toNumber(rec.prompt);
-  const completion = toNumber(rec.completion);
+  const prompt = toPrice(rec.prompt);
+  const completion = toPrice(rec.completion);
   if (prompt === undefined && completion === undefined) return undefined;
   return { prompt, completion };
+}
+
+function toBoolFlag(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined;
 }
 
 /** OpenRouter `/v1/models` entries carry the richest metadata. */
@@ -26,7 +37,7 @@ export function parseOpenRouterModels(json: unknown): ModelCapabilities[] {
   const data = (json as { data?: unknown }).data;
   if (!Array.isArray(data)) return [];
   const out: ModelCapabilities[] = [];
-  for (const entry of data.slice(0, MAX_CAPABILITY_MODELS)) {
+  for (const entry of data.slice(0, MAX_OPENROUTER_PARSE)) {
     if (!entry || typeof entry !== "object") continue;
     const rec = entry as Record<string, unknown>;
     const id = String(rec.id ?? "").trim();
@@ -43,7 +54,7 @@ export function parseOpenRouterModels(json: unknown): ModelCapabilities[] {
       : [];
     out.push({
       id,
-      contextLength: toNumber(rec.context_length),
+      contextLength: toPositiveInt(rec.context_length),
       supportsVision:
         modalities.length > 0 ? modalities.includes("image") : undefined,
       supportsTools:
@@ -54,7 +65,22 @@ export function parseOpenRouterModels(json: unknown): ModelCapabilities[] {
   return out;
 }
 
-function parseOllamaShow(json: unknown, model: string): ModelCapabilities {
+function prioritizeModels(
+  models: ModelCapabilities[],
+  priorityIds: string[],
+  limit = MAX_CAPABILITY_MODELS,
+): ModelCapabilities[] {
+  if (models.length <= limit) return models;
+  const wanted = new Set(priorityIds.map((id) => id.trim()).filter(Boolean));
+  const head = models.filter((m) => wanted.has(m.id));
+  const tail = models.filter((m) => !wanted.has(m.id));
+  return [...head, ...tail].slice(0, Math.max(limit, head.length));
+}
+
+export function parseOllamaShow(
+  json: unknown,
+  model: string,
+): ModelCapabilities {
   const rec =
     json && typeof json === "object" ? (json as Record<string, unknown>) : {};
   const info =
@@ -64,14 +90,30 @@ function parseOllamaShow(json: unknown, model: string): ModelCapabilities {
   let contextLength: number | undefined;
   for (const [key, value] of Object.entries(info)) {
     if (key.toLowerCase().includes("context_length")) {
-      contextLength = toNumber(value);
+      contextLength = toPositiveInt(value);
       if (contextLength !== undefined) break;
     }
   }
-  return { id: model, contextLength };
+    const show = rec.capabilities;
+    const capsArr = Array.isArray(show)
+      ? show.map((c) => String(c).toLowerCase())
+      : [];
+    const hasVisionInfo =
+      Boolean(rec.projector_info && typeof rec.projector_info === "object") ||
+      Object.keys(info).some((k) => /vision|mmproj/i.test(k));
+    const tpl = typeof rec.template === "string" ? rec.template : "";
+    const hasCaps = capsArr.length > 0;
+    return {
+      id: model,
+      contextLength,
+      supportsVision:
+        capsArr.includes("vision") || hasVisionInfo ? true : hasCaps ? false : undefined,
+      supportsTools:
+        capsArr.includes("tools") || tpl.includes(".Tools") ? true : hasCaps ? false : undefined,
+    };
 }
 
-function parseAirRunnerModels(json: unknown): ModelCapabilities[] {
+export function parseAirRunnerModels(json: unknown): ModelCapabilities[] {
   if (!json || typeof json !== "object") return [];
   const rec = json as Record<string, unknown>;
   const list = Array.isArray(rec.data)
@@ -91,69 +133,86 @@ function parseAirRunnerModels(json: unknown): ModelCapabilities[] {
       const id = String(item.id ?? item.name ?? "").trim();
       if (!id) return null;
       const ctx =
-        toNumber(item.context_length) ??
-        toNumber(item.contextLength) ??
-        toNumber(item.n_ctx);
-      return { id, contextLength: ctx };
+        toPositiveInt(item.context_length) ??
+        toPositiveInt(item.contextLength) ??
+        toPositiveInt(item.n_ctx);
+      const modalities = Array.isArray(item.input_modalities)
+        ? item.input_modalities.map(String)
+        : Array.isArray(item.modalities)
+          ? item.modalities.map(String)
+          : [];
+      const params = Array.isArray(item.supported_parameters)
+        ? item.supported_parameters.map(String)
+        : [];
+      const supportsVision =
+        toBoolFlag(item.supports_vision) ??
+        toBoolFlag(item.supportsVision) ??
+        toBoolFlag(item.vision) ??
+        (modalities.length > 0 ? modalities.includes("image") : undefined);
+      const supportsTools =
+        toBoolFlag(item.supports_tools) ??
+        toBoolFlag(item.supportsTools) ??
+        toBoolFlag(item.tools) ??
+        (params.length > 0 ? params.includes("tools") : undefined);
+      return { id, contextLength: ctx, supportsVision, supportsTools };
     })
     .filter((item): item is ModelCapabilities => item !== null);
 }
 
-async function fetchJson(url: string, config: LocalProviderConfig) {
-  const res = await fetch(url, {
-    method: "GET",
-    headers: buildHeaders(config),
+function fetchJson(url: string, config: LocalProviderConfig) {
+  return fetch(url, { method: "GET", headers: buildHeaders(config) }).then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json() as Promise<unknown>;
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return (await res.json()) as unknown;
 }
 
-/**
- * Best-effort per-model metadata. Never throws: probe callers fall back
- * to user-editable defaults when a native endpoint is missing.
- */
+async function fetchOllamaCapabilities(
+  origin: string,
+  model: string,
+): Promise<ModelCapabilities[]> {
+  let caps: ModelCapabilities | null = null;
+  const showRes = await fetch(`${origin}/api/show`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: model }),
+  });
+  if (showRes.ok) {
+    caps = parseOllamaShow(await showRes.json(), model);
+  }
+  try {
+    const tagsRes = await fetch(`${origin}/api/tags`);
+    if (!tagsRes.ok) return caps ? [caps] : [];
+    const tags = (await tagsRes.json()) as {
+      models?: Array<{ name?: string }>;
+    };
+    const names = (tags.models ?? [])
+      .map((m) => String(m.name ?? "").trim())
+      .filter(Boolean)
+      .slice(0, MAX_CAPABILITY_MODELS);
+    if (caps && !names.includes(model)) names.unshift(model);
+    return names.map((id) => (id === model && caps ? caps : { id }));
+  } catch {
+    return caps ? [caps] : [];
+  }
+}
+
 export async function fetchModelCapabilities(
   config: LocalProviderConfig,
 ): Promise<ModelCapabilities[]> {
   try {
     if (config.kind === "openrouter") {
-      const json = await fetchJson(
-        `${normalizedBaseUrl(config)}/models`,
-        config,
-      );
-      return parseOpenRouterModels(json);
+      const json = await fetchJson(`${normalizedBaseUrl(config)}/models`, config);
+      return prioritizeModels(parseOpenRouterModels(json), [
+        config.model,
+        config.summarizerModel ?? "",
+      ]);
     }
     const origin = validateDirectOrigin(config.kind, config.baseUrl);
     if (config.kind === "ollama") {
-      const model = config.model.trim() || DEFAULT_MODELS.ollama;
-      const shown = await (
-        await fetch(`${origin}/api/show`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: model }),
-        })
-      ).json();
-      const caps = parseOllamaShow(shown, model);
-      try {
-        const tags = (await (
-          await fetch(`${origin}/api/tags`)
-        ).json()) as {
-          models?: Array<{ name?: string }>;
-        };
-        const names = (tags.models ?? [])
-          .map((m) => String(m.name ?? "").trim())
-          .filter(Boolean)
-          .slice(0, MAX_CAPABILITY_MODELS);
-        if (!names.includes(model)) names.unshift(model);
-        return names.map((id) => (id === model ? caps : { id }));
-      } catch {
-        return [caps];
-      }
+      return await fetchOllamaCapabilities(origin, config.model.trim() || DEFAULT_MODELS.ollama);
     }
-    const json = await fetchJson(`${origin}/api/v1/llm/models`, config);
-    const parsed = parseAirRunnerModels(json);
-    if (parsed.length > 0) return parsed;
-    return [{ id: config.model.trim() || DEFAULT_MODELS.airunner }];
+    const parsed = parseAirRunnerModels(await fetchJson(`${origin}/api/v1/llm/models`, config));
+    return parsed.length > 0 ? parsed : [{ id: config.model.trim() || DEFAULT_MODELS.airunner }];
   } catch {
     return [];
   }
@@ -175,8 +234,6 @@ export function resolveContextBudget(params: {
   const match = (params.capabilities ?? []).find(
     (c) => c.id === (params.modelId ?? "").trim(),
   );
-  const first = (params.capabilities ?? [])[0];
-  const ctx =
-    match?.contextLength ?? first?.contextLength ?? fallback;
+  const ctx = match?.contextLength ?? fallback;
   return Math.floor(ctx * 0.85);
 }

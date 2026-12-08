@@ -39,33 +39,42 @@ export default function MemoryPanel({ characterId, characterName, onClose }: Pro
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const handleAdd = () => {
+  const runAction = (action: () => void) => {
     setError(null);
     try {
-      addFact(characterId, draft);
-      setDraft("");
+      action();
       refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("localChat.memory.add_failed"));
     }
+  };
+
+  const handleAdd = () => {
+    runAction(() => {
+      addFact(characterId, draft);
+      setDraft("");
+    });
   };
 
   const handleSaveEdit = () => {
     if (!editingId) return;
-    setError(null);
-    try {
+    runAction(() => {
       updateFactText(editingId, editText);
       setEditingId(null);
       setEditText("");
-      refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("localChat.memory.add_failed"));
-    }
+    });
   };
 
   return (
-    <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
-      <div className={styles.modalCard}>
+    <div
+      className={styles.modalBackdrop}
+      role="dialog"
+      aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
         <h2 className={styles.modalTitle}>
           {t("localChat.memory.title", { name: characterName })}
         </h2>
@@ -141,10 +150,7 @@ export default function MemoryPanel({ characterId, characterName, onClose }: Pro
                       <button
                         type="button"
                         className={styles.ghostBtn}
-                        onClick={() => {
-                          setFactPinned(fact.id, !fact.pinned);
-                          refresh();
-                        }}
+                        onClick={() => runAction(() => setFactPinned(fact.id, !fact.pinned))}
                       >
                         {fact.pinned
                           ? t("localChat.memory.unpin_btn")
@@ -163,10 +169,7 @@ export default function MemoryPanel({ characterId, characterName, onClose }: Pro
                       <button
                         type="button"
                         className={`${styles.ghostBtn} ${styles.dangerBtn}`}
-                        onClick={() => {
-                          deleteFact(fact.id);
-                          refresh();
-                        }}
+                        onClick={() => runAction(() => deleteFact(fact.id))}
                       >
                         {t("localChat.memory.delete_btn")}
                       </button>

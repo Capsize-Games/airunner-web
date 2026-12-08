@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Download,
   HardDrive,
@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { visibleMessages } from "../../local_workspace/messageOps";
 import type {
   LocalCharacter,
   LocalMessage,
   LocalProviderConfig,
 } from "../../local_workspace/types";
 import { messageText } from "../../local_workspace/types";
+import { estimateAttachmentsBytes } from "../../local_workspace/workspaceStore";
 import { stripMarkdownPreview } from "../../utils/stripMarkdownPreview";
 import { LanguageSwitcher } from "../layout/LanguageSwitcher";
 import CharacterAvatar from "./CharacterAvatar";
@@ -26,14 +28,16 @@ interface Props {
   onCloseMobile: () => void;
   characters: LocalCharacter[];
   threads: Record<string, LocalMessage[]>;
+  branches?: Record<string, string | null>;
   activeId: string;
   provider: LocalProviderConfig;
   providerReady: boolean;
   onSelect: (id: string) => void;
   onNewCharacter: () => void;
   onOpenProvider: () => void;
-  onExport: () => void;
+  onExport: (includeImages: boolean) => void;
   onImportText: (raw: string) => void;
+  onImportError?: (msg: string) => void;
   onWipe: () => void;
 }
 
@@ -41,6 +45,19 @@ export default function LocalSidebar(props: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [includeImages, setIncludeImages] = useState(false);
+  const [attachBytes, setAttachBytes] = useState(0);
+
+  useEffect(() => {
+    if (!includeImages) return;
+    let active = true;
+    void estimateAttachmentsBytes().then((bytes) => {
+      if (active) setAttachBytes(bytes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [includeImages]);
 
   const providerLabel = (kind: LocalProviderConfig["kind"]): string => {
     if (kind === "airunner") return t("localChat.sidebar.provider_airunner");
@@ -52,8 +69,20 @@ export default function LocalSidebar(props: Props) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    file.text().then(props.onImportText).catch(() => {});
+    file
+      .text()
+      .then(props.onImportText)
+      .catch(() => {
+        props.onImportError?.(t("localChat.banners.import_error"));
+      });
   };
+
+  const sizeLabel =
+    attachBytes >= 1024 * 1024
+      ? ` (~${(attachBytes / (1024 * 1024)).toFixed(1)} MB)`
+      : attachBytes > 0
+        ? ` (~${Math.max(1, Math.round(attachBytes / 1024))} KB)`
+        : "";
 
   return (
     <aside
@@ -126,7 +155,10 @@ export default function LocalSidebar(props: Props) {
 
       <div className={styles.roster}>
         {props.characters.map((char) => {
-          const list = props.threads[char.id] ?? [];
+          const list = visibleMessages(
+            props.threads[char.id] ?? [],
+            props.branches?.[char.id] ?? null,
+          );
           const lastMsg = list[list.length - 1];
           const rawLast = lastMsg ? messageText(lastMsg) : char.tagline;
           const last = stripMarkdownPreview(rawLast);
@@ -157,11 +189,25 @@ export default function LocalSidebar(props: Props) {
         <div className={styles.sideBadge}>
           <HardDrive size={12} /> {t("localChat.sidebar.local_only_badge")}
         </div>
+        <label className={styles.exportCheck}>
+          <input
+            type="checkbox"
+            checked={includeImages}
+            onChange={(e) => setIncludeImages(e.target.checked)}
+          />
+          <span>{t("localChat.export.include_images_label")}</span>
+        </label>
+        {includeImages && (
+          <div className={styles.exportWarn}>
+            {t("localChat.export.images_size_warn")}
+            {sizeLabel}
+          </div>
+        )}
         <div className={styles.sideActions}>
           <button
             type="button"
             className={styles.ghostBtn}
-            onClick={props.onExport}
+            onClick={() => props.onExport(includeImages)}
           >
             <Download size={12} /> {t("localChat.sidebar.export_btn")}
           </button>

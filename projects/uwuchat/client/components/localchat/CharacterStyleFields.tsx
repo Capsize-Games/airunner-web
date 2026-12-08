@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CHARACTER_ACCENTS } from "../../local_workspace/defaults";
+import type { LocalProviderConfig } from "../../local_workspace/types";
+import { fetchAirunnerVoices } from "../../local_workspace/voice";
 import styles from "./LocalChatWorkspace.module.css";
 
 interface Props {
@@ -7,10 +10,53 @@ interface Props {
   onAccent: (value: string) => void;
   temperature: number;
   onTemperature: (value: number) => void;
+  voiceId: string;
+  onVoiceId: (value: string) => void;
+  provider: LocalProviderConfig;
+}
+
+function readBrowserVoices(): string[] {
+  if (typeof window === "undefined") return [];
+  if (typeof window.speechSynthesis?.getVoices !== "function") return [];
+  return window.speechSynthesis
+    .getVoices()
+    .map((v) => v.name || v.voiceURI)
+    .filter(Boolean);
 }
 
 export default function CharacterStyleFields(props: Props) {
   const { t } = useTranslation();
+  const [voices, setVoices] = useState<string[]>(() => readBrowserVoices());
+  const { kind, baseUrl, apiKey } = props.provider;
+
+  useEffect(() => {
+    let live = true;
+    const syncVoices = async () => {
+      const browser = readBrowserVoices();
+      const airunner =
+        kind === "airunner"
+          ? await fetchAirunnerVoices(baseUrl, apiKey, "tts").catch(() => [] as string[])
+          : [];
+      if (!live) return;
+      setVoices(Array.from(new Set([...airunner, ...browser])));
+    };
+    void syncVoices();
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    const onChanged = () => {
+      void syncVoices();
+    };
+    synth?.addEventListener?.("voiceschanged", onChanged);
+    return () => {
+      live = false;
+      synth?.removeEventListener?.("voiceschanged", onChanged);
+    };
+  }, [apiKey, baseUrl, kind]);
+
+  const options =
+    props.voiceId && !voices.includes(props.voiceId)
+      ? [props.voiceId, ...voices]
+      : voices;
+
   return (
     <>
       <div className={styles.field}>
@@ -52,6 +98,22 @@ export default function CharacterStyleFields(props: Props) {
           value={props.temperature}
           onChange={(e) => props.onTemperature(parseFloat(e.target.value))}
         />
+      </label>
+
+      <label className={styles.field}>
+        <span>{t("localChat.voice.voice_label")}</span>
+        <select
+          className={styles.input}
+          value={props.voiceId}
+          onChange={(e) => props.onVoiceId(e.target.value)}
+        >
+          <option value="">{t("localChat.voice.voice_default")}</option>
+          {options.map((id) => (
+            <option key={id} value={id}>
+              {id}
+            </option>
+          ))}
+        </select>
       </label>
     </>
   );

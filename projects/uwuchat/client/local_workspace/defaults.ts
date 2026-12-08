@@ -3,6 +3,7 @@ import type {
   LocalConsent,
   LocalProviderConfig,
   LocalProviderKind,
+  ToolPermissions,
 } from "./types";
 
 export const DEFAULT_ENDPOINTS: Record<LocalProviderKind, string> = {
@@ -50,11 +51,14 @@ export const DEFAULT_PROVIDER: LocalProviderConfig = {
   autoSummarize: false,
   summarizerModel: "",
   contextLengthOverride: 0,
+  embeddingsMode: "none",
 };
 
-export const EMPTY_TOOL_PERMISSIONS = {
-  browserTools: false,
-  codeExecution: false,
+export const EMPTY_TOOL_PERMISSIONS: ToolPermissions = {
+  allowNetwork: false,
+  allowExec: false,
+  allowMemory: false,
+  allowImage: false,
 };
 
 export const DEFAULT_CONSENT: LocalConsent = {

@@ -3,13 +3,26 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   LOCAL_DB_NAME,
+  deleteAttachmentBlob,
+  deleteDraftRecord,
   deleteLocalDatabase,
+  deleteMemoryRecord,
   deleteRecord,
   estimateLocalBytes,
   getAllRecords,
+  getDraftRecord,
   getRecord,
+  listAttachmentBlobs,
+  listMemoryRecords,
   listMessages,
+  listSummaryRecords,
+  loadAttachmentBlob,
+  localDbExists,
+  putDraftRecord,
+  putMemoryRecord,
   putRecord,
+  putSummaryRecord,
+  saveAttachmentBlob,
 } from "./idb";
 import type { LocalCharacter, StoredMessage } from "./types";
 
@@ -85,6 +98,57 @@ describe("idb (happy paths)", () => {
     await putRecord("characters", CHAR);
     await deleteRecord("characters", "char-1");
     expect(await getRecord("characters", "char-1")).toBeNull();
+  });
+
+  it("round-trips attachments, memories, summaries, and drafts stores", async () => {
+    const blob = new Blob([new Uint8Array([1, 2, 3, 4])], { type: "image/png" });
+    await saveAttachmentBlob("att-1", blob, {
+      name: "pic.png",
+      mime: "image/png",
+      size: 4,
+      characterId: "char-1",
+      messageId: "m-1",
+    });
+    const loaded = await loadAttachmentBlob("att-1");
+    expect(loaded).not.toBeNull();
+    expect(loaded?.mime).toBe("image/png");
+    expect(loaded?.blob.size).toBe(4);
+    expect(await listAttachmentBlobs()).toHaveLength(1);
+    await deleteAttachmentBlob("att-1");
+    expect(await loadAttachmentBlob("att-1")).toBeNull();
+
+    await putMemoryRecord({
+      id: "fact-1",
+      characterId: "char-1",
+      text: "Likes tea",
+      pinned: true,
+      createdAt: "2026-12-01T00:00:00Z",
+      updatedAt: "2026-12-01T00:00:00Z",
+    });
+    expect((await listMemoryRecords()).map((f) => f.id)).toEqual(["fact-1"]);
+    await deleteMemoryRecord("fact-1");
+    expect(await listMemoryRecords()).toEqual([]);
+
+    await putSummaryRecord({
+      characterId: "char-1",
+      threadKey: "char-1",
+      summary: "Summary text",
+      sourceMessageIds: ["m-1"],
+      updatedAt: "2026-12-01T00:00:00Z",
+    });
+    expect(await listSummaryRecords()).toHaveLength(1);
+
+    await putDraftRecord("char-1", "unfinished prompt");
+    expect(await getDraftRecord("char-1")).toBe("unfinished prompt");
+    await deleteDraftRecord("char-1");
+    expect(await getDraftRecord("char-1")).toBe("");
+  });
+
+  it("never creates uwuchat-local database when estimating on clean state", async () => {
+    expect(await localDbExists()).toBe(false);
+    const est = await estimateLocalBytes();
+    expect(est).toEqual({ bytes: 0, characterCount: 0, messageCount: 0 });
+    expect(await localDbExists()).toBe(false);
   });
 });
 

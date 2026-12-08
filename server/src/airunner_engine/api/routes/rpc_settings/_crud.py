@@ -97,15 +97,15 @@ async def _rpc_settings_update_by_id(body: dict, **kw: Any) -> dict[str, Any]:
                 if hasattr(item, key):
                     setattr(item, key, val)
             record = _record_from_item(item)
-            _broadcast_resource_changed(
-                kw,
-                resource_name,
-                int(raw_id),
-                deleted=bool(values.get("deleted", False)),
-            )
-            ws = kw.get("ws")
-            record = _apply_read_filter(resource_name, record, ws)
-            return {"status": 200, "body": record}
+        _broadcast_resource_changed(
+            kw,
+            resource_name,
+            int(raw_id),
+            deleted=bool(values.get("deleted", False)),
+        )
+        ws = kw.get("ws")
+        record = _apply_read_filter(resource_name, record, ws)
+        return {"status": 200, "body": record}
     except Exception as exc:
         return _guard_error_response(exc)
 

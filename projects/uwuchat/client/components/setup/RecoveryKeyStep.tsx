@@ -2,12 +2,16 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import RecoveryKeyReveal from "../auth/RecoveryKeyReveal";
 import { useRecoveryKeySettings } from "../../hooks/useRecoveryKeySettings";
+import {
+  RECOVERY_SKIP_KEY,
+  useRecoveryKeyReminder,
+} from "../../hooks/useRecoveryKeyReminder";
 import RecoveryKeyCredentialForm from "../settings/sections/RecoveryKeyCredentialForm";
 import RecoveryKeyMessage from "../settings/sections/RecoveryKeyMessage";
 import { WizardButton } from "./WizardButton";
 import styles from "./RecoveryKeyStep.module.css";
 
-export const RECOVERY_SKIP_KEY = "uwuchat_setup_recovery_skipped";
+export { RECOVERY_SKIP_KEY };
 
 interface Props {
   onDone: () => void;
@@ -17,20 +21,18 @@ interface Props {
 export function RecoveryKeyStep({ onDone, onSkip }: Props) {
   const { t } = useTranslation();
   const recovery = useRecoveryKeySettings();
+  const reminder = useRecoveryKeyReminder(recovery.status?.enabled ?? false);
   const [acked, setAcked] = useState(false);
   if (recovery.keyOnce) {
     const saved = () => {
       recovery.clearKey();
+      reminder.clearSkipped();
       onDone();
     };
     return <RecoveryKeyReveal recoveryKey={recovery.keyOnce} onDone={saved} />;
   }
   const skip = () => {
-    try {
-      localStorage.setItem(RECOVERY_SKIP_KEY, "1");
-    } catch {
-      /* storage full or blocked — the reminder just won't persist */
-    }
+    reminder.markSkipped();
     onSkip();
   };
   return (

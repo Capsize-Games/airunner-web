@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import {
   collectLeafKeys,
@@ -5,7 +8,10 @@ import {
   evaluateLocale,
   evaluateSafari,
   hasLookbehind,
+  stripComments,
 } from "./gates.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe("egress happy", () => {
   test("inventoried hosts pass", () => {
@@ -23,6 +29,26 @@ describe("egress happy", () => {
     const r = evaluateEgress(["https://www.iasp.info/resources/Crisis_Centres/"]);
     expect(r.status).toBe("pass");
   });
+
+  test("github.com/Capsize-Games org path passes", () => {
+    const r = evaluateEgress([
+      "https://github.com/Capsize-Games/uwuchat-oss",
+      "https://github.com/Capsize-Games",
+    ]);
+    expect(r.status).toBe("pass");
+  });
+
+  test("stripComments removes comment URLs but keeps string URLs", () => {
+    const src = [
+      "// https://vite.dev/config/",
+      "/* https://www.nodc.noaa.gov/data */",
+      'const u = "https://openrouter.ai/api/v1";',
+    ].join("\n");
+    const stripped = stripComments(src);
+    expect(stripped).not.toContain("vite.dev");
+    expect(stripped).not.toContain("nodc.noaa.gov");
+    expect(stripped).toContain("https://openrouter.ai/api/v1");
+  });
 });
 
 describe("egress sad/bad", () => {
@@ -30,6 +56,18 @@ describe("egress sad/bad", () => {
     const r = evaluateEgress(["https://tracker.example.com/pixel"]);
     expect(r.status).toBe("fail");
     expect(r.detail).toContain("tracker.example.com");
+  });
+
+  test("non-Capsize github path fails", () => {
+    const r = evaluateEgress(["https://github.com/someone-else/repo"]);
+    expect(r.status).toBe("fail");
+    expect(r.detail).toContain("github.com/someone-else/repo");
+  });
+
+  test("bare github.com without Capsize-Games fails", () => {
+    const r = evaluateEgress(["https://github.com"]);
+    expect(r.status).toBe("fail");
+    expect(r.detail).toContain("github.com");
   });
 
   test("subdomain lookalike needs its own entry", () => {
@@ -52,7 +90,7 @@ describe("egress sad/bad", () => {
 
 describe("locale happy", () => {
   test("complete locale passes", () => {
-    const r = evaluateLocale("de", { a: { b: "x" } }, ["a", "a.b"]);
+    const r = evaluateLocale("de", { a: { b: "x" }, arr: ["y"] }, ["a", "a.b", "arr"]);
     expect(r.status).toBe("pass");
   });
 
@@ -72,6 +110,11 @@ describe("locale sad/bad", () => {
     const r = evaluateLocale("de", { a: "   " }, ["a"]);
     expect(r.status).toBe("fail");
   });
+
+  test("empty array or array with blank entry fails", () => {
+    expect(evaluateLocale("de", { a: [] }, ["a"]).status).toBe("fail");
+    expect(evaluateLocale("de", { a: ["ok", "  "] }, ["a"]).status).toBe("fail");
+  });
 });
 
 describe("safari happy", () => {
@@ -80,8 +123,11 @@ describe("safari happy", () => {
     expect(r.status).toBe("pass");
   });
 
-  test("lookbehind detector is quiet on plain regex", () => {
+  test("lookbehind detector is quiet on plain regex, runtime RegExp feature probes, and gates.mjs itself", () => {
     expect(hasLookbehind("const re = /ab+c/;")).toBe(false);
+    expect(hasLookbehind('try { new RegExp("(?<=a)b"); } catch {}')).toBe(false);
+    const gatesSrc = readFileSync(join(here, "gates.mjs"), "utf8");
+    expect(hasLookbehind(gatesSrc)).toBe(false);
   });
 });
 

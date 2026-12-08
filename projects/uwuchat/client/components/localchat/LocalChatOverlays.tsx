@@ -1,9 +1,14 @@
+import { useTranslation } from "react-i18next";
 import type {
   LocalCharacter,
   LocalProviderConfig,
+  UserPersona,
 } from "../../local_workspace/types";
 import CharacterModal from "./CharacterModal";
+import ConfirmModal from "./ConfirmModal";
 import ConsentGateModal from "./ConsentGateModal";
+import LocalPersonaModal from "./LocalPersonaModal";
+import MemoryPanel from "./MemoryPanel";
 import ProviderSetupModal from "./ProviderSetupModal";
 
 interface Props {
@@ -21,9 +26,25 @@ interface Props {
     data: Omit<LocalCharacter, "id" | "createdAt">,
   ) => void;
   onDeleteCharacter: (id: string) => void;
+  showMemory: boolean;
+  activeChar: LocalCharacter | undefined;
+  onCloseMemory: () => void;
+  showPersona: boolean;
+  persona: UserPersona;
+  onSavePersona: (next: UserPersona) => void;
+  onClosePersona: () => void;
+  confirm: null | "wipe" | "clear";
+  onConfirmWipe: () => void;
+  onConfirmClear: () => void;
+  onCancelConfirm: () => void;
+  deleteTarget: string | null;
+  onConfirmDeleteMsg: () => void;
+  onCancelDeleteMsg: () => void;
 }
 
 export default function LocalChatOverlays(props: Props) {
+  const { t } = useTranslation();
+
   return (
     <>
       {!props.consentAccepted && (
@@ -51,6 +72,47 @@ export default function LocalChatOverlays(props: Props) {
               ? (id) => props.onDeleteCharacter(id)
               : undefined
           }
+        />
+      )}
+      {props.showMemory && props.activeChar && (
+        <MemoryPanel
+          characterId={props.activeChar.id}
+          characterName={props.activeChar.name}
+          onClose={props.onCloseMemory}
+        />
+      )}
+      {props.showPersona && (
+        <LocalPersonaModal
+          initial={props.persona}
+          onSave={props.onSavePersona}
+          onClose={props.onClosePersona}
+        />
+      )}
+      {props.confirm === "wipe" && (
+        <ConfirmModal
+          title={t("localChat.ux.wipe_title")}
+          body={t("localChat.banners.wipe_confirm")}
+          confirmLabel={t("localChat.sidebar.wipe_btn")}
+          onConfirm={props.onConfirmWipe}
+          onCancel={props.onCancelConfirm}
+        />
+      )}
+      {props.confirm === "clear" && (
+        <ConfirmModal
+          title={t("localChat.ux.clear_title")}
+          body={t("localChat.ux.clear_body")}
+          confirmLabel={t("localChat.header.clear_btn")}
+          onConfirm={props.onConfirmClear}
+          onCancel={props.onCancelConfirm}
+        />
+      )}
+      {props.deleteTarget && (
+        <ConfirmModal
+          title={t("localChat.message.delete")}
+          body={t("localChat.message.delete_confirm")}
+          confirmLabel={t("localChat.message.delete")}
+          onConfirm={props.onConfirmDeleteMsg}
+          onCancel={props.onCancelDeleteMsg}
         />
       )}
     </>

@@ -7,13 +7,13 @@ import {
   EMPTY_TOOL_PERMISSIONS,
   STARTER_CHARACTERS,
 } from "../local_workspace/defaults";
-import { listBranches, visibleMessages } from "../local_workspace/messageOps";
 import {
-  KEY_MEMORIES,
-  KEY_SUMMARIES,
   deleteCharacterFacts,
   deleteCharacterSummaries,
+  replaceAllFacts,
+  replaceAllSummaries,
 } from "../local_workspace/memory";
+import { listBranches, visibleMessages } from "../local_workspace/messageOps";
 import {
   KEY_ACTIVE_ID,
   KEY_CONSENT,
@@ -26,50 +26,41 @@ import {
   readStorageJson,
   writeStorageJson,
 } from "../local_workspace/storage";
+import type { LocalCharacter, LocalConsent, LocalMessage, LocalProviderConfig } from "../local_workspace/types";
 import {
   clearAllBrowserUwUChatData,
   exportBrowserWorkspaceJson,
   loadWorkspaceFromIDB,
   migrateLegacyToIDB,
 } from "../local_workspace/workspaceStore";
-import type {
-  LocalCharacter,
-  LocalConsent,
-  LocalMessage,
-  LocalProviderConfig,
-} from "../local_workspace/types";
 import { useLocalCharacters } from "./useLocalCharacters";
 import { useLocalPersistence } from "./useLocalPersistence";
 import { useLocalThreadOps } from "./useLocalThreadOps";
 
 export {
   clearAllBrowserUwUChatData,
+  estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
 } from "../local_workspace/workspaceStore";
-export { estimateBrowserUwUChatBytes } from "../local_workspace/workspaceStore";
 
 export function useLocalWorkspace() {
   const { t } = useTranslation();
   const [persisted, setPersisted] = useState<boolean>(hasStoredUwUChatData);
   const [ready, setReady] = useState(false);
-  const [provider, setProviderState] =
-    useState<LocalProviderConfig>(loadStoredProvider);
+  const [provider, setProviderState] = useState<LocalProviderConfig>(loadStoredProvider);
   const [consent, setConsentState] = useState<LocalConsent>(loadStoredConsent);
   const [bootError, setBootError] = useState(false);
+  const [threadError, setThreadError] = useState<string | null>(null);
 
   const markDirty = useCallback(() => setPersisted(true), []);
-  const ops = useLocalThreadOps(markDirty, t("localChat.message.empty_error"));
+  const ops = useLocalThreadOps(markDirty, t("localChat.message.empty_error"), setThreadError);
   const { threads, branches } = ops;
-  const roster = useLocalCharacters(
-    markDirty,
-    ops.seedThread,
-    ops.dropCharacter,
-    ops.replaceThreads,
-  );
+  const roster = useLocalCharacters(markDirty, ops.seedThread, ops.dropCharacter, ops.replaceThreads);
   const { characters, activeCharacter } = roster;
 
   const handleExternalWipe = useCallback(() => {
     setPersisted(false);
+    setThreadError(null);
     roster.resetCharacters();
     ops.resetThreads();
     setProviderState(DEFAULT_PROVIDER);
@@ -78,7 +69,7 @@ export function useLocalWorkspace() {
 
   const handleExternalWrite = useCallback(
     (loaded: {
-      characters: typeof characters;
+      characters: LocalCharacter[];
       threads: Record<string, LocalMessage[]>;
       branches: Record<string, string | null>;
     }) => {
@@ -140,7 +131,7 @@ export function useLocalWorkspace() {
 
   const acceptConsent = useCallback(() => {
     setPersisted(true);
-    const next = {
+    const next: LocalConsent = {
       accepted: true,
       acceptedAt: new Date().toISOString(),
       ageConfirmed18Plus: true,
@@ -151,25 +142,20 @@ export function useLocalWorkspace() {
   }, []);
 
   const createCharacter = useCallback(
-    (input: Omit<LocalCharacter, "id" | "createdAt">) => {
-      const withDefaults: Omit<LocalCharacter, "id" | "createdAt"> = {
+    (input: Omit<LocalCharacter, "id" | "createdAt">) =>
+      roster.createCharacter({
         exampleDialogues: [],
         lore: [],
         toolPermissions: { ...EMPTY_TOOL_PERMISSIONS },
         ...input,
         updatedAt: new Date().toISOString(),
-      };
-      return roster.createCharacter(withDefaults);
-    },
+      }),
     [roster],
   );
 
   const updateCharacter = useCallback(
     (updated: LocalCharacter) => {
-      roster.updateCharacter({
-        ...updated,
-        updatedAt: new Date().toISOString(),
-      });
+      roster.updateCharacter({ ...updated, updatedAt: new Date().toISOString() });
     },
     [roster],
   );
@@ -192,18 +178,12 @@ export function useLocalWorkspace() {
     async (raw: string): Promise<string> => {
       const normalized = normalizeImportedWorkspace(raw);
       setPersisted(true);
-      roster.adoptCharacters(
-        normalized.characters,
-        normalized.characters[0].id,
-        normalized.characters[0].id,
-      );
+      roster.adoptCharacters(normalized.characters, normalized.characters[0].id, normalized.characters[0].id);
       ops.replaceThreads(normalized.threads);
-      writeStorageJson(KEY_MEMORIES, normalized.memories);
-      writeStorageJson(KEY_SUMMARIES, normalized.summaries);
+      await replaceAllFacts(normalized.memories);
+      await replaceAllSummaries(normalized.summaries);
       writeStorageJson(KEY_ACTIVE_ID, normalized.characters[0].id);
-      return t("localChat.banners.imported_note", {
-        count: normalized.characters.length,
-      });
+      return t("localChat.banners.imported_note", { count: normalized.characters.length });
     },
     [ops, roster, t],
   );
@@ -211,6 +191,7 @@ export function useLocalWorkspace() {
   const wipeAllData = useCallback(async () => {
     persistence.noteLocalWipe();
     setPersisted(false);
+    setThreadError(null);
     await clearAllBrowserUwUChatData();
     roster.resetCharacters();
     ops.resetThreads();
@@ -223,50 +204,26 @@ export function useLocalWorkspace() {
     if (!activeCharacter) return [];
     return visibleMessages(threads[activeCharacter.id] ?? [], activeBranch);
   }, [threads, activeCharacter, activeBranch]);
-
-  const branchList = useMemo(() => {
-    if (!activeCharacter) return [];
-    return listBranches(threads[activeCharacter.id] ?? []);
-  }, [threads, activeCharacter]);
-
+  const branchList = useMemo(
+    () => (activeCharacter ? listBranches(threads[activeCharacter.id] ?? []) : []),
+    [threads, activeCharacter],
+  );
   const setActiveBranch = useCallback(
     (branchId: string | null) => {
-      if (!activeCharacter) return;
-      ops.setActiveBranch(activeCharacter.id, branchId);
+      if (activeCharacter) ops.setActiveBranch(activeCharacter.id, branchId);
     },
     [activeCharacter, ops],
   );
 
-  const storageError = bootError ? "boot-failed" : persistence.storageError;
-
+  const storageError = bootError ? "boot-failed" : (persistence.storageError ?? threadError);
   return {
-    characters,
-    threads,
-    activeCharacter,
-    activeMessages,
-    branchList,
-    activeBranch,
-    setActiveBranch,
-    storageReady: ready,
-    storageError,
-    retrySave: persistence.retrySave,
-    setActiveId: roster.setActiveId,
-    provider,
-    saveProvider,
-    consent,
-    acceptConsent,
-    createCharacter,
-    updateCharacter,
-    deleteCharacter,
-    setThreadMessages: ops.setThreadMessages,
-    clearThread: ops.clearThread,
-    editMessage: ops.editMessage,
-    deleteMessage: ops.deleteMessage,
-    truncateThreadAfter: ops.truncateThreadAfter,
-    regenerateFrom: ops.regenerateFrom,
-    exportJson: exportBrowserWorkspaceJson,
-    importWorkspaceJson,
-    wipeAllData,
+    characters, threads, branches, activeCharacter, activeMessages, branchList, activeBranch,
+    setActiveBranch, storageReady: ready, storageError, retrySave: persistence.retrySave,
+    setActiveId: roster.setActiveId, provider, saveProvider, consent, acceptConsent,
+    createCharacter, updateCharacter, deleteCharacter,
+    setThreadMessages: ops.setThreadMessages, appendMessage: ops.appendMessage, updateMessage: ops.updateMessage,
+    clearThread: ops.clearThread, editMessage: ops.editMessage, deleteMessage: ops.deleteMessage,
+    truncateThreadAfter: ops.truncateThreadAfter, regenerateFrom: ops.regenerateFrom,
+    exportJson: exportBrowserWorkspaceJson, importWorkspaceJson, wipeAllData,
   };
 }
-

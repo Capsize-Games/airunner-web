@@ -3,14 +3,11 @@
  *
  * Raw IndexedDB API following the `client/src/hooks/conversationsDB.ts`
  * pattern. Stores: `characters`, `messages` (index `byCharacter` on
- * `[characterId, createdAt]`), `threads` (per-character branch metadata),
- * `memories`, `summaries`, `attachments` (Blobs), `drafts`.
- *
- * `localStorage` keeps only small scalars (active character id, consent,
- * persona prefs, non-secret provider settings); everything else lives here.
+ * `[characterId, createdAt]`), `threads`, `memories`, `summaries`,
+ * `attachments`, `drafts`.
  */
 
-import type { LocalCharacter, StoredMessage } from "./types";
+import type { StoredMessage } from "./types";
 
 export const LOCAL_DB_NAME = "uwuchat-local";
 export const LOCAL_DB_VERSION = 1;
@@ -33,6 +30,20 @@ export interface ThreadMeta {
 
 const openConns = new Set<IDBDatabase>();
 
+/** Check whether `uwuchat-local` exists without creating it. */
+export async function localDbExists(): Promise<boolean | null> {
+  if (typeof indexedDB === "undefined") return false;
+  if (typeof indexedDB.databases === "function") {
+    try {
+      const dbs = await indexedDB.databases();
+      return dbs.some((d) => d.name === LOCAL_DB_NAME);
+    } catch {
+      return false;
+    }
+  }
+  return null;
+}
+
 export function openLocalDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let req: IDBOpenDBRequest;
@@ -48,9 +59,7 @@ export function openLocalDB(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_CHARACTERS, { keyPath: "id" });
       }
       if (!db.objectStoreNames.contains(STORE_MESSAGES)) {
-        const store = db.createObjectStore(STORE_MESSAGES, {
-          keyPath: "id",
-        });
+        const store = db.createObjectStore(STORE_MESSAGES, { keyPath: "id" });
         store.createIndex(INDEX_BY_CHARACTER, ["characterId", "createdAt"], {
           unique: false,
         });
@@ -80,7 +89,7 @@ export function openLocalDB(): Promise<IDBDatabase> {
   });
 }
 
-function runTx<T>(
+export function runTx<T>(
   db: IDBDatabase,
   store: string,
   mode: IDBTransactionMode,
@@ -118,7 +127,7 @@ function runTx<T>(
   });
 }
 
-async function withDB<T>(fn: (db: IDBDatabase) => Promise<T>): Promise<T> {
+export async function withDB<T>(fn: (db: IDBDatabase) => Promise<T>): Promise<T> {
   const db = await openLocalDB();
   openConns.add(db);
   try {
@@ -129,17 +138,11 @@ async function withDB<T>(fn: (db: IDBDatabase) => Promise<T>): Promise<T> {
   }
 }
 
-export async function putRecord(
-  store: string,
-  value: unknown,
-): Promise<void> {
+export async function putRecord(store: string, value: unknown): Promise<void> {
   await withDB((db) => runTx(db, store, "readwrite", (s) => s.put(value)));
 }
 
-export async function getRecord<T>(
-  store: string,
-  key: string,
-): Promise<T | null> {
+export async function getRecord<T>(store: string, key: string): Promise<T | null> {
   const out = await withDB((db) =>
     runTx<T | undefined>(db, store, "readonly", (s) => s.get(key)),
   );
@@ -152,25 +155,20 @@ export async function getAllRecords<T>(store: string): Promise<T[]> {
   );
 }
 
-export async function deleteRecord(
-  store: string,
-  key: string,
-): Promise<void> {
+export async function deleteRecord(store: string, key: string): Promise<void> {
   await withDB((db) =>
     runTx(db, store, "readwrite", (s) => s.delete(key)),
   );
 }
 
-export async function listMessages(
-  characterId: string,
-): Promise<StoredMessage[]> {
+export async function listMessages(characterId: string): Promise<StoredMessage[]> {
   return withDB((db) =>
     new Promise<StoredMessage[]>((resolve, reject) => {
       const tx = db.transaction(STORE_MESSAGES, "readonly");
       const index = tx.objectStore(STORE_MESSAGES).index(INDEX_BY_CHARACTER);
       const range = IDBKeyRange.bound(
         [characterId, ""],
-        [characterId, "￿"],
+        [characterId, "\ufffd"],
       );
       const req = index.getAll(range);
       req.onsuccess = () => resolve((req.result as StoredMessage[]) ?? []);
@@ -216,22 +214,28 @@ export async function deleteLocalDatabase(): Promise<void> {
   }
 }
 
-export async function estimateLocalBytes(): Promise<{
-  bytes: number;
-  characterCount: number;
-  messageCount: number;
-}> {
-  const [characters, messages] = await Promise.all([
-    getAllRecords<LocalCharacter>(STORE_CHARACTERS),
-    getAllRecords<StoredMessage>(STORE_MESSAGES),
-  ]);
-  let bytes = 0;
-  for (const c of characters) bytes += JSON.stringify(c).length * 2;
-  for (const m of messages) bytes += JSON.stringify(m).length * 2;
-  const visible = messages.filter((m) => !m.deletedAt).length;
-  return {
-    bytes,
-    characterCount: characters.length,
-    messageCount: visible,
-  };
-}
+export {
+  deleteAttachmentBlob,
+  listAttachmentBlobs,
+  loadAttachmentBlob,
+  saveAttachmentBlob,
+  type AttachmentBlobRecord,
+  type AttachmentMeta,
+} from "./idbAttachments";
+export {
+  deleteDraftRecord,
+  deleteMemoryRecord,
+  deleteMemoryRecordsByCharacter,
+  deleteSummaryRecordsByCharacter,
+  getDraftRecord,
+  listDraftRecords,
+  listMemoryRecords,
+  listSummaryRecords,
+  putDraftRecord,
+  putMemoryRecord,
+  putSummaryRecord,
+  replaceMemoryRecords,
+  replaceSummaryRecords,
+  type DraftRecord,
+} from "./idbStores";
+export { estimateLocalBytes, saveWorkspaceAtomic } from "./idbWorkspaceTx";

@@ -3,11 +3,21 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearAllBrowserUwUChatData,
+  estimateAttachmentsBytes,
   estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
+  loadSearchEndpoint,
+  loadSyncOptIn,
+  loadTheme,
+  loadWorkspaceFromIDB,
   migrateLegacyToIDB,
+  readThreadMeta,
+  saveSearchEndpoint,
+  saveSyncOptIn,
+  saveTheme,
+  saveWorkspaceToIDB,
 } from "./workspaceStore";
-import { getAllRecords } from "./idb";
+import { getAllRecords, localDbExists, saveAttachmentBlob } from "./idb";
 import type { LocalCharacter, StoredMessage } from "./types";
 
 const LEGACY_CHAR = {
@@ -119,5 +129,76 @@ describe("storage wipe (happy + sad)", () => {
     const est = await estimateBrowserUwUChatBytes();
     expect(est.characterCount).toBe(0);
     expect(est.messageCount).toBe(0);
+  });
+
+  it("prunes deleted characters and threads atomically on save (no resurrection)", async () => {
+    const c1: LocalCharacter = { ...LEGACY_CHAR };
+    const c2: LocalCharacter = { ...LEGACY_CHAR, id: "char-2", name: "Two" };
+    await saveWorkspaceToIDB([c1, c2], { "char-legacy-9": [], "char-2": [] }, {
+      "char-legacy-9": "b1",
+      "char-2": "b2",
+    });
+    await saveWorkspaceToIDB([c1], { "char-legacy-9": [] }, { "char-legacy-9": "b1" });
+    const loaded = await loadWorkspaceFromIDB();
+    expect(loaded.characters.map((c) => c.id)).toEqual(["char-legacy-9"]);
+    expect(await readThreadMeta("char-2")).toBeUndefined();
+  });
+
+  it("wipes every uwuchat_local* key and leaves zero IDB database after refresh", async () => {
+    seedLegacy();
+    await migrateLegacyToIDB();
+    window.localStorage.setItem("uwuchat_local_v1_persona", '{"displayName":"A"}');
+    window.localStorage.setItem("uwuchat_local_v1_search", "https://search.example");
+    window.localStorage.setItem("uwuchat_local_v1_sync_optin", "1");
+    window.localStorage.setItem("uwuchat_local_theme", "light");
+    window.localStorage.setItem("uwuchat_local_v1_summarizer_backoff", "123");
+    window.localStorage.setItem("uwuchat_local_v1_signal", "{}");
+    window.localStorage.setItem("uwuchat_local_v1_draft_char-1", "hi");
+    window.localStorage.setItem("uwuchat_local_v1_sync_state", "1");
+
+    await clearAllBrowserUwUChatData();
+    expect(window.localStorage.length).toBe(0);
+    expect(await estimateBrowserUwUChatBytes()).toEqual({
+      bytes: 0,
+      characterCount: 0,
+      messageCount: 0,
+    });
+    expect(await localDbExists()).toBe(false);
+  });
+
+  it("exports attachments as base64 only when includeImages is true and estimates bytes", async () => {
+    seedLegacy();
+    await migrateLegacyToIDB();
+    const bytes = new Uint8Array([10, 20, 30, 40]);
+    await saveAttachmentBlob("att-exp", new Blob([bytes], { type: "image/png" }), {
+      name: "img.png",
+      mime: "image/png",
+      size: 4,
+      characterId: "char-legacy-9",
+    });
+    expect(await estimateAttachmentsBytes()).toBe(4);
+    const withoutImgs = JSON.parse(await exportBrowserWorkspaceJson(false, false)) as {
+      attachments?: unknown[];
+    };
+    expect(withoutImgs.attachments).toBeUndefined();
+    const withImgs = JSON.parse(await exportBrowserWorkspaceJson(false, true)) as {
+      attachments?: Array<{ id: string; base64: string }>;
+    };
+    expect(withImgs.attachments).toHaveLength(1);
+    expect(withImgs.attachments?.[0].id).toBe("att-exp");
+    expect(withImgs.attachments?.[0].base64).toBeTruthy();
+  });
+
+  it("persists and clears settings via workspaceStore helpers", () => {
+    saveSearchEndpoint("https://searx.local/search");
+    expect(loadSearchEndpoint()).toBe("https://searx.local/search");
+    saveSearchEndpoint("");
+    expect(loadSearchEndpoint()).toBe("");
+    saveSyncOptIn(true);
+    expect(loadSyncOptIn()).toBe(true);
+    saveSyncOptIn(false);
+    expect(loadSyncOptIn()).toBe(false);
+    saveTheme("light");
+    expect(loadTheme()).toBe("light");
   });
 });

@@ -133,6 +133,7 @@ _PUBLIC_PATHS = PUBLIC_PATHS
 LOCKED_SESSION_PATHS: set[str] = {
     "/api/v1/auth/me",
     "/api/v1/auth/logout",
+    "/api/v1/auth/unlock",
     "/api/v1/auth/capsize/identity/status",
     "/api/v1/auth/capsize/unlock",
     "/api/v1/auth/capsize/link",
@@ -177,7 +178,11 @@ async def _auth_middleware_impl(request: Request, call_next):
         # no-auth / loopback bypass.
         return JSONResponse(
             status_code=401,
-            content={"error": "Project authentication middleware is not active"},
+            content={
+                "error": (
+                    "Project authentication middleware is not active"
+                ),
+            },
         )
     if not _api_key_cfg["require_api_key"]:
         if _check_noauth_access(request):

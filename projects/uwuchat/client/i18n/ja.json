@@ -37,7 +37,11 @@
       "language": "言語",
       "location": "位置情報",
       "account": "アカウントと利用規約",
-      "headlesscode": "コーディングセッション"
+      "headlesscode": "コーディングセッション",
+      "hostexec": "ホストコマンド",
+      "model": "AI モデル",
+      "security": "セキュリティ",
+      "your_data": "あなたのデータ"
     },
     "location": {
       "description": "UwUはあなたの場所を使って、窓の外の天気や近くの出来事を話題にします。",
@@ -87,7 +91,44 @@
       "promo_heading": "プロモコード",
       "recovery_key": {
         "reminder_title": "回復キーがまだありません",
-        "reminder_body": "セットアップでこの手順をスキップしました。暗号化された履歴への戻り道を残すため、キーを作成してください。"
+        "reminder_body": "セットアップでこの手順をスキップしました。暗号化された履歴への戻り道を残すため、キーを作成してください。",
+        "create": "回復キーを作成",
+        "current_password": "現在のパスワード",
+        "description": "このキーとメールアドレスを使って新しいパスワードを設定し、暗号化されたチャット履歴へのアクセスを維持できます。",
+        "disabled": "有効な回復キーはありません。",
+        "enabled": "回復キーは {{date}} から有効です。",
+        "errors": {
+          "create-failed": "回復キーを作成できませんでした。",
+          "revoke-failed": "回復キーを失効できませんでした。",
+          "rotate-failed": "回復キーを更新できませんでした。",
+          "state-conflict": "回復キーの状態が変更されました。ページを再読み込みしてもう一度お試しください。",
+          "status-failed": "回復キーの状態を読み込めませんでした。",
+          "wrong-password": "現在のパスワードが正しくありません。"
+        },
+        "loading": "回復キーの状態を確認中…",
+        "revoke": "回復キーを失効",
+        "revoked": "回復キーを失効させました。",
+        "rotate": "回復キーを更新",
+        "storage_note": "このキーは一度だけ表示され、このブラウザには保存されません。パスワードマネージャーに保存してください。キーの作成や更新には現在のパスワードが必要です。",
+        "title": "アカウント回復キー"
+      },
+      "capsize": {
+        "action_failed": "Capsize リンクを更新できませんでした。",
+        "cancel": "キャンセル",
+        "confirm_unlink": "リンクを解除",
+        "connecting": "接続中…",
+        "description": "この UwUChat アカウントにサインインするために Capsize ID をリンクします。暗号化されたチャットをロック解除するには引き続き UwUChat パスワードが必要です。",
+        "link": "Capsize アカウントをリンク",
+        "linked": "このアカウントには Capsize ID がリンクされています。",
+        "loading": "Capsize サインインを確認中…",
+        "not_linked": "このアカウントには Capsize ID がリンクされていません。",
+        "password_label": "UwUChat パスワード",
+        "status_failed": "Capsize リンク状態を読み込めませんでした。",
+        "submitting": "処理中…",
+        "title": "Capsize サインイン",
+        "unavailable": "Capsize サインインは利用できません。",
+        "unlink": "Capsize アカウントのリンクを解除",
+        "unlinked": "Capsize サインインのリンクを解除しました。"
       }
     },
     "immersion": {
@@ -165,6 +206,24 @@
       "error": "無効なコード",
       "redeemed": "コードが適用されました！",
       "redeemed_tier": "コードが適用されました！{{tier}} アクセスが有効になりました。"
+    },
+    "your_data": {
+      "back_up": "データをバックアップ",
+      "heading": "あなたのデータ",
+      "keep_safe": "バックアップはチャットのコピーを1つのファイルに保存します。パスワードと同様に安全な場所に保管してください。復元するには「バックアップから復元」を選び、そのファイルを選択します。復元するとこのコンピューター上のチャットはバックアップの内容で置き換えられます。",
+      "log": "問題が起きた場合、このファイルが原因の手がかりになることがあります:",
+      "restore": "バックアップから復元",
+      "restore_ask": "このコンピューター上のチャットをこのバックアップファイルの内容で置き換えますか？バックアップ作成後に追加されたチャットは削除されます。",
+      "status": {
+        "backed-up": "バックアップファイルを保存しました。安全な場所に保管してください。",
+        "backup-failed": "バックアップを保存できませんでした。もう一度お試しください。",
+        "loading": "チャットの保存場所を確認中…",
+        "restore-failed": "バックアップを復元できませんでした。UwUChat で作成したバックアップファイルか確認して再試行してください。",
+        "restored": "完了しました。バックアップのチャットが復元されました。再サインインが必要になる場合があります。",
+        "unavailable": "現在バックアップは利用できません。UwUChat がこのコンピューター上で動作しているときに機能するため、上のボタンはここでは使えません。",
+        "working": "処理中…"
+      },
+      "where": "チャットはこのコンピューター上の次のフォルダーに保存されています:"
     }
   },
   "sidebar": {
@@ -185,7 +244,8 @@
   "setup": {
     "language": {
       "description": "あなたのUwUは、選択した言語であなたと会話します。",
-      "continue": "続ける →"
+      "continue": "続ける →",
+      "skip": "スキップ"
     },
     "name": {
       "desc": "UwUはこれを使って自然に話しかけます。",
@@ -218,7 +278,10 @@
     },
     "wizard": {
       "step_of": "セットアップ — {{step}} / {{total}}",
-      "meet_uwu": "UwUに会う ✨"
+      "meet_uwu": "UwUに会う ✨",
+      "complete_error": "セットアップの完了中にエラーが発生しました。もう一度お試しください。",
+      "loading": "読み込み中...",
+      "retry": "再試行"
     },
     "step_titles": {
       "name": "あなたの名前は？",
@@ -362,6 +425,18 @@
       "col_reason": "理由",
       "type_auto": "自動検出",
       "type_user": "ユーザー報告"
+    },
+    "model_picker": {
+      "default": "デフォルトを使用",
+      "default_value": "デフォルト",
+      "label": "モデル",
+      "loading": "モデルを読み込み中…",
+      "no_models": "利用可能なモデルがありません。",
+      "no_results": "一致するモデルがありません。",
+      "refine": "最初の100件を表示しています。検索してリストを絞り込んでください。",
+      "retry": "再試行",
+      "saving": "保存中…",
+      "search": "モデルを検索"
     }
   },
   "iconbar": {
@@ -616,7 +691,8 @@
       "error_email_exists": "このメールアドレスのアカウントは既に存在します。パスワードでサインインしてください。",
       "verified_success": "メールアドレスの確認が完了しました。サインインできます。",
       "reset_success": "パスワードがリセットされました。新しいパスワードでサインインできます。",
-      "forgot_password": "パスワードをお忘れですか？"
+      "forgot_password": "パスワードをお忘れですか？",
+      "capsize": "Capsize でサインイン"
     },
     "register": {
       "title": "アカウント作成",
@@ -671,7 +747,11 @@
       "promo_code_placeholder": "プロモコードをお持ちですか？",
       "promo_code_hint": "無料または割引アクセス。以下のどの登録方法でも適用されます。お持ちでない場合はスキップしてください。",
       "username_label": "ユーザー名",
-      "sensitive_data_consent": "AIコンパニオンが会話で共有した情報（健康、宗教信仰、政治的意見、性的指向などの機密カテゴリを含む）を記憶することを理解しています。この情報は自分自身の会話体験のためにのみ使用され、販売や分析に使用されることはありません。"
+      "sensitive_data_consent": "AIコンパニオンが会話で共有した情報（健康、宗教信仰、政治的意見、性的指向などの機密カテゴリを含む）を記憶することを理解しています。この情報は自分自身の会話体験のためにのみ使用され、販売や分析に使用されることはありません。",
+      "error_steam_failed": "Steam サインインに失敗しました。もう一度お試しいただくか、メールで登録してください。",
+      "hint_boxes": "上のチェックボックスをすべてオンにすると、このボタンが押せるようになります。",
+      "hint_fields": "メールアドレスを入力し、同じパスワードを2回入力してください（8文字以上必要です）。",
+      "next": "次へ"
     },
     "tos": {
       "title": "もう一歩",
@@ -710,7 +790,10 @@
       "smtp_off_title": "メールでのリセットは利用できません",
       "smtp_off_body": "このサーバーはメールを送信できないため、リセットリンクは届きません。以下の方法のいずれかを利用してください — リクエストは送信されていません。",
       "smtp_off_use_key": "回復キーで復旧する（暗号化された履歴は保持されます）",
-      "smtp_off_operator": "サーバー管理者にパスワードリセットのコマンド実行を依頼してください。回復キーがない場合、既存の暗号化されたチャット履歴は読めなくなります。"
+      "smtp_off_operator": "サーバー管理者にパスワードリセットのコマンド実行を依頼してください。回復キーがない場合、既存の暗号化されたチャット履歴は読めなくなります。",
+      "ack_required": "暗号化されたチャット履歴への影響を理解したことを確認してください。",
+      "history_loss_ack": "このリセットにより既存の暗号化されたチャット履歴が読めなくなることを理解しています。",
+      "history_loss_warning": "メールでのパスワードリセットは暗号化キーを置き換えるため、既存の暗号化チャット履歴が読めなくなります。履歴を保持するには回復キーでの復旧をご利用ください。"
     },
     "locked": {
       "title": "チャット履歴はロックされています",
@@ -721,6 +804,52 @@
       "unlock": "ロック解除",
       "unlocking": "解除中…",
       "unlock_failed": "その秘密は受け入れられませんでした。セッションはロックされたままです。"
+    },
+    "capsize": {
+      "action_failed": "Capsize サインインを完了できませんでした。",
+      "back_to_login": "サインインに戻る",
+      "connecting": "Capsize に接続中…",
+      "error_title": "Capsize サインインに失敗しました",
+      "existing_account": "UwUChat にサインイン",
+      "link_description": "この Capsize ID を既存のアカウントにリンクするには、UwUChat のパスワードを入力してください。",
+      "link_requires_signin": "既存の UwUChat アカウントにサインインしてから、アカウント設定でリンクを開始してください。",
+      "link_submit": "アカウントをリンク",
+      "link_title": "アカウントリンクの確認",
+      "login_failed": "Capsize でサインインできませんでした。",
+      "password_label": "UwUChat パスワード",
+      "processing": "Capsize サインインを確認中…",
+      "submitting": "処理中…",
+      "unavailable": "Capsize サインインは利用できません。",
+      "unlinked_description": "この Capsize ID は UwUChat アカウントにリンクされていません。既存の UwUChat アカウントにサインインし、アカウント設定から Capsize をリンクしてください。",
+      "unlinked_title": "Capsize アカウントが未リンクです",
+      "unlock_description": "このアカウントの暗号化されたチャット履歴をロック解除するには、UwUChat のパスワードを入力してください。",
+      "unlock_submit": "チャットをロック解除",
+      "unlock_title": "暗号化されたチャットをロック解除"
+    },
+    "password_recovery": {
+      "confirm_password": "新しいパスワードの確認",
+      "description": "アカウントのメールアドレス、回復キー、新しいパスワードを入力してください。暗号化されたチャット履歴へのアクセスを保持したまま回復キーを更新します。",
+      "email": "アカウントのメールアドレス",
+      "email_reset_link": "代わりにメールでのリセットを使う（暗号化されたチャット履歴は読めなくなります）",
+      "error": "アカウントを回復できませんでした。入力内容を確認して再試行してください。",
+      "invalid_credentials": "メールアドレスまたは回復キーが受け付けられませんでした。",
+      "key": "回復キー",
+      "new_password": "新しいパスワード",
+      "password_changed": "パスワードを更新しました。このページを離れる前に、下の新しい回復キーを保存してください。",
+      "password_mismatch": "パスワードが一致しません。",
+      "submit": "アカウントを回復",
+      "submitting": "回復中…",
+      "title": "キーで回復",
+      "use_key_link": "暗号化されたチャット履歴を保持するためにキーで回復する"
+    },
+    "recovery_key": {
+      "copied": "回復キーをコピーしました。パスワードマネージャーに保存してください。",
+      "copy": "キーをコピー",
+      "copy_failed": "キーをコピーできませんでした。選択してパスワードマネージャーにコピーしてください。",
+      "key_label": "ワンタイム回復キー",
+      "save_description": "このキーは一度だけ表示され、ブラウザには保存されません。続行する前にパスワードマネージャーにコピーしてください。",
+      "save_title": "回復キーを保存してください",
+      "saved_done": "キーを保存しました"
     }
   },
   "legal": {
@@ -783,7 +912,8 @@
     "web_chat": "Webチャット",
     "ai_runner": "AI Runnerエンジン",
     "github": "GitHub",
-    "footer_meta": "Apache-2.0 オープンソース · サーバーチャット保存ゼロ"
+    "footer_meta": "Apache-2.0 オープンソース · サーバーチャット保存ゼロ",
+    "docs": "ドキュメント"
   },
   "bottomBar": {
     "account": "アカウント",
@@ -981,7 +1111,7 @@
       "desc": "UwUChatはアカウント作成なし・サーバー保存ゼロでブラウザ内だけで動作します。初回のみ以下の3点をご確認ください（同意記録はこの端末のみに保存されます）。",
       "check_adult": "私は18歳以上であることを確認します。",
       "check_ai": "すべてのキャラクターは娯楽目的のAI生成ソフトウェアであり、実在の人物や医療・メンタルヘルス・法律・金融の専門家ではないことを理解しています。",
-      "check_terms_prefix": "",
+      "check_terms_prefix": "UwUChatの",
       "terms_link": "利用規約",
       "and_word": "および",
       "privacy_link": "プライバシーポリシー",
@@ -1021,7 +1151,13 @@
       "capabilities_title": "検出されたモデル機能",
       "capabilities_empty": "接続テストでコンテキスト長・画像・ツール・価格対応を検出します。",
       "search_endpoint_label": "オプションの検索エンドポイント（CORS対応HTTPS）",
-      "search_endpoint_desc": "/search専用（キャラ許可後）。空欄＝検索無効。"
+      "search_endpoint_desc": "/search専用（キャラ許可後）。空欄＝検索無効。",
+      "embeddings_label": "セマンティックメモリの埋め込み",
+      "embeddings_none": "オフ（キーワード検索のみ）",
+      "embeddings_local": "ローカルエンジン（AI Runner / Ollama）",
+      "embeddings_cloud": "OpenRouter 埋め込み（BYOK キーを使用）",
+      "embeddings_cloud_note": "記憶の断片を設定済みの OpenRouter 埋め込みモデルへ送信します（BYOK クレジットを消費します）。",
+      "search_endpoint_placeholder": "http://127.0.0.1:8888/search"
     },
     "character": {
       "create_title": "AIキャラクターを作成",
@@ -1054,8 +1190,8 @@
       "template_label": "テンプレートから開始",
       "template_hint": "テンプレートはUwUクリエイターの特性リストを再利用します。選択でペルソナを入力し、生成でプロフィールと挨拶を作成します。",
       "template_none": "テンプレートなし",
-      "generate_bio_btn": "プロ5ィールと挨拶を生成",
-      "generate_hint": "接続中のプロバイダーでテンプレートからプロフィールと挨拶を起荐します。",
+      "generate_bio_btn": "プロフィールと挨拶を生成",
+      "generate_hint": "接続中のプロバイダーでテンプレートからプロフィールと挨拶を生成します。",
       "generating_bio": "生成中…",
       "generate_failed": "生成できませんでした。接続を確認して再試行してください。",
       "dialogue_label": "会話例",
@@ -1071,7 +1207,13 @@
       "lore_remove": "設定を削除",
       "tools_label": "ツール権限",
       "tools_browser": "ブラウザツールを許可(/chatツール用、#21)",
-      "tools_code": "コード実行を許可(/chatツール用、#21)"
+      "tools_code": "コード実行を許可(/chatツール用、#21)",
+      "delete_confirm_title": "{{name}} を削除しますか？",
+      "delete_confirm_body": "このキャラクターとすべてのローカルメッセージを削除しますか？元に戻すことはできません。",
+      "perm_network": "Web検索・ネットワークツールを許可",
+      "perm_exec": "ローカルでのコード実行を許可",
+      "perm_memory": "キャラクター記憶の読み書きを許可",
+      "perm_image": "画像生成を許可"
     },
     "message": {
       "copy": "コピー",
@@ -1128,12 +1270,23 @@
       "mic_denied": "マイクが拒否されました。",
       "stt_failed": "音声認識に失敗しました。",
       "empty_transcript": "何も聞き取れませんでした。",
-      "tts_failed": "再生に失敗しました。"
+      "tts_failed": "再生に失敗しました。",
+      "err_mic_denied": "マイクの許可が拒否されました。ブラウザでマイクへのアクセスを許可して再試行してください。",
+      "err_browser_missing": "このブラウザでは音声認識を利用できません。対応ブラウザを使うか、AI Runner Local を接続してください。",
+      "err_stt_failed": "音声の文字起こしに失敗しました。接続を確認して再試行してください。",
+      "err_tts_failed": "音声合成に失敗しました。音声設定を確認して再試行してください。",
+      "err_empty_transcript": "音声が検出されませんでした。マイクに近づいてもう一度お試しください。",
+      "err_backend_unreachable": "ローカル音声バックエンドに接続できません。AI Runner Local を起動するかブラウザ音声に切り替えてください。",
+      "browser_label": "ブラウザ音声",
+      "voice_label": "音声",
+      "voice_default": "デフォルト音声",
+      "endpoint_label": "音声エンドポイント",
+      "endpoint_placeholder": "http://127.0.0.1:8080"
     },
     "attach": {
       "pick_btn": "添付",
       "pick_title": "画像やファイルを添付",
-      "remove": "{name}を外す",
+      "remove": "{{name}}を外す",
       "rejected": "添付は拒否されました。",
       "image_alt": "添付画像",
       "non_vision_warn": "このモデルは画像を見られません。テキストを送信しました。"
@@ -1174,7 +1327,10 @@
       "no_endpoint": "検索エンドポイントが未設定です。プロバイダー設定で追加してください。",
       "cors_blocked": "検索がブロックされました（CORSまたはネットワーク）。エンドポイントを確認してください。",
       "memory_saved": "保存しました。",
-      "memory_forgotten": "忘れました。"
+      "memory_forgotten": "忘れました。",
+      "missing_arg": "/{{command}} の引数が不足しています。使い方は /help を入力してください。",
+      "tool_call_label": "ツール呼び出し",
+      "tool_result_label": "ツール結果"
     },
     "sync": {
       "status_label": "同期ステータス",
@@ -1192,7 +1348,78 @@
       "keep_theirs": "相手を保持",
       "pair_title": "Local Nodeペアリング",
       "pair_code_label": "ワンタイムペアリングコード",
-      "revoke_btn": "取り消し"
+      "revoke_btn": "取り消し",
+      "pair_btn": "ノードをペアリング"
+    },
+    "export": {
+      "include_images_label": "添付・生成した画像をバックアップに含める",
+      "images_size_warn": "画像を含めるとバックアップファイルが非常に大きくなることがあります。"
+    }
+  },
+  "landing": {
+    "data": {
+      "body": [
+        "チャットと鍵はあなたの端末にとどまります。暗号化鍵は端末上で生成されます。",
+        "ロック解除用の秘密情報と回復キーの両方を失うと、暗号化された履歴は失われます。私たちを含め、誰も復元できません。",
+        "すべてエクスポートできます。データがこのソフトウェアに閉じ込められることはありません。"
+      ],
+      "heading": "あなたのデータ"
+    },
+    "docs": "ドキュメントを読む",
+    "download": "ダウンロード",
+    "get": {
+      "body": "UwUChat は無料です。開発は寄付によって支えられています。",
+      "donate_label": "寄付 (ETH):",
+      "heading": "入手する",
+      "license": "UwUChat は Apache-2.0 ライセンスで公開されています。",
+      "linux_note": "Linux ビルドは GitHub Releases で公開されています。Windows 版と macOS 版のビルドはまだ公開されていません。",
+      "source": "GitHub のソースコード"
+    },
+    "intro": [
+      "UwUChat は、自分で作成した AI キャラクターと会話するためのローカルソフトウェアです。",
+      "自分のコンピューター上で動作し、無料で使えます。",
+      "Capsize がモデルを動かしたり、あなたのチャットを見たりすることはありません。"
+    ],
+    "limits": {
+      "heading": "制限事項",
+      "items": [
+        "ActivityPub 対応は計画中ですが、現在のビルドには含まれていません。",
+        "Matrix による暗号化された1対1ルームは計画中ですが、現在のビルドには含まれていません。",
+        "ローカルモデルの実行には対応するハードウェアが必要です。要件はダウンロードページに掲載されます。"
+      ]
+    },
+    "runs": {
+      "cloud": "代わりに OpenRouter 経由でクラウドモデルを使うこともできます。キーはあなた自身が用意し、OpenRouter に支払います。その会話は OpenRouter 側のプロバイダーから参照されます。UwUChat が自動でローカルからクラウドへ切り替えることはありません。",
+      "cloud_label": "ご自身の OpenRouter キーで",
+      "heading": "動作方式",
+      "local": "UwUChat はあなたのマシンから画面を提供し、そこにデータを保存します。ローカルモデルはあなたのハードウェア上で動き、会話を見るのは自分のマシンだけです。",
+      "local_label": "自分のコンピューター上で"
+    },
+    "social": {
+      "body": [
+        "ソーシャル機能には Nostr を使用します。ID は端末上の鍵ペアであり、秘密鍵が端末の外に出ることはありません。",
+        "リレーは自分で選べ、自前で立てることもできます。",
+        "投稿には署名が付きます。フィードは時系列順で、ランキングアルゴリズムはありません。",
+        "ブロックやミュートは端末上で行われます。サーバー上にコピーが存在しないため、誰かがサーバーからあなたのローカルデータを削除することはできません。"
+      ],
+      "heading": "ソーシャル"
+    },
+    "status_linux": "Linux ビルド 0.1.0 をダウンロードできます。Windows 版・macOS 版ビルドはまだ公開されていません。",
+    "title": "UwUChat",
+    "what": {
+      "is": [
+        "自分のコンピューターにインストールして使うソフトウェア。",
+        "自分が作成したキャラクターと、自分のコンピューターに保存される記憶。",
+        "自分のハードウェア上のローカルモデル、または自身の OpenRouter キー経由のクラウドモデル。",
+        "自分が保持する鍵を使った Nostr でのソーシャル投稿。"
+      ],
+      "is_heading": "UwUChat とは",
+      "is_not": [
+        "ホスト型のチャットサービスではありません。このサイトはあなたのチャットを実行しません。",
+        "サブスクリプションではありません。プランやメッセージ数の課金枠はありません。",
+        "失われるアカウントではありません。ローカルデータを止める中央のキルスイッチはありません。"
+      ],
+      "is_not_heading": "UwUChat ではないもの"
     }
   }
 }

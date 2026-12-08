@@ -10,17 +10,23 @@ import { fetchModelCapabilities } from "./modelCapabilities";
 import { messageText } from "./types";
 import { validateDirectBaseUrl } from "./urlValidation";
 import { buildChatMessages, type VisionImageInput } from "./chatPayload";
-import { parseDeltaChunk, splitReasoningContent } from "./reasoning";
+import {
+  createReasoningStreamParser,
+  extractUsage,
+  parseDeltaChunk,
+  splitReasoningContent,
+} from "./reasoning";
 import type {
   DirectProbeResult,
   LocalCharacter,
   LocalMessage,
   LocalProviderConfig,
+  MessageUsage,
 } from "./types";
 
 export { validateDirectBaseUrl };
 export type { DirectChatMessage };
-export { parseDeltaChunk, splitReasoningContent };
+export { createReasoningStreamParser, parseDeltaChunk, splitReasoningContent };
 export type { VisionImageInput };
 
 export function buildDirectChatMessages(params: {
@@ -105,15 +111,17 @@ export async function streamDirectChat(params: {
   signal?: AbortSignal;
   onToken: (accumulated: string) => void;
   onReasoning?: (accumulated: string) => void;
+  onUsage?: (usage: MessageUsage) => void;
   personaBlock?: string;
   visionImages?: VisionImageInput[];
   visionCapable?: boolean;
 }): Promise<string> {
-  const { config, character, history, signal, onToken, onReasoning } = params;
+  const { config, character, history, signal, onToken, onReasoning, onUsage } =
+    params;
   if (config.kind === "openrouter" && !config.apiKey.trim()) {
     throw new Error(
       "Add your OpenRouter API key (or connect your local AI Runner engine) " +
-      "in Provider Setup before sending a message.",
+        "in Provider Setup before sending a message.",
     );
   }
   const messages =
@@ -149,6 +157,7 @@ export async function streamDirectChat(params: {
   const contentType = res.headers.get("content-type") ?? "";
   if (!res.body || contentType.includes("application/json")) {
     const data = (await res.json()) as {
+      usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
       choices?: Array<{
         message?: {
           content?: string;
@@ -165,27 +174,50 @@ export async function streamDirectChat(params: {
     const split = splitReasoningContent(rawText);
     const reasoning = [rawReason, split.reasoning].filter(Boolean).join("\n");
     if (reasoning && onReasoning) onReasoning(reasoning);
+    const usage = extractUsage(data.usage);
+    if (usage && onUsage) onUsage(usage);
     onToken(split.clean);
     (onToken as { reasoning?: string }).reasoning = reasoning;
     return split.clean;
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
+  const parser = createReasoningStreamParser();
   let buffer = "";
-  let accumulated = "";
-  let accumulatedReasoning = "";
-  const pushThinking = (value: string): void => {
-    if (!value) return;
-    accumulatedReasoning += value;
-    if (onReasoning) onReasoning(accumulatedReasoning);
+  let lastContent = "";
+  let lastReasoning = "";
+
+  const pushChunk = (parsed: ReturnType<typeof parseDeltaChunk>): void => {
+    if (parsed.usage && onUsage) onUsage(parsed.usage);
+    if (!parsed.text && !parsed.reasoning) return;
+    const snap = parser.push({
+      text: parsed.text,
+      reasoning: parsed.reasoning,
+    });
+    if (snap.reasoning !== lastReasoning) {
+      lastReasoning = snap.reasoning;
+      onReasoning?.(lastReasoning);
+    }
+    if (snap.content !== lastContent) {
+      lastContent = snap.content;
+      onToken(lastContent);
+    }
   };
-  const finishStream = (text: string, reasoning: string): string => {
-    const split = splitReasoningContent(text);
-    const merged = [reasoning, split.reasoning].filter(Boolean).join("\n");
-    if (split.clean !== text) onToken(split.clean);
-    (onToken as { reasoning?: string }).reasoning = merged;
-    return split.clean;
+
+  const finishStream = (): string => {
+    const flushed = parser.flush();
+    if (flushed.reasoning !== lastReasoning) {
+      lastReasoning = flushed.reasoning;
+      onReasoning?.(lastReasoning);
+    }
+    if (flushed.content !== lastContent) {
+      lastContent = flushed.content;
+      onToken(lastContent);
+    }
+    (onToken as { reasoning?: string }).reasoning = flushed.reasoning;
+    return flushed.content;
   };
+
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -195,28 +227,19 @@ export async function streamDirectChat(params: {
       buffer = lines.pop() ?? "";
       for (const line of lines) {
         const parsed = parseDeltaChunk(line);
-        if (parsed.text) {
-          const split = splitReasoningContent(parsed.text);
-          if (split.reasoning) pushThinking(split.reasoning);
-          if (split.clean) onToken((accumulated += split.clean));
-        }
-        if (parsed.reasoning) pushThinking(parsed.reasoning);
-        if (parsed.done) return finishStream(accumulated, accumulatedReasoning);
+        pushChunk(parsed);
+        if (parsed.done) return finishStream();
       }
     }
-    const last = buffer.trim() ? parseDeltaChunk(buffer) : null;
-    if (last?.text) {
-      const split = splitReasoningContent(last.text);
-      if (split.reasoning) pushThinking(split.reasoning);
-      if (split.clean) onToken((accumulated += split.clean));
+    if (buffer.trim()) {
+      pushChunk(parseDeltaChunk(buffer));
     }
-    if (last?.reasoning) pushThinking(last.reasoning);
   } catch (err) {
     const aborted =
       signal?.aborted ||
       (err instanceof DOMException && err.name === "AbortError");
-    if (aborted) return accumulated;
+    if (aborted) return finishStream();
     throw err;
   }
-  return finishStream(accumulated, accumulatedReasoning);
+  return finishStream();
 }

@@ -9,6 +9,7 @@ export type SlashCommandName =
   | "skills"
   | "mcp"
   | "tools"
+  | "time"
   | "search"
   | "image"
   | "remember"
@@ -26,6 +27,7 @@ export const SLASH_COMMANDS: SlashCommandDef[] = [
   { name: "skills", hint: "/skills", takesArg: false, networked: false },
   { name: "mcp", hint: "/mcp", takesArg: false, networked: false },
   { name: "tools", hint: "/tools", takesArg: false, networked: false },
+  { name: "time", hint: "/time", takesArg: false, networked: false },
   { name: "search", hint: "/search <query>", takesArg: true, networked: true },
   { name: "image", hint: "/image <prompt>", takesArg: true, networked: false },
   { name: "remember", hint: "/remember <fact>", takesArg: true, networked: false },
@@ -70,8 +72,7 @@ export function suggestSlashCommands(prefix: string): SlashCommandDef[] {
 }
 
 /**
- * Per-character tool permissions (additive: characters from older
- * schemas simply lack this field and get default-deny).
+ * Per-character tool permissions (strict default-deny for all four).
  */
 export interface ToolPermissions {
   allowNetwork?: boolean;
@@ -97,15 +98,11 @@ export function canUseExecTool(char: CharacterLike | null): boolean {
 }
 
 export function canUseMemoryTool(char: CharacterLike | null): boolean {
-  if (!char) return false;
-  if (!char.toolPermissions) return true;
-  return char.toolPermissions.allowMemory !== false;
+  return char?.toolPermissions?.allowMemory === true;
 }
 
 export function canUseImageTool(char: CharacterLike | null): boolean {
-  if (!char) return false;
-  if (!char.toolPermissions) return true;
-  return char.toolPermissions.allowImage !== false;
+  return char?.toolPermissions?.allowImage === true;
 }
 
 /**

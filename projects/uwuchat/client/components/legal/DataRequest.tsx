@@ -15,6 +15,7 @@ import {
   estimateBrowserUwUChatBytes,
   exportBrowserWorkspaceJson,
 } from "../../hooks/useLocalWorkspace";
+import { estimateQuota } from "../../local_workspace/workspaceStore";
 import { PublicShell } from "../layout/PublicShell";
 import DataRequestAccount from "./DataRequestAccount";
 import styles from "./LegalPage.module.css";
@@ -25,16 +26,28 @@ interface LocalSummary {
   messageCount: number;
 }
 
+interface QuotaSummary {
+  quota?: number;
+  usage?: number;
+}
+
 export default function DataRequest() {
   const { t } = useTranslation();
   const [summary, setSummary] = useState<LocalSummary | null>(null);
+  const [quotaInfo, setQuotaInfo] = useState<QuotaSummary | null>(null);
   const [localNotice, setLocalNotice] = useState("");
 
   const refreshSummary = async () => {
     try {
-      setSummary(await estimateBrowserUwUChatBytes());
+      const [bytesEst, quotaEst] = await Promise.all([
+        estimateBrowserUwUChatBytes(),
+        estimateQuota(),
+      ]);
+      setSummary(bytesEst);
+      setQuotaInfo(quotaEst);
     } catch {
       setSummary({ bytes: 0, characterCount: 0, messageCount: 0 });
+      setQuotaInfo(null);
     }
   };
 
@@ -62,6 +75,16 @@ export default function DataRequest() {
   };
 
   const kb = summary ? (summary.bytes / 1024).toFixed(1) : "0.0";
+  const hasQuota =
+    typeof quotaInfo?.quota === "number" &&
+    quotaInfo.quota > 0 &&
+    typeof quotaInfo.usage === "number";
+  const usedMb = hasQuota
+    ? ((quotaInfo.usage ?? 0) / (1024 * 1024)).toFixed(1)
+    : "";
+  const totalMb = hasQuota
+    ? ((quotaInfo.quota ?? 0) / (1024 * 1024)).toFixed(0)
+    : "";
 
   return (
     <PublicShell stickyFooter={false}>
@@ -84,6 +107,16 @@ export default function DataRequest() {
                   })
                 : t("dataRequest.local_loading")}
             </p>
+            {hasQuota && (
+              <p>
+                {t("dataRequest.quota_summary", {
+                  defaultValue:
+                    "Browser storage quota: {{used}} MB used of {{total}} MB.",
+                  used: usedMb,
+                  total: totalMb,
+                })}
+              </p>
+            )}
             <div className={styles.actions}>
               <button
                 type="button"

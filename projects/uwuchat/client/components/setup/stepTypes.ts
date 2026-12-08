@@ -20,11 +20,13 @@ function visibleStepsFor(localNode: boolean): Step[] {
 function initialStep(
   user: Saved | null,
   localNode = false,
+  recoveryKeyDoneOrSkipped = false,
 ): Step {
   if (!user) return "name";
   if (!user.display_name) return "name";
   if (!user.preferred_language) return "language";
-  return localNode ? "language" : "verify-email";
+  if (localNode) return "language";
+  return recoveryKeyDoneOrSkipped ? "verify-email" : "recovery-key";
 }
 
 export type { Step };

@@ -48,6 +48,11 @@ let _reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let _mountCount = 0;
 let _connecting = false;
 let _connGen = 0;
+// Set while a locked session episode is showing its unlock prompt.
+// Cleared when a bootstrap frame arrives (proof the session unlocked),
+// or when resumeAfterEncryptionUnlock() runs after unlock succeeds.
+let _locked = false;
+let _encryptionUnlockRequiredDispatched = false;
 // The auth token the live socket was opened with. The server binds the
 // tenant at connection time (token travels in the URL query string), so a
 // token change — e.g. an SPA login that doesn't reload the page — requires a
@@ -186,6 +191,11 @@ function _unsubscribeEvents(events: string[]): void {
  */
 function _ensureAuthFresh(): void {
   if (currentToken() === _connectedToken) return;
+
+  // Switching tokens (login or unlock token rotation) ends any
+  // previous lock episode.
+  _locked = false;
+  _encryptionUnlockRequiredDispatched = false;
 
   // Discard the bootstrap payload cached from the previous
   // identity so waitForBootstrap() waits for the new socket's
@@ -337,6 +347,7 @@ function _ensureAuthFresh(): void {
 }
 
 function _reconnect(): void {
+  if (_locked) return;
   if (_reconnectTimer) {
     clearTimeout(_reconnectTimer);
     _reconnectTimer = null;
@@ -345,8 +356,8 @@ function _reconnect(): void {
 }
 
 function _connect(): void {
-  // Prevent concurrent connection attempts
-  if (_connecting) return;
+  // Prevent concurrent or locked connection attempts
+  if (_locked || _connecting) return;
   if (_ws && (_ws.readyState === WebSocket.OPEN ||
               _ws.readyState === WebSocket.CONNECTING)) {
     return;
@@ -452,6 +463,7 @@ function _connect(): void {
           >;
           // A bootstrap frame proves the session unlocked — a later
           // lock episode must dispatch its unlock prompt again.
+          _locked = false;
           _encryptionUnlockRequiredDispatched = false;
           const resolvers = _bootstrapResolvers.splice(0);
           for (const resolve of resolvers) {
@@ -469,8 +481,14 @@ function _connect(): void {
         } else if (msg.type === "encryption_unlock_required") {
           // Server-side locked state — the in-memory DEK cache was
           // wiped (server restart / TTL expiry) but the session itself
-          // is still valid.  Dispatch a dedicated event so the app can
-          // show an unlock prompt and resume instead of logging out.
+          // is still valid. Pause reconnects and dispatch the unlock
+          // event so the app can prompt and resume instead of
+          // hammering the server every 3 seconds.
+          _locked = true;
+          if (_reconnectTimer) {
+            clearTimeout(_reconnectTimer);
+            _reconnectTimer = null;
+          }
           _maybeDispatchEncryptionUnlockRequired();
         }
         // Ignore subscribed, unsubscribed, pong, keepalive
@@ -479,7 +497,7 @@ function _connect(): void {
       }
     };
 
-    socket.onclose = () => {
+    socket.onclose = (event: CloseEvent) => {
       if (gen !== _connGen) return; // stale
       _connecting = false;
       _ws = null;
@@ -489,7 +507,16 @@ function _connect(): void {
         _pendingRpc.delete(id);
         pending.reject(new Error("WebSocket disconnected"));
       }
-      if (_mountCount > 0) _reconnect();
+      if (event?.code === 4403) {
+        _locked = true;
+        if (_reconnectTimer) {
+          clearTimeout(_reconnectTimer);
+          _reconnectTimer = null;
+        }
+        _maybeDispatchEncryptionUnlockRequired();
+        return;
+      }
+      if (_mountCount > 0 && !_locked) _reconnect();
     };
 
     socket.onerror = () => {
@@ -532,11 +559,6 @@ function _maybeDispatchEncryptionSessionExpired(
     window.dispatchEvent(new Event("airunner:encryption-session-expired"));
   }
 }
-
-// Set while a locked session episode is showing its unlock prompt.
-// Cleared when a bootstrap frame arrives (proof the session unlocked),
-// so a later lock episode dispatches again.
-let _encryptionUnlockRequiredDispatched = false;
 
 /**
  * Fire ``airunner:encryption-unlock-required`` once per locked episode.
@@ -585,7 +607,7 @@ export function isWsConnected(): boolean {
  * fired before it subscribed.
  */
 export function isUnlockRequired(): boolean {
-  return _encryptionUnlockRequiredDispatched;
+  return _locked || _encryptionUnlockRequiredDispatched;
 }
 
 /**
@@ -609,6 +631,18 @@ export function reconnectWs(): void {
   _connecting = false;
   _connect();
 }
+
+/**
+ * Clear the locked-session pause and reconnect immediately after a
+ * successful DEK unlock POST.
+ */
+export function resumeAfterEncryptionUnlock(): void {
+  _locked = false;
+  _encryptionUnlockRequiredDispatched = false;
+  reconnectWs();
+}
+
+export const resumeAfterUnlock = resumeAfterEncryptionUnlock;
 
 /**
  * Subscribe to WebSocket connection-state transitions. The callback fires

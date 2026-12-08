@@ -40,7 +40,9 @@ from .remembered_password import (
 )
 
 
-class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainWindow):
+class CompanionWindow(
+    CompanionIdentityActions, CompanionWindowLifecycle, QMainWindow
+):
     """Native companion views using the existing UwUchat API harness."""
 
     def __init__(self, origin: str, api_origin: str, base_path: Path,
@@ -113,7 +115,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _connect_views(self) -> None:
         self.login_view.login_requested.connect(self._login)
-        self.login_view.recovery_requested.connect(lambda: self._open_recovery("recover"))
+        self.login_view.recovery_requested.connect(
+            lambda: self._open_recovery("recover")
+        )
         self.login_view.capsize_requested.connect(self._capsize_login)
         self.unlock_view.unlock_requested.connect(self._capsize_unlock)
         self.unlock_view.back_requested.connect(self._show_login)
@@ -156,7 +160,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         worker.failed.connect(self._on_error)
         worker.progress.connect(self.chat_view.set_thinking_status)
         worker.stream.connect(self.chat_view.set_streaming_text)
-        worker.finished.connect(lambda current=worker: self._worker_finished(current))
+        worker.finished.connect(
+            lambda current=worker: self._worker_finished(current)
+        )
         if action == "send_message":
             self._send_worker = worker
         worker.start()
@@ -217,8 +223,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         identifier, password, remember = pending
         if not remember:
             forget_remembered_credentials(self._base_path, self._api_origin)
-            self.login_view.set_remember_password_state(keyring_available(), False)
-            self.unlock_view.set_remember_password_state(keyring_available(), False)
+            ready = keyring_available()
+            self.login_view.set_remember_password_state(ready, False)
+            self.unlock_view.set_remember_password_state(ready, False)
             return
         if not identifier:
             saved = remembered_credentials(self._base_path, self._api_origin)
@@ -256,7 +263,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
         self._start("open_character", {"chatbot_id": chatbot_id})
 
     def _show_thread(self, result: dict[str, Any]) -> None:
-        self._conversation_id = result.get("session", {}).get("conversation_id")
+        self._conversation_id = result.get("session", {}).get(
+            "conversation_id"
+        )
         self.chat_view.set_history(result.get("history", {}))
         self.chat_view.set_busy(False)
         self.character_view.set_busy(False)
@@ -265,7 +274,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
     def _send_message(self, text: str) -> None:
         if not self._character:
             return
-        chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+        chatbot_id = self._character.get(
+            "id", self._character.get("chatbot_id")
+        )
         self.chat_view.set_busy(True, cancel_available=True)
         self._start("send_message", {
             "chatbot_id": chatbot_id, "text": text,
@@ -286,15 +297,21 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
             return
         from PySide6.QtWidgets import QMessageBox
 
+        buttons = (
+            QMessageBox.StandardButton.Delete
+            | QMessageBox.StandardButton.Cancel
+        )
         answer = QMessageBox.question(
             self, "Delete messages",
             "Delete this message and all messages after it?",
-            QMessageBox.StandardButton.Delete | QMessageBox.StandardButton.Cancel,
+            buttons,
             QMessageBox.StandardButton.Cancel,
         )
         if answer != QMessageBox.StandardButton.Delete:
             return
-        chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+        chatbot_id = self._character.get(
+            "id", self._character.get("chatbot_id")
+        )
         self.chat_view.set_busy(True)
         self._start("delete_message", {
             "chatbot_id": chatbot_id,
@@ -329,7 +346,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _refresh_history(self) -> None:
         if self._character:
-            chatbot_id = self._character.get("id", self._character.get("chatbot_id"))
+            chatbot_id = self._character.get(
+                "id", self._character.get("chatbot_id")
+            )
             self.chat_view.set_busy(True)
             self._start("reload_thread", {"chatbot_id": chatbot_id})
 
@@ -339,8 +358,9 @@ class CompanionWindow(CompanionIdentityActions, CompanionWindowLifecycle, QMainW
 
     def _sign_out(self) -> None:
         forget_remembered_credentials(self._base_path, self._api_origin)
-        self.login_view.set_remember_password_state(keyring_available(), False)
-        self.unlock_view.set_remember_password_state(keyring_available(), False)
+        ready = keyring_available()
+        self.login_view.set_remember_password_state(ready, False)
+        self.unlock_view.set_remember_password_state(ready, False)
         self.character_view.set_busy(True)
         self._start("sign_out", {})
         self._start("capsize_signout", {})

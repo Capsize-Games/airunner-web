@@ -92,3 +92,100 @@ def test_broadcast_failure_never_breaks_rpc(monkeypatch) -> None:
     _crud._broadcast_resource_changed(
         {"ws": None}, "Chatbot", 7, deleted=True
     )
+
+
+def _fake_table(events_log: list[str], *, fail_commit: bool = False):
+    """Build a minimal table stub recording transaction exit vs broadcast."""
+    row = type("Row", (), {"id": 7, "avatar_emoji": "old"})()
+
+    class _Query:
+        def get(self, _pk: int):
+            return row
+
+    class _Tx:
+        def __enter__(self):
+            events_log.append("tx_enter")
+            return self
+
+        def __exit__(self, exc_type, _exc, _tb):
+            if fail_commit:
+                events_log.append("tx_rollback")
+                raise RuntimeError("commit failed")
+            events_log.append("tx_commit")
+            return False
+
+        def query(self, _tbl):
+            return _Query()
+
+    class _Objects:
+        def transaction(self):
+            return _Tx()
+
+    return type("Table", (), {"objects": _Objects()})()
+
+
+async def test_update_broadcasts_after_transaction_commits(
+    monkeypatch,
+) -> None:
+    """Update RPC must broadcast only AFTER DB transaction commits."""
+    from airunner_engine.api.routes.rpc_settings import _crud
+
+    events_log: list[str] = []
+    monkeypatch.setattr(_crud._pkg, "_settings_auth", lambda _kw: 1)
+    monkeypatch.setattr(
+        _crud, "resource_store_table", lambda _n: _fake_table(events_log)
+    )
+    monkeypatch.setattr(
+        _crud, "_check_guard_ownership", lambda *a, **k: None
+    )
+    monkeypatch.setattr(
+        _crud, "_sanitize_for_resource", lambda _n, _i, v, **_k: v
+    )
+    monkeypatch.setattr(_crud, "_record_from_item", lambda _i: {"id": 7})
+    monkeypatch.setattr(_crud, "_apply_read_filter", lambda _n, r, _w: r)
+    monkeypatch.setattr(
+        _crud,
+        "_broadcast_resource_changed",
+        lambda *_a, **_k: events_log.append("broadcast"),
+    )
+
+    resp = await _crud._rpc_settings_update_by_id(
+        {"values": {"avatar_emoji": "new"}},
+        path_params={"name": "AppSettings", "resource_id": "7"},
+    )
+    assert resp["status"] == 200
+    assert events_log == ["tx_enter", "tx_commit", "broadcast"]
+
+
+async def test_update_does_not_broadcast_when_commit_fails(
+    monkeypatch,
+) -> None:
+    """A failed transaction commit must never emit a broadcast."""
+    from airunner_engine.api.routes.rpc_settings import _crud
+
+    events_log: list[str] = []
+    monkeypatch.setattr(_crud._pkg, "_settings_auth", lambda _kw: 1)
+    monkeypatch.setattr(
+        _crud,
+        "resource_store_table",
+        lambda _n: _fake_table(events_log, fail_commit=True),
+    )
+    monkeypatch.setattr(
+        _crud, "_check_guard_ownership", lambda *a, **k: None
+    )
+    monkeypatch.setattr(
+        _crud, "_sanitize_for_resource", lambda _n, _i, v, **_k: v
+    )
+    monkeypatch.setattr(_crud, "_record_from_item", lambda _i: {"id": 7})
+    monkeypatch.setattr(
+        _crud,
+        "_broadcast_resource_changed",
+        lambda *_a, **_k: events_log.append("broadcast"),
+    )
+
+    resp = await _crud._rpc_settings_update_by_id(
+        {"values": {"avatar_emoji": "new"}},
+        path_params={"name": "AppSettings", "resource_id": "7"},
+    )
+    assert resp["status"] >= 400
+    assert "broadcast" not in events_log

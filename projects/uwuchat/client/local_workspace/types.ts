@@ -15,6 +15,12 @@ export interface LocalProviderConfig {
   /** Last probed per-model capabilities (cached per provider kind). */
   capabilitiesCache?: ModelCapabilities[];
   capabilitiesUpdatedAt?: string;
+  /** Optional local/custom voice server endpoint. */
+  voiceEndpoint?: string;
+  /** Opt-in semantic memory embedding mode (strictly "none" by default). */
+  embeddingsMode?: "none" | "local" | "cloud";
+  /** Optional CORS-enabled search endpoint. */
+  searchEndpoint?: string;
 }
 
 /** Per-model metadata probed from OpenRouter/Ollama/AIRunner. */
@@ -35,8 +41,10 @@ export interface ExampleDialogue {
 }
 
 export interface ToolPermissions {
-  browserTools: boolean;
-  codeExecution: boolean;
+  allowNetwork: boolean;
+  allowExec: boolean;
+  allowMemory: boolean;
+  allowImage: boolean;
 }
 
 export interface LocalCharacter {
@@ -161,6 +169,16 @@ export interface LocalConsent {
   aiDisclosureConfirmed: boolean;
 }
 
+export interface ExportedAttachment {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  characterId?: string;
+  messageId?: string;
+  base64: string;
+}
+
 export interface LocalWorkspaceBackup {
   schemaVersion: 2;
   exportedAt: string;
@@ -168,6 +186,7 @@ export interface LocalWorkspaceBackup {
   threads: Record<string, LocalMessage[]>;
   memories?: MemoryFact[];
   summaries?: ThreadSummary[];
+  attachments?: ExportedAttachment[];
   provider?: Omit<LocalProviderConfig, "apiKey"> & { apiKey?: string };
 }
 

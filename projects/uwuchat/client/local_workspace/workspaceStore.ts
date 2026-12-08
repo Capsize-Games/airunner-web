@@ -1,53 +1,73 @@
 /**
  * IndexedDB-backed workspace documents for `/chat`.
  *
- * Migration, load/save, usage estimates, v2 export, and 1-click wipe live
- * here. Small scalar settings (active id, consent, provider) stay in
- * `storage.ts` (localStorage/sessionStorage).
+ * Migration, atomic load/save, usage estimates, and 1-click wipe live here.
+ * Export/quota helpers live in `workspaceExport.ts` and scalar settings in
+ * `storage.ts`.
  */
 
-import {
-  deleteAvatarDatabase,
-  revokeAllAvatarUrls,
-} from "./avatarStore";
+import { deleteAvatarDatabase, revokeAllAvatarUrls } from "./avatarStore";
 import { STARTER_CHARACTERS } from "./defaults";
 import {
   STORE_CHARACTERS,
   STORE_MESSAGES,
   STORE_THREADS,
   deleteLocalDatabase,
-  deleteRecord,
   estimateLocalBytes,
   getAllRecords,
   getRecord,
+  localDbExists,
   putRecord,
+  saveWorkspaceAtomic,
+  type ThreadMeta,
 } from "./idb";
-import type { ThreadMeta } from "./idb";
 import { notifyLocalTabs } from "./localSync";
-import { readAllFacts, readAllSummaries } from "./memory";
-import { buildInitialThreads, normalizeImportedWorkspace } from "./sanitize";
-import { loadStoredProvider } from "./storage";
 import {
-  ALL_LOCAL_KEYS,
+  clearMemoryMirror,
+  hydrateMemoryFromIDB,
+  replaceAllFacts,
+  replaceAllSummaries,
+} from "./memory";
+import { clearDraftMirror, hydrateDraftsFromIDB } from "./persona";
+import {
+  buildInitialThreads,
+  migrateLocalCharacter,
+  normalizeImportedWorkspace,
+} from "./sanitize";
+import {
+  hasStoredUwUChatData,
+  loadSearchEndpoint,
+  loadSyncOptIn,
+  loadTheme,
+  saveSearchEndpoint,
+  saveSyncOptIn,
+  saveTheme,
+} from "./storage";
+import {
   KEY_CHARS,
-  KEY_MEMORIES,
   KEY_MIGRATED,
   KEY_SESSION_API_KEY,
-  KEY_SUMMARIES,
   KEY_THREADS,
+  LOCAL_KEY_PREFIX,
+  collectAllUwUChatLocalKeys,
   readStorageJson,
   writeStorageJson,
 } from "./storageKeys";
-import type {
-  LocalCharacter,
-  LocalMessage,
-  LocalWorkspaceBackup,
-  StoredMessage,
-} from "./types";
+import type { LocalCharacter, LocalMessage, StoredMessage } from "./types";
 
-function toStored(charId: string, msg: LocalMessage): StoredMessage {
-  return { ...msg, characterId: charId };
-}
+export {
+  loadSearchEndpoint,
+  loadSyncOptIn,
+  loadTheme,
+  saveSearchEndpoint,
+  saveSyncOptIn,
+  saveTheme,
+};
+export {
+  estimateAttachmentsBytes,
+  estimateQuota,
+  exportBrowserWorkspaceJson,
+} from "./workspaceExport";
 
 function fromStored(stored: StoredMessage): LocalMessage {
   const { characterId: _omit, ...msg } = stored;
@@ -56,6 +76,8 @@ function fromStored(stored: StoredMessage): LocalMessage {
 
 export async function migrateLegacyToIDB(): Promise<boolean> {
   if (readStorageJson<string | null>(KEY_MIGRATED, null) === "done") {
+    await hydrateMemoryFromIDB();
+    await hydrateDraftsFromIDB();
     return false;
   }
   const legacyChars = readStorageJson<unknown[]>(KEY_CHARS, []);
@@ -64,6 +86,8 @@ export async function migrateLegacyToIDB(): Promise<boolean> {
     {},
   );
   if (!legacyChars.length && !Object.keys(legacyThreads).length) {
+    await hydrateMemoryFromIDB();
+    await hydrateDraftsFromIDB();
     writeStorageJson(KEY_MIGRATED, "done");
     return false;
   }
@@ -71,8 +95,10 @@ export async function migrateLegacyToIDB(): Promise<boolean> {
     JSON.stringify({ characters: legacyChars, threads: legacyThreads }),
   );
   await saveWorkspaceToIDB(normalized.characters, normalized.threads, {});
-  writeStorageJson(KEY_MEMORIES, normalized.memories);
-  writeStorageJson(KEY_SUMMARIES, normalized.summaries);
+  await replaceAllFacts(normalized.memories);
+  await replaceAllSummaries(normalized.summaries);
+  await hydrateMemoryFromIDB();
+  await hydrateDraftsFromIDB();
   try {
     window.localStorage.removeItem(KEY_CHARS);
     window.localStorage.removeItem(KEY_THREADS);
@@ -93,7 +119,9 @@ export async function loadWorkspaceFromIDB(): Promise<{
     getAllRecords<StoredMessage>(STORE_MESSAGES),
     getAllRecords<ThreadMeta>(STORE_THREADS),
   ]);
-  const characters = chars.length > 0 ? chars : STARTER_CHARACTERS;
+  const characters = (chars.length > 0 ? chars : STARTER_CHARACTERS).map(
+    migrateLocalCharacter,
+  );
   const threads: Record<string, LocalMessage[]> = {};
   for (const m of stored) {
     if (!threads[m.characterId]) threads[m.characterId] = [];
@@ -116,28 +144,7 @@ export async function saveWorkspaceToIDB(
   threads: Record<string, LocalMessage[]>,
   branches: Record<string, string | null>,
 ): Promise<void> {
-  for (const c of characters) {
-    await putRecord(STORE_CHARACTERS, c);
-  }
-  const seen = new Set<string>();
-  for (const [charId, list] of Object.entries(threads)) {
-    for (const m of list) {
-      seen.add(m.id);
-      await putRecord(STORE_MESSAGES, toStored(charId, m));
-    }
-  }
-  const previous = await getAllRecords<StoredMessage>(STORE_MESSAGES);
-  for (const m of previous) {
-    if (!seen.has(m.id)) await deleteRecord(STORE_MESSAGES, m.id);
-  }
-  for (const [charId, activeBranchId] of Object.entries(branches)) {
-    const meta: ThreadMeta = {
-      characterId: charId,
-      activeBranchId,
-      updatedAt: new Date().toISOString(),
-    };
-    await putRecord(STORE_THREADS, meta);
-  }
+  await saveWorkspaceAtomic(characters, threads, branches);
   notifyLocalTabs("uwuchat-write");
 }
 
@@ -161,6 +168,8 @@ export async function readThreadMeta(
 }
 
 export async function clearAllBrowserUwUChatData(): Promise<void> {
+  clearMemoryMirror();
+  clearDraftMirror();
   try {
     await deleteLocalDatabase();
   } catch {
@@ -173,10 +182,16 @@ export async function clearAllBrowserUwUChatData(): Promise<void> {
     // Avatar store may be unavailable; keys are still removed below.
   }
   try {
-    for (const key of ALL_LOCAL_KEYS) {
+    for (const key of collectAllUwUChatLocalKeys()) {
       window.localStorage.removeItem(key);
     }
     window.sessionStorage.removeItem(KEY_SESSION_API_KEY);
+    for (let i = window.sessionStorage.length - 1; i >= 0; i -= 1) {
+      const k = window.sessionStorage.key(i);
+      if (k && k.startsWith(LOCAL_KEY_PREFIX)) {
+        window.sessionStorage.removeItem(k);
+      }
+    }
   } catch {
     // Ignore storage unavailability.
   }
@@ -190,12 +205,16 @@ export async function estimateBrowserUwUChatBytes(): Promise<{
 }> {
   let localBytes = 0;
   try {
-    for (const key of ALL_LOCAL_KEYS) {
+    for (const key of collectAllUwUChatLocalKeys()) {
       const val = window.localStorage.getItem(key);
       if (val) localBytes += val.length * 2;
     }
   } catch {
     return { bytes: 0, characterCount: 0, messageCount: 0 };
+  }
+  const dbPresent = await localDbExists();
+  if (dbPresent === false || (dbPresent === null && !hasStoredUwUChatData())) {
+    return { bytes: localBytes, characterCount: 0, messageCount: 0 };
   }
   try {
     const idb = await estimateLocalBytes();
@@ -211,43 +230,5 @@ export async function estimateBrowserUwUChatBytes(): Promise<{
       characterCount: chars.length,
       messageCount: 0,
     };
-  }
-}
-
-export async function exportBrowserWorkspaceJson(
-  includeApiKey = false,
-): Promise<string> {
-  let characters = STARTER_CHARACTERS;
-  let threads: Record<string, LocalMessage[]> = {};
-  try {
-    const loaded = await loadWorkspaceFromIDB();
-    characters = loaded.characters;
-    threads = loaded.threads;
-  } catch {
-    // Fall back to starters when IndexedDB is unavailable.
-  }
-  const provider = loadStoredProvider();
-  const payload: LocalWorkspaceBackup = {
-    schemaVersion: 2,
-    exportedAt: new Date().toISOString(),
-    characters,
-    threads,
-    memories: readAllFacts(),
-    summaries: readAllSummaries(),
-    provider: includeApiKey ? provider : { ...provider, apiKey: undefined },
-  };
-  return JSON.stringify(payload, null, 2);
-}
-
-export async function estimateQuota(): Promise<{
-  quota?: number;
-  usage?: number;
-} | null> {
-  try {
-    const estimate = await navigator.storage?.estimate?.();
-    if (!estimate) return null;
-    return { quota: estimate.quota, usage: estimate.usage };
-  } catch {
-    return null;
   }
 }

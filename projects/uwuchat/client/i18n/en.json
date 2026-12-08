@@ -1216,7 +1216,13 @@
       "capabilities_title": "Detected model capabilities",
       "capabilities_empty": "Test the connection to detect context length, vision, tool, and pricing support.",
       "search_endpoint_label": "Optional search endpoint (CORS-enabled HTTPS)",
-      "search_endpoint_desc": "Used only by /search after per-character permission. Empty = search disabled."
+      "search_endpoint_desc": "Used only by /search after per-character permission. Empty = search disabled.",
+      "embeddings_label": "Semantic memory embeddings",
+      "embeddings_none": "Off (keyword recall only)",
+      "embeddings_local": "Local engine (AI Runner / Ollama)",
+      "embeddings_cloud": "OpenRouter embeddings (uses BYOK key)",
+      "embeddings_cloud_note": "Sends memory snippets to your configured OpenRouter embedding model; spends your BYOK credits.",
+      "search_endpoint_placeholder": "http://127.0.0.1:8888/search"
     },
     "character": {
       "create_title": "Create an AI Character",
@@ -1266,7 +1272,13 @@
       "lore_remove": "Remove lore",
       "tools_label": "Tool permissions",
       "tools_browser": "Allow browser tools (used by /chat tools, #21)",
-      "tools_code": "Allow code execution (used by /chat tools, #21)"
+      "tools_code": "Allow code execution (used by /chat tools, #21)",
+      "delete_confirm_title": "Delete {{name}}?",
+      "delete_confirm_body": "Delete this character and all local messages with them? This cannot be undone.",
+      "perm_network": "Allow web search / network tools",
+      "perm_exec": "Allow local code execution",
+      "perm_memory": "Allow reading and saving character memories",
+      "perm_image": "Allow generating images"
     },
     "message": {
       "copy": "Copy",
@@ -1323,12 +1335,23 @@
       "mic_denied": "Microphone permission denied. Allow mic access and try again.",
       "stt_failed": "Speech recognition failed. Try again.",
       "empty_transcript": "Heard nothing to transcribe.",
-      "tts_failed": "Speech playback failed."
+      "tts_failed": "Speech playback failed.",
+      "err_mic_denied": "Microphone permission was denied. Allow mic access in your browser and try again.",
+      "err_browser_missing": "Browser speech recognition is unavailable here. Try a supported browser or connect AI Runner Local.",
+      "err_stt_failed": "Speech transcription failed. Check your connection and try again.",
+      "err_tts_failed": "Speech synthesis failed. Check your voice settings and try again.",
+      "err_empty_transcript": "No speech was detected. Try speaking closer to the mic.",
+      "err_backend_unreachable": "Local voice backend is unreachable. Start AI Runner Local or switch to browser voice.",
+      "browser_label": "Browser voice",
+      "voice_label": "Voice",
+      "voice_default": "Default voice",
+      "endpoint_label": "Voice endpoint",
+      "endpoint_placeholder": "http://127.0.0.1:8080"
     },
     "attach": {
       "pick_btn": "Attach",
       "pick_title": "Attach images or files",
-      "remove": "Remove {name}",
+      "remove": "Remove {{name}}",
       "rejected": "Attachment rejected.",
       "image_alt": "Attached image",
       "non_vision_warn": "This model cannot see images locally; text was sent and images were kept as thumbnails."
@@ -1369,7 +1392,10 @@
       "no_endpoint": "No search endpoint configured. Add one in Provider Setup.",
       "cors_blocked": "Search request blocked (CORS or network). Check the endpoint.",
       "memory_saved": "Saved.",
-      "memory_forgotten": "Forgotten."
+      "memory_forgotten": "Forgotten.",
+      "missing_arg": "Missing argument for /{{command}}. Type /help for usage.",
+      "tool_call_label": "Tool call",
+      "tool_result_label": "Tool result"
     },
     "sync": {
       "status_label": "Sync status",
@@ -1387,7 +1413,12 @@
       "keep_theirs": "Keep theirs",
       "pair_title": "Pair Local Node",
       "pair_code_label": "One-time pairing code",
-      "revoke_btn": "Revoke"
+      "revoke_btn": "Revoke",
+      "pair_btn": "Pair node"
+    },
+    "export": {
+      "include_images_label": "Include attached/generated images in backup",
+      "images_size_warn": "Including images can make the backup file much larger."
     }
   }
 }

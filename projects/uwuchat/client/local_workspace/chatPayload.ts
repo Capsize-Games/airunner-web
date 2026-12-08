@@ -24,6 +24,7 @@ export function buildChatMessages(
   for (
     const msg of history.filter(
       (m) =>
+        !m.deletedAt &&
         !m.error &&
         (messageText(m).trim() ||
           m.parts.some((p) => p.kind === "image" || p.kind === "file")),

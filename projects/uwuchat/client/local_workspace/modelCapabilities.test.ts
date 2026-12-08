@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { probeDirectProvider } from "./directChatClient";
 import {
   fetchModelCapabilities,
+  parseAirRunnerModels,
+  parseOllamaShow,
   parseOpenRouterModels,
   resolveContextBudget,
 } from "./modelCapabilities";
@@ -46,18 +48,85 @@ describe("modelCapabilities", () => {
       supportsTools: true,
     });
     expect(caps[0].pricing?.prompt).toBeCloseTo(0.00000015);
+    expect(caps[0].pricing?.prompt).toBe(0.00000015);
+    expect(caps[0].pricing?.completion).toBe(0.0000006);
     expect(caps[1].supportsVision).toBeUndefined();
   });
 
-  it("happy: budget prefers match, then first, minus 15% reserve", () => {
+  it("happy: OpenRouter catalog > 60 models still finds active model and parses Ollama/AIRunner capabilities", async () => {
+    const many = Array.from({ length: 100 }, (_, i) => ({
+      id: `vendor/model-${i}`,
+      context_length: 16384,
+    }));
+    many[85] = { id: "openai/gpt-4o-mini", context_length: 128000 };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ data: many }))),
+    );
+    const fetched = await fetchModelCapabilities(openrouterConfig());
+    expect(fetched.some((m) => m.id === "openai/gpt-4o-mini")).toBe(true);
+    expect(
+      fetched.find((m) => m.id === "openai/gpt-4o-mini")?.contextLength,
+    ).toBe(128000);
+
+    const ollama = parseOllamaShow(
+      {
+        capabilities: ["completion", "vision", "tools"],
+        model_info: { "llama.context_length": 32768 },
+      },
+      "llava",
+    );
+    expect(ollama).toMatchObject({
+      id: "llava",
+      contextLength: 32768,
+      supportsVision: true,
+      supportsTools: true,
+    });
+
+    const airunner = parseAirRunnerModels({
+      models: [
+        { id: "qwen", n_ctx: 16384, supports_vision: true, supports_tools: true },
+      ],
+    });
+    expect(airunner[0]).toMatchObject({
+      id: "qwen",
+      contextLength: 16384,
+      supportsVision: true,
+      supportsTools: true,
+    });
+  });
+
+  it("happy: budget prefers match, then FALLBACK_CONTEXT_LENGTH (never capabilities[0]), minus 15% reserve", () => {
     expect(
       resolveContextBudget({
         capabilities: [{ id: "a", contextLength: 10000 }],
         modelId: "a",
       }),
     ).toBe(8500);
+    expect(
+      resolveContextBudget({
+        capabilities: [{ id: "unrelated", contextLength: 200000 }],
+        modelId: "missing-model",
+      }),
+    ).toBe(Math.floor(8192 * 0.85));
     expect(resolveContextBudget({})).toBe(Math.floor(8192 * 0.85));
     expect(resolveContextBudget({ override: 4000 })).toBe(3400);
+  });
+
+  it("sad: Ollama !res.ok responses do not crash capability fetch", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("Not Found", { status: 404 })),
+    );
+    await expect(
+      fetchModelCapabilities({
+        kind: "ollama",
+        baseUrl: "http://127.0.0.1:11434/v1",
+        model: "llama3.2",
+        apiKey: "",
+        sessionOnlyKey: false,
+      }),
+    ).resolves.toEqual([]);
   });
 
   it("happy: probe populates capabilities from OpenRouter", async () => {

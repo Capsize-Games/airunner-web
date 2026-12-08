@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
+  canUseExecTool,
   canUseImageTool,
   canUseMemoryTool,
   canUseNetworkedTool,
@@ -11,14 +12,16 @@ import {
 } from "./tools";
 
 describe("slash registry (happy)", () => {
-  it("parses all eight commands with args", () => {
+  it("parses all nine commands with args", () => {
     expect(parseSlashInput("/help")?.name).toBe("help");
+    expect(parseSlashInput("/time")?.name).toBe("time");
     expect(parseSlashInput("/search cats")?.arg).toBe("cats");
     expect(parseSlashInput("/remember likes tea")?.ok).toBe(true);
   });
   it("suggests from runtime state on / prefix", () => {
-    expect(suggestSlashCommands("/").length).toBe(8);
+    expect(suggestSlashCommands("/").length).toBe(9);
     expect(suggestSlashCommands("/s").map((d) => d.name)).toContain("search");
+    expect(suggestSlashCommands("/t").map((d) => d.name)).toContain("time");
   });
 });
 
@@ -44,12 +47,21 @@ describe("slash registry (bad)", () => {
     expect(parsed?.ok).toBe(false);
     expect(parsed?.name).toBeNull();
   });
-  it("default-deny: no permissions means no network tools", () => {
+  it("strict default-deny: all four permissions default to false", () => {
     expect(canUseNetworkedTool(null)).toBe(false);
+    expect(canUseExecTool(null)).toBe(false);
+    expect(canUseMemoryTool(null)).toBe(false);
+    expect(canUseImageTool(null)).toBe(false);
+
     expect(canUseNetworkedTool({})).toBe(false);
-    expect(canUseMemoryTool({})).toBe(true);
-    expect(canUseImageTool({})).toBe(true);
+    expect(canUseExecTool({})).toBe(false);
+    expect(canUseMemoryTool({})).toBe(false);
+    expect(canUseImageTool({})).toBe(false);
+
     expect(canUseNetworkedTool({ toolPermissions: { allowNetwork: true } })).toBe(true);
+    expect(canUseExecTool({ toolPermissions: { allowExec: true } })).toBe(true);
+    expect(canUseMemoryTool({ toolPermissions: { allowMemory: true } })).toBe(true);
+    expect(canUseImageTool({ toolPermissions: { allowImage: true } })).toBe(true);
   });
   it("CodeModePicker policy: superuser gate kept, read-only modes stay read-only", () => {
     expect(codeModeRequiresSuperuser()).toBe(true);

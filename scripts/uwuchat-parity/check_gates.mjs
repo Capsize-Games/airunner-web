@@ -13,21 +13,18 @@ import {
   evaluateLocale,
   evaluateSafari,
   hasLookbehind,
+  stripComments,
 } from "./gates.mjs";
 import { repoRoot } from "./probes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = repoRoot(here);
 
-const CHAT_DIRS = [
-  "projects/uwuchat/client/local_workspace",
-  "projects/uwuchat/client/components/localchat",
-  "projects/uwuchat/client/components/landing",
-  "projects/uwuchat/client/components/legal",
-  "projects/uwuchat/client/hooks",
-];
-
-const URL_RE = /https?:\/\/[^/:?\s"'`]+/gi;
+const UWUCHAT_CLIENT_DIR = "projects/uwuchat/client";
+const URL_RE = /https?:\/\/[^\s"'`<>()]+/gi;
+const XML_NS_PREFIXES = ["http://www.w3.org/"];
+// Static user-profile social link template catalog (display links with {} placeholders, not network egress).
+const EGRESS_EXEMPT_FILES = new Set(["projects/uwuchat/client/data/socialLinks.ts"]);
 
 function listSources(dir) {
   const out = [];
@@ -36,7 +33,7 @@ function listSources(dir) {
   for (const entry of readdirSync(full, { withFileTypes: true })) {
     const rel = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === "node_modules") continue;
+      if (entry.name === "node_modules" || entry.name === "dist" || entry.name === ".git") continue;
       out.push(...listSources(rel));
     } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
       out.push(rel);
@@ -47,17 +44,16 @@ function listSources(dir) {
 
 function collectUrls() {
   const urls = [];
-  for (const dir of CHAT_DIRS) {
-    for (const rel of listSources(dir)) {
-      const text = readFileSync(join(root, rel), "utf8");
-      const hits = text.match(URL_RE) || [];
-      for (const h of hits) {
-        if (h.startsWith("http://127.0.0.1")) {
-          urls.push("http://127.0.0.1");
-        } else {
-          urls.push(h);
-        }
+  for (const rel of listSources(UWUCHAT_CLIENT_DIR)) {
+    if (EGRESS_EXEMPT_FILES.has(rel)) continue;
+    const text = stripComments(readFileSync(join(root, rel), "utf8"));
+    const hits = text.match(URL_RE) || [];
+    for (const raw of hits) {
+      const cleaned = raw.replace(/[.,;:]+$/, "");
+      if (XML_NS_PREFIXES.some((prefix) => cleaned.toLowerCase().startsWith(prefix))) {
+        continue;
       }
+      urls.push(cleaned);
     }
   }
   return urls;
@@ -65,10 +61,12 @@ function collectUrls() {
 
 function findLookbehind() {
   const bad = [];
-  for (const dir of CHAT_DIRS) {
-    for (const rel of listSources(dir)) {
-      if (hasLookbehind(readFileSync(join(root, rel), "utf8"))) bad.push(rel);
-    }
+  for (const rel of listSources(UWUCHAT_CLIENT_DIR)) {
+    if (hasLookbehind(readFileSync(join(root, rel), "utf8"))) bad.push(rel);
+  }
+  const gatesRel = "scripts/uwuchat-parity/gates.mjs";
+  if (existsSync(join(root, gatesRel)) && hasLookbehind(readFileSync(join(root, gatesRel), "utf8"))) {
+    bad.push(gatesRel);
   }
   return bad;
 }
@@ -80,17 +78,15 @@ function readViteTarget(rel) {
   return { name: rel, hasSafariTarget: text.includes("safari15") };
 }
 
-function scopedKeys(source, wantedPrefixes) {
-  return collectLeafKeys(source).filter((k) => wantedPrefixes.some((p) => k === p || k.startsWith(p + ".")));
-}
-
 function main() {
   const locales = ["en", "de", "es", "id", "ja", "ko", "pt"];
   const source = JSON.parse(readFileSync(join(root, "projects/uwuchat/client/i18n/en.json"), "utf8"));
-  const required = scopedKeys(source, ["localChat", "landingV2", "dataRequest"]);
+  const allKeys = collectLeafKeys(source);
   const results = [evaluateEgress(collectUrls())];
   for (const loc of locales) {
     const obj = JSON.parse(readFileSync(join(root, "projects/uwuchat/client/i18n/" + loc + ".json"), "utf8"));
+    const required =
+      loc === "en" ? allKeys.filter((k) => k !== "legal.english_binding_notice") : allKeys;
     results.push(evaluateLocale(loc, obj, required));
   }
   results.push(

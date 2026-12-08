@@ -11,7 +11,7 @@ import EncryptionLockedGate from "./EncryptionLockedGate";
 
 const ws = vi.hoisted(() => ({
   locked: false,
-  reconnectWs: vi.fn(),
+  resumeAfterUnlock: vi.fn(),
 }));
 const auth = vi.hoisted(() => ({
   isAuthenticated: true,
@@ -21,10 +21,16 @@ const auth = vi.hoisted(() => ({
 const capsize = vi.hoisted(() => ({
   unlockCapsizeLogin: vi.fn(),
 }));
+const localNodeState = vi.hoisted(() => ({
+  value: false,
+}));
 
 vi.mock("@/features/api/WsApiClient", () => ({
   isUnlockRequired: () => ws.locked,
-  reconnectWs: (...args: unknown[]) => ws.reconnectWs(...args),
+  resumeAfterUnlock: (...args: unknown[]) =>
+    ws.resumeAfterUnlock(...args),
+  resumeAfterEncryptionUnlock: (...args: unknown[]) =>
+    ws.resumeAfterUnlock(...args),
 }));
 
 vi.mock("../../hooks/useAuth", () => ({
@@ -32,7 +38,7 @@ vi.mock("../../hooks/useAuth", () => ({
 }));
 
 vi.mock("../../hooks/useLocalNode", () => ({
-  useLocalNode: () => false,
+  useLocalNode: () => localNodeState.value,
 }));
 
 vi.mock("../../api/capsize", () => ({
@@ -46,10 +52,12 @@ vi.mock("react-i18next", () => ({
 
 function resetAll() {
   ws.locked = false;
-  ws.reconnectWs.mockReset();
+  ws.resumeAfterUnlock.mockReset();
   auth.isAuthenticated = true;
   auth.acceptTokens.mockReset().mockResolvedValue(undefined);
   capsize.unlockCapsizeLogin.mockReset();
+  localNodeState.value = false;
+  vi.unstubAllGlobals();
 }
 
 afterEach(() => {
@@ -88,8 +96,47 @@ describe("EncryptionLockedGate", () => {
     ).toBeTruthy();
   });
 
-  it("unlocks and reconnects on the correct secret", async () => {
+  it("unlocks via /api/v1/auth/unlock first and calls resumeAfterUnlock", async () => {
     ws.locked = true;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        unlocked: true,
+        access_token: "generic-access",
+        refresh_token: "generic-refresh",
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<EncryptionLockedGate />);
+    const input = (await screen.findByLabelText(
+      "auth.locked.password_label",
+    )) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "s3cret" } });
+    fireEvent.click(screen.getByText("auth.locked.unlock"));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/auth/unlock",
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
+    expect(capsize.unlockCapsizeLogin).not.toHaveBeenCalled();
+    expect(auth.acceptTokens).toHaveBeenCalledWith(
+      "generic-access",
+      "generic-refresh",
+    );
+    expect(ws.resumeAfterUnlock).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(screen.queryByText("auth.locked.title")).toBeNull();
+    });
+  });
+
+  it("falls back to /api/v1/auth/capsize/unlock when generic endpoint returns 404", async () => {
+    ws.locked = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 404 }),
+    );
     capsize.unlockCapsizeLogin.mockResolvedValue({
       access_token: "new-access",
       refresh_token: "new-refresh",
@@ -110,15 +157,15 @@ describe("EncryptionLockedGate", () => {
       "new-access",
       "new-refresh",
     );
-    expect(ws.reconnectWs).toHaveBeenCalledTimes(1);
-    await waitFor(() => {
-      expect(screen.queryByText("auth.locked.title")).toBeNull();
-    });
+    expect(ws.resumeAfterUnlock).toHaveBeenCalledTimes(1);
   });
 
-  it("stays locked with an error on a wrong secret", async () => {
+  it("stays locked with an error on wrong password without falling back", async () => {
     ws.locked = true;
-    capsize.unlockCapsizeLogin.mockRejectedValue(new Error("no"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 400 }),
+    );
     render(<EncryptionLockedGate />);
     const input = (await screen.findByLabelText(
       "auth.locked.password_label",
@@ -128,10 +175,8 @@ describe("EncryptionLockedGate", () => {
     expect(
       await screen.findByText("auth.locked.unlock_failed"),
     ).toBeTruthy();
-    expect(
-      screen.getByText("auth.locked.title"),
-    ).toBeTruthy();
+    expect(capsize.unlockCapsizeLogin).not.toHaveBeenCalled();
     expect(auth.acceptTokens).not.toHaveBeenCalled();
-    expect(ws.reconnectWs).not.toHaveBeenCalled();
+    expect(ws.resumeAfterUnlock).not.toHaveBeenCalled();
   });
 });

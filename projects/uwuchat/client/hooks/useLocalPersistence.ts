@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onLocalSignal } from "../local_workspace/localSync";
-import {
-  loadWorkspaceFromIDB,
-  saveWorkspaceToIDB,
-} from "../local_workspace/workspaceStore";
 import type {
   LocalCharacter,
   LocalMessage,
 } from "../local_workspace/types";
+import {
+  loadWorkspaceFromIDB,
+  saveWorkspaceToIDB,
+} from "../local_workspace/workspaceStore";
 
 interface LoadedWorkspace {
   characters: LocalCharacter[];
@@ -54,8 +54,19 @@ export function useLocalPersistence(
         onExternalWipe();
       } else {
         loadWorkspaceFromIDB()
-          .then((loaded) => onExternalWrite(loaded))
-          .catch(() => {});
+          .then((loaded) => {
+            saveEpoch.current += 1;
+            lastSaved.current = JSON.stringify({
+              characters: loaded.characters,
+              threads: loaded.threads,
+              branches: loaded.branches,
+            });
+            setStorageError(null);
+            onExternalWrite(loaded);
+          })
+          .catch(() => {
+            setStorageError("load-failed");
+          });
       }
     });
   }, [ready, onExternalWipe, onExternalWrite]);
