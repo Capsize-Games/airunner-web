@@ -54,6 +54,9 @@ function sanitizeCharacter(raw: unknown, idx: number): LocalCharacter | null {
         ? item.createdAt
         : new Date().toISOString(),
     isStarter: Boolean(item.isStarter),
+    ...(typeof item.voiceId === "string" && item.voiceId.trim()
+      ? { voiceId: item.voiceId.slice(0, 120) }
+      : {}),
   };
 }
 
@@ -64,15 +67,19 @@ function sanitizeThreadList(raw: unknown, charId: string): LocalMessage[] {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
     const msg = entry as Record<string, unknown>;
     if (typeof msg.content !== "string") return;
+    const clean = msg.content.slice(0, 32000);
+    const reasoning =
+      typeof msg.reasoning === "string" ? msg.reasoning.slice(0, 16000) : "";
     out.push({
       id: safeId(msg.id, `imp-${charId}`, idx),
       role: msg.role === "user" ? "user" : "assistant",
-      content: msg.content,
+      content: clean,
       createdAt:
         typeof msg.createdAt === "string" && msg.createdAt
           ? msg.createdAt
           : new Date().toISOString(),
       error: Boolean(msg.error),
+      ...(reasoning ? { reasoning } : {}),
     });
   });
   return out;

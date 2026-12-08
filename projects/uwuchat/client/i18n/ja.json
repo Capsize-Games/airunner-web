@@ -1004,6 +1004,49 @@
       "default_tagline": "カスタムAIコンパニオン",
       "default_prompt": "あなたは{{name}}です。創作エンターテインメント向けの親しみやすいAIキャラクターとして振る舞ってください。",
       "default_greeting": "こんにちは！私は{{name}}。今日はどんなお話をしようか？"
+    },
+    "voice": {
+      "mic_btn": "マイク",
+      "stop_btn": "停止",
+      "play_btn": "読み上げ",
+      "auto_read": "自動読み上げ",
+      "browser_tag": "ブラウザ音声",
+      "mic_denied": "マイクが拒否されました。",
+      "stt_failed": "音声認識に失敗しました。",
+      "empty_transcript": "何も聞き取れませんでした。",
+      "tts_failed": "再生に失敗しました。"
+    },
+    "attach": {
+      "pick_btn": "添付",
+      "pick_title": "画像やファイルを添付",
+      "remove": "{name}を外す",
+      "rejected": "添付は拒否されました。",
+      "image_alt": "添付画像",
+      "non_vision_warn": "このモデルは画像を見られません。テキストを送信しました。"
+    },
+    "art": {
+      "generate_btn": "画像生成",
+      "generate_title": "ローカルエンジンで画像生成",
+      "ready_note": "画像の準備ができました。",
+      "failed": "画像生成に失敗しました。",
+      "airunner_only": "画像生成にはローカルAI Runnerが必要です。",
+      "default_prompt": "居心地のよい天文台、柔らかな光"
+    },
+    "ux": {
+      "jump_latest": "最新へ移動",
+      "copy_code": "コードをコピー",
+      "copied": "コピー済み",
+      "show_thinking": "思考を表示",
+      "persona_btn": "ペルソナ",
+      "persona_title": "あなたのペルソナ",
+      "persona_desc": "任意の名前・代名詞。ブラウザのみに保存。",
+      "persona_name": "表示名",
+      "persona_pronouns": "代名詞",
+      "persona_note": "メモ",
+      "theme_btn": "テーマ",
+      "wipe_title": "ローカルデータを消去しますか?",
+      "clear_title": "スレッドをクリアしますか?",
+      "clear_body": "メッセージを削除します。キャラクターは残ります。"
     }
   }
 }

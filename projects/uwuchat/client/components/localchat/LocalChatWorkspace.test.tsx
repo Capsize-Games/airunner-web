@@ -84,7 +84,6 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
   it("keeps localStorage strictly empty after Wipe", async () => {
     const user = userEvent.setup();
     seedConsent();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     render(
       <MemoryRouter>
         <LocalChatWorkspace />
@@ -92,6 +91,9 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
     );
     expect(estimateBrowserUwUChatBytes().bytes).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: /^Wipe$/i }));
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    const wipeBtns = screen.getAllByRole("button", { name: /^Wipe$/i });
+    await user.click(wipeBtns[wipeBtns.length - 1]);
     expect(estimateBrowserUwUChatBytes().bytes).toBe(0);
     expect(window.localStorage.getItem("uwuchat_local_v1_characters")).toBeNull();
     expect(window.localStorage.getItem("uwuchat_local_v1_threads")).toBeNull();

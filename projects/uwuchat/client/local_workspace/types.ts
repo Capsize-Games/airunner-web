@@ -18,7 +18,14 @@ export interface LocalCharacter {
   temperature: number;
   createdAt: string;
   isStarter?: boolean;
+  voiceId?: string;
+  avatarBlobId?: string;
 }
+
+export type MessagePart =
+  | { kind: "text"; text: string }
+  | { kind: "image"; blobId: string; mime: string; name?: string }
+  | { kind: "file"; blobId: string; name: string; mime: string };
 
 export interface LocalMessage {
   id: string;
@@ -26,7 +33,18 @@ export interface LocalMessage {
   content: string;
   createdAt: string;
   error?: boolean;
+  reasoning?: string;
+  parts?: MessagePart[];
+  updatedAt?: string;
 }
+
+export interface UserPersona {
+  displayName: string;
+  pronouns: string;
+  note: string;
+}
+
+export type VoiceState = "idle" | "listening" | "thinking" | "speaking";
 
 export interface LocalConsent {
   accepted: boolean;
