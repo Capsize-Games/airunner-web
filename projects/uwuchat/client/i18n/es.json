@@ -1116,6 +1116,49 @@
       "delete_btn": "Eliminar",
       "close_btn": "Cerrar",
       "add_failed": "No se pudo guardar ese dato."
+    },
+    "voice": {
+      "mic_btn": "Mic",
+      "stop_btn": "Detener",
+      "play_btn": "Leer en voz alta",
+      "auto_read": "Lectura auto",
+      "browser_tag": "voz del navegador",
+      "mic_denied": "Micrófono denegado. Permite el acceso e inténtalo de nuevo.",
+      "stt_failed": "Falló el reconocimiento de voz.",
+      "empty_transcript": "No se escuchó nada.",
+      "tts_failed": "Falló la reproducción."
+    },
+    "attach": {
+      "pick_btn": "Adjuntar",
+      "pick_title": "Adjuntar imágenes o archivos",
+      "remove": "Quitar {name}",
+      "rejected": "Adjunto rechazado.",
+      "image_alt": "Imagen adjunta",
+      "non_vision_warn": "Este modelo no ve imágenes; se envió el texto."
+    },
+    "art": {
+      "generate_btn": "Imaginar",
+      "generate_title": "Generar imagen con el motor local",
+      "ready_note": "Imagen lista y adjunta.",
+      "failed": "Falló la generación.",
+      "airunner_only": "La generación necesita el motor AI Runner local.",
+      "default_prompt": "observatorio acogedor, luz suave"
+    },
+    "ux": {
+      "jump_latest": "Ir a lo último",
+      "copy_code": "Copiar código",
+      "copied": "Copiado",
+      "show_thinking": "Ver razonamiento",
+      "persona_btn": "Persona",
+      "persona_title": "Tu persona",
+      "persona_desc": "Nombre y pronombres opcionales, solo locales.",
+      "persona_name": "Nombre visible",
+      "persona_pronouns": "Pronombres",
+      "persona_note": "Nota",
+      "theme_btn": "Tema",
+      "wipe_title": "¿Borrar datos locales?",
+      "clear_title": "¿Vaciar hilo?",
+      "clear_body": "¿Eliminar mensajes? El personaje queda."
     }
   }
 }

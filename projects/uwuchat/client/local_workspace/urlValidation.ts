@@ -48,7 +48,7 @@ export function validateDirectOrigin(
   rawUrl: string,
 ): string {
   if (kind === "openrouter") {
-    return new URL(DEFAULT_ENDPOINTS.openrouter).origin;
+    throw new Error("OpenRouter uses the hosted API origin.");
   }
   return parseDirectUrl(kind, rawUrl).origin;
 }

@@ -2,7 +2,9 @@ import type { MemoryFact, ThreadSummary } from "./types";
 
 export type { MemoryFact, ThreadSummary };
 
-export { KEY_MEMORIES, KEY_SUMMARIES } from "./storageKeys";
+import { KEY_MEMORIES, KEY_SUMMARIES } from "./storageKeys";
+
+export { KEY_MEMORIES, KEY_SUMMARIES };
 
 const MAX_FACT_CHARS = 2000;
 const MAX_FACTS_PER_CHARACTER = 500;

@@ -1311,6 +1311,49 @@
       "delete_btn": "Delete",
       "close_btn": "Close",
       "add_failed": "Could not save that fact."
+    },
+    "voice": {
+      "mic_btn": "Mic",
+      "stop_btn": "Stop",
+      "play_btn": "Read aloud",
+      "auto_read": "Auto-read",
+      "browser_tag": "browser voice",
+      "mic_denied": "Microphone permission denied. Allow mic access and try again.",
+      "stt_failed": "Speech recognition failed. Try again.",
+      "empty_transcript": "Heard nothing to transcribe.",
+      "tts_failed": "Speech playback failed."
+    },
+    "attach": {
+      "pick_btn": "Attach",
+      "pick_title": "Attach images or files",
+      "remove": "Remove {name}",
+      "rejected": "Attachment rejected.",
+      "image_alt": "Attached image",
+      "non_vision_warn": "This model cannot see images locally; text was sent and images were kept as thumbnails."
+    },
+    "art": {
+      "generate_btn": "Imagine",
+      "generate_title": "Generate an image with local art engine",
+      "ready_note": "Image ready and attached below. Send to share it in chat.",
+      "failed": "Image generation failed.",
+      "airunner_only": "Image generation needs the local AI Runner engine.",
+      "default_prompt": "a cozy observatory viewport, soft light"
+    },
+    "ux": {
+      "jump_latest": "Jump to latest",
+      "copy_code": "Copy code",
+      "copied": "Copied",
+      "show_thinking": "Show thinking",
+      "persona_btn": "Persona",
+      "persona_title": "Your persona",
+      "persona_desc": "Optional name, pronouns, and note shared with the character. Stored only in this browser.",
+      "persona_name": "Display name",
+      "persona_pronouns": "Pronouns",
+      "persona_note": "Note",
+      "theme_btn": "Theme",
+      "wipe_title": "Wipe all local data?",
+      "clear_title": "Clear this thread?",
+      "clear_body": "Remove all messages in this conversation? The character stays."
     }
   }
 }

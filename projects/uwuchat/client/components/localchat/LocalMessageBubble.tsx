@@ -13,6 +13,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkMath from "remark-math";
+import { formatMessageTime } from "../../local_workspace/timeDividers";
 import { messageText } from "../../local_workspace/types";
 import type { LocalCharacter, LocalMessage } from "../../local_workspace/types";
 import CharacterAvatar from "./CharacterAvatar";
@@ -29,6 +30,10 @@ interface Props {
   onDelete: (id: string) => void;
   onRetry: (id: string) => void;
   onRegenerate: (id: string) => void;
+  locale?: string;
+  attachmentUrls?: Record<string, string>;
+  onSpeak?: (text: string) => void;
+  speaking?: boolean;
 }
 
 const MATH_SANITIZE_SCHEMA = {
@@ -59,6 +64,37 @@ function SafeExternalLink({
   );
 }
 
+function CopyButton({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className={styles.ghostBtn}
+      aria-label={t("localChat.ux.copy_code")}
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1200);
+        });
+      }}
+    >
+      {done ? t("localChat.ux.copied") : t("localChat.ux.copy_code")}
+    </button>
+  );
+}
+
+function Reasoning({ text }: { text: string }) {
+  const { t } = useTranslation();
+  if (!text.trim()) return null;
+  return (
+    <details className={styles.reasoning}>
+      <summary>{t("localChat.ux.show_thinking")}</summary>
+      <div className={styles.reasoningBody}>{text}</div>
+    </details>
+  );
+}
+
 function highlightPlainText(text: string, query: string): ReactNode {
   const needle = query.trim().slice(0, 200).toLowerCase();
   if (!needle) return text;
@@ -79,7 +115,7 @@ function highlightPlainText(text: string, query: string): ReactNode {
 }
 
 export default function LocalMessageBubble(props: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { message } = props;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -106,11 +142,14 @@ export default function LocalMessageBubble(props: Props) {
   };
 
   const body = messageText(message);
+  const images = message.parts.filter((p) => p.kind === "image");
+  const time = formatMessageTime(message.createdAt, props.locale ?? i18n.language);
   return (
     <div className={rowClass} id={`msg-${message.id}`}>
       {!isUser && <CharacterAvatar character={props.character} />}
       <div style={{ minWidth: 0 }}>
         <div className={bubbleClass} role={message.error ? "alert" : undefined}>
+          {!isUser && <Reasoning text={message.reasoning ?? ""} />}
           {editing ? (
             <div>
               <textarea
@@ -143,11 +182,43 @@ export default function LocalMessageBubble(props: Props) {
             <ReactMarkdown
               remarkPlugins={[...GFM_PLUGINS, remarkMath]}
               rehypePlugins={[[rehypeSanitize, MATH_SANITIZE_SCHEMA], rehypeKatex]}
-              components={{ a: SafeExternalLink }}
+              components={{
+                a: SafeExternalLink,
+                pre: ({ children }) => (
+                  <div>
+                    <pre>{children}</pre>
+                    <CopyButton text={body} />
+                  </div>
+                ),
+              }}
             >
               {body || "…"}
             </ReactMarkdown>
           )}
+          {images.map((p) =>
+            p.kind === "image" && props.attachmentUrls?.[p.blobId] ? (
+              <img
+                key={p.blobId}
+                src={props.attachmentUrls[p.blobId]}
+                alt={p.name ?? t("localChat.attach.image_alt")}
+                className={styles.attachedImage}
+              />
+            ) : null,
+          )}
+          <div className={styles.msgMeta}>
+            {time && <time className={styles.msgTime}>{time}</time>}
+            {!isUser && !message.error && props.onSpeak && (
+              <button
+                type="button"
+                className={styles.ghostBtn}
+                onClick={() => props.onSpeak?.(body)}
+              >
+                {props.speaking
+                  ? t("localChat.voice.stop_btn")
+                  : t("localChat.voice.play_btn")}
+              </button>
+            )}
+          </div>
         </div>
         {!editing && (
           <div className={styles.msgActions}>

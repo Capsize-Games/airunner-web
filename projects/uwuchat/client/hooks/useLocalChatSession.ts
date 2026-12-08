@@ -4,9 +4,11 @@ import {
   persistRollingSummary,
 } from "../local_workspace/assembledChat";
 import { detectCrisisTheme } from "../local_workspace/crisisDetector";
+import { buildChatMessages } from "../local_workspace/chatPayload";
 import {
   streamDirectChat,
   type DirectChatMessage,
+  type VisionImageInput,
 } from "../local_workspace/directChatClient";
 import { messageText } from "../local_workspace/types";
 import type {
@@ -29,6 +31,10 @@ interface SessionOpts {
   regenerateFrom: (charId: string, msgId: string) => void;
   onCrisis: () => void;
   requestFailedText: string;
+  personaBlock?: string;
+  visionImages?: VisionImageInput[];
+  visionCapable?: boolean;
+  onAssistantReply?: (text: string, reasoning: string) => void;
 }
 
 function settleReply(
@@ -83,32 +89,70 @@ export function useLocalChatSession(opts: SessionOpts) {
           ),
         );
       };
-      let preparedMessages: DirectChatMessage[] | undefined;
+      let preparedMessages:
+        | Array<DirectChatMessage | Record<string, unknown>>
+        | undefined;
       try {
-        preparedMessages = buildAssembledContext({
+        const assembled = buildAssembledContext({
           character: char,
           history,
           provider: opts.provider,
+          persona: opts.personaBlock,
         }).messages;
+        const visionList = opts.visionImages ?? [];
+        if (
+          visionList.length > 0 &&
+          opts.visionCapable &&
+          opts.provider.kind !== "airunner"
+        ) {
+          const systems = assembled.filter((m) => m.role === "system");
+          const tail = buildChatMessages(
+            "",
+            "",
+            history,
+            visionList,
+            true,
+            false,
+          );
+          preparedMessages = [...systems, ...tail];
+        } else {
+          preparedMessages = assembled;
+        }
       } catch {
         preparedMessages = undefined;
       }
       try {
+        const onTokenWithReason = Object.assign(updateAcc, {
+          reasoning: "",
+        });
         const full = await streamDirectChat({
           config: opts.provider,
           character: char,
           history,
           preparedMessages,
           signal: controller.signal,
-          onToken: updateAcc,
+          onToken: onTokenWithReason,
+          onReasoning: (acc) => {
+            opts.setThreadMessages(char.id, (prev) =>
+              prev.map((m) =>
+                m.id === replyId ? { ...m, reasoning: acc } : m,
+              ),
+            );
+          },
+          personaBlock: opts.personaBlock,
+          visionImages: opts.visionImages,
+          visionCapable: opts.visionCapable,
         });
-        if (controller.signal.aborted && !full.trim()) {
+        const reasoning =
+          (onTokenWithReason as { reasoning?: string }).reasoning ?? "";
+        if (controller.signal.aborted && !full.trim() && !reasoning.trim()) {
           opts.setThreadMessages(char.id, (prev) =>
             prev.filter((m) => m.id !== replyId),
           );
           return;
         }
-        if (detectCrisisTheme(full)) opts.onCrisis();
+        if (detectCrisisTheme(`${full}\n${reasoning}`)) opts.onCrisis();
+        opts.onAssistantReply?.(full, reasoning);
         persistRollingSummary({
           character: char,
           finalHistory: [
@@ -117,6 +161,7 @@ export function useLocalChatSession(opts: SessionOpts) {
               id: replyId,
               role: "assistant",
               parts: [{ kind: "text", text: full }],
+              reasoning: reasoning || undefined,
               createdAt: new Date().toISOString(),
             },
           ],
@@ -197,5 +242,13 @@ export function useLocalChatSession(opts: SessionOpts) {
     [opts, runGeneration, streaming],
   );
 
-  return { streaming, stop, send, regenerateLast, retryMessage, regenerateFromMsg };
+  return {
+    streaming,
+    stop,
+    send,
+    generate: runGeneration,
+    regenerateLast,
+    retryMessage,
+    regenerateFromMsg,
+  };
 }

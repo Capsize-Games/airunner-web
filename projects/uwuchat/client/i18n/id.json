@@ -1116,6 +1116,49 @@
       "delete_btn": "Hapus",
       "close_btn": "Tutup",
       "add_failed": "Fakta itu tidak dapat disimpan."
+    },
+    "voice": {
+      "mic_btn": "Mik",
+      "stop_btn": "Berhenti",
+      "play_btn": "Bacakan",
+      "auto_read": "Baca otomatis",
+      "browser_tag": "suara browser",
+      "mic_denied": "Izin mikrofon ditolak.",
+      "stt_failed": "Pengenalan suara gagal.",
+      "empty_transcript": "Tidak terdengar apa pun.",
+      "tts_failed": "Pemutaran gagal."
+    },
+    "attach": {
+      "pick_btn": "Lampirkan",
+      "pick_title": "Lampirkan gambar atau berkas",
+      "remove": "Hapus {name}",
+      "rejected": "Lampiran ditolak.",
+      "image_alt": "Gambar terlampir",
+      "non_vision_warn": "Model ini tidak melihat gambar; teks dikirim."
+    },
+    "art": {
+      "generate_btn": "Imajinasi",
+      "generate_title": "Buat gambar dengan mesin lokal",
+      "ready_note": "Gambar siap dan terlampir.",
+      "failed": "Pembuatan gambar gagal.",
+      "airunner_only": "Perlu mesin AI Runner lokal.",
+      "default_prompt": "observatorium nyaman, cahaya lembut"
+    },
+    "ux": {
+      "jump_latest": "Ke terbaru",
+      "copy_code": "Salin kode",
+      "copied": "Disalin",
+      "show_thinking": "Lihat pemikiran",
+      "persona_btn": "Persona",
+      "persona_title": "Personamu",
+      "persona_desc": "Nama dan kata ganti opsional, hanya lokal.",
+      "persona_name": "Nama tampil",
+      "persona_pronouns": "Kata ganti",
+      "persona_note": "Catatan",
+      "theme_btn": "Tema",
+      "wipe_title": "Hapus semua data lokal?",
+      "clear_title": "Bersihkan utas?",
+      "clear_body": "Hapus semua pesan? Karakter tetap ada."
     }
   }
 }

@@ -34,6 +34,7 @@ import {
 } from "../local_workspace/workspaceStore";
 import type {
   LocalCharacter,
+  LocalConsent,
   LocalMessage,
   LocalProviderConfig,
 } from "../local_workspace/types";

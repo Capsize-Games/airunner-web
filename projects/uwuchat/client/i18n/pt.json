@@ -1116,6 +1116,49 @@
       "delete_btn": "Excluir",
       "close_btn": "Fechar",
       "add_failed": "Não foi possível salvar esse fato."
+    },
+    "voice": {
+      "mic_btn": "Mic",
+      "stop_btn": "Parar",
+      "play_btn": "Ler em voz alta",
+      "auto_read": "Leitura auto",
+      "browser_tag": "voz do navegador",
+      "mic_denied": "Microfone negado. Permita o acesso.",
+      "stt_failed": "Falha no reconhecimento de voz.",
+      "empty_transcript": "Nada para transcrever.",
+      "tts_failed": "Falha na reprodução."
+    },
+    "attach": {
+      "pick_btn": "Anexar",
+      "pick_title": "Anexar imagens ou arquivos",
+      "remove": "Remover {name}",
+      "rejected": "Anexo rejeitado.",
+      "image_alt": "Imagem anexada",
+      "non_vision_warn": "Este modelo não vê imagens; o texto foi enviado."
+    },
+    "art": {
+      "generate_btn": "Imaginar",
+      "generate_title": "Gerar imagem com o motor local",
+      "ready_note": "Imagem pronta e anexada.",
+      "failed": "Falha na geração.",
+      "airunner_only": "A geração precisa do AI Runner local.",
+      "default_prompt": "observatório aconchegante, luz suave"
+    },
+    "ux": {
+      "jump_latest": "Ir para o mais recente",
+      "copy_code": "Copiar código",
+      "copied": "Copiado",
+      "show_thinking": "Ver raciocínio",
+      "persona_btn": "Persona",
+      "persona_title": "Sua persona",
+      "persona_desc": "Nome e pronomes opcionais, só locais.",
+      "persona_name": "Nome visível",
+      "persona_pronouns": "Pronomes",
+      "persona_note": "Nota",
+      "theme_btn": "Tema",
+      "wipe_title": "Apagar dados locais?",
+      "clear_title": "Limpar conversa?",
+      "clear_body": "Remover mensagens? O personagem fica."
     }
   }
 }

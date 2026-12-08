@@ -1123,6 +1123,49 @@
       "delete_btn": "Löschen",
       "close_btn": "Schließen",
       "add_failed": "Dieser Fakt konnte nicht gespeichert werden."
+    },
+    "voice": {
+      "mic_btn": "Mikro",
+      "stop_btn": "Stopp",
+      "play_btn": "Vorlesen",
+      "auto_read": "Auto-Vorlesen",
+      "browser_tag": "Browser-Stimme",
+      "mic_denied": "Mikrofon verweigert. Zugriff erlauben und erneut versuchen.",
+      "stt_failed": "Spracherkennung fehlgeschlagen.",
+      "empty_transcript": "Nichts zum Transkribieren gehört.",
+      "tts_failed": "Wiedergabe fehlgeschlagen."
+    },
+    "attach": {
+      "pick_btn": "Anhang",
+      "pick_title": "Bilder oder Dateien anhängen",
+      "remove": "{name} entfernen",
+      "rejected": "Anhang abgelehnt.",
+      "image_alt": "Angehängtes Bild",
+      "non_vision_warn": "Dieses Modell sieht keine Bilder; Text wurde gesendet."
+    },
+    "art": {
+      "generate_btn": "Bild",
+      "generate_title": "Bild mit lokaler Engine erzeugen",
+      "ready_note": "Bild bereit und angehängt.",
+      "failed": "Bilderzeugung fehlgeschlagen.",
+      "airunner_only": "Bilderzeugung braucht die lokale AI-Runner-Engine.",
+      "default_prompt": "gemütliches Observatorium, weiches Licht"
+    },
+    "ux": {
+      "jump_latest": "Zum Neuesten",
+      "copy_code": "Code kopieren",
+      "copied": "Kopiert",
+      "show_thinking": "Denken zeigen",
+      "persona_btn": "Persona",
+      "persona_title": "Deine Persona",
+      "persona_desc": "Optionaler Name und Pronomen, nur lokal gespeichert.",
+      "persona_name": "Anzeigename",
+      "persona_pronouns": "Pronomen",
+      "persona_note": "Notiz",
+      "theme_btn": "Design",
+      "wipe_title": "Alle lokalen Daten löschen?",
+      "clear_title": "Thread leeren?",
+      "clear_body": "Alle Nachrichten entfernen? Der Charakter bleibt."
     }
   }
 }

@@ -94,7 +94,6 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
   it("keeps zero footprint after Wipe across IDB + storage", async () => {
     const user = userEvent.setup();
     seedConsent();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     render(
       <MemoryRouter>
         <LocalChatWorkspace />
@@ -104,6 +103,9 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
       expect((await estimateBrowserUwUChatBytes()).bytes).toBeGreaterThan(0);
     });
     await user.click(screen.getByRole("button", { name: /^Wipe$/i }));
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    const wipeBtns = screen.getAllByRole("button", { name: /^Wipe$/i });
+    await user.click(wipeBtns[wipeBtns.length - 1]);
     await waitFor(async () => {
       expect(await estimateBrowserUwUChatBytes()).toEqual({
         bytes: 0,
@@ -144,7 +146,6 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
   it("restores the starter greeting when the greeting is deleted", async () => {
     const user = userEvent.setup();
     seedConsent();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     render(
       <MemoryRouter>
         <LocalChatWorkspace />
@@ -154,6 +155,9 @@ describe("LocalChatWorkspace (zero-account localStorage mode)", () => {
       /Everything we talk about stays/i,
     );
     await user.click(screen.getByTitle("Delete"));
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    const delBtns = screen.getAllByRole("button", { name: /^Delete$/i });
+    await user.click(delBtns[delBtns.length - 1]);
     expect(
       await within(screen.getByLabelText("Conversation")).findByText(
         /Everything we talk about stays/i,

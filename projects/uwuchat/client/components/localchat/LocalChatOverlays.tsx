@@ -39,6 +39,11 @@ export default function LocalChatOverlays(props: Props) {
       {props.charModalOpen && (
         <CharacterModal
           editing={props.charModalEditing}
+          provider={props.provider}
+          providerReady={
+            props.provider.kind !== "openrouter" ||
+            Boolean(props.provider.apiKey.trim())
+          }
           onClose={props.onCloseCharModal}
           onSave={(data) => props.onSaveCharacter(props.charModalEditing, data)}
           onDelete={

@@ -1116,6 +1116,49 @@
       "delete_btn": "삭제",
       "close_btn": "닫기",
       "add_failed": "그 기억을 저장하지 못했습니다."
+    },
+    "voice": {
+      "mic_btn": "마이크",
+      "stop_btn": "중지",
+      "play_btn": "읽어주기",
+      "auto_read": "자동 읽기",
+      "browser_tag": "브라우저 음성",
+      "mic_denied": "마이크 권한이 거부되었습니다.",
+      "stt_failed": "음성 인식 실패.",
+      "empty_transcript": "들을 수 있는 내용이 없습니다.",
+      "tts_failed": "재생 실패."
+    },
+    "attach": {
+      "pick_btn": "첨부",
+      "pick_title": "이미지나 파일 첨부",
+      "remove": "{name} 제거",
+      "rejected": "첨부가 거부되었습니다.",
+      "image_alt": "첨부 이미지",
+      "non_vision_warn": "이 모델은 이미지를 볼 수 없습니다. 텍스트가 전송되었습니다."
+    },
+    "art": {
+      "generate_btn": "상상",
+      "generate_title": "로컬 엔진으로 이미지 생성",
+      "ready_note": "이미지가 준비되어 첨부되었습니다.",
+      "failed": "이미지 생성 실패.",
+      "airunner_only": "이미지 생성에는 로컬 AI Runner가 필요합니다.",
+      "default_prompt": "아늑한 전망대, 부드러운 빛"
+    },
+    "ux": {
+      "jump_latest": "최신으로 이동",
+      "copy_code": "코드 복사",
+      "copied": "복사됨",
+      "show_thinking": "생각 보기",
+      "persona_btn": "페르소나",
+      "persona_title": "내 페르소나",
+      "persona_desc": "선택 이름·대명사, 이 브라우저에만 저장.",
+      "persona_name": "표시 이름",
+      "persona_pronouns": "대명사",
+      "persona_note": "메모",
+      "theme_btn": "테마",
+      "wipe_title": "로컬 데이터를 지울까요?",
+      "clear_title": "스레드를 지울까요?",
+      "clear_body": "메시지를 삭제합니다. 캐릭터는 유지됩니다."
     }
   }
 }

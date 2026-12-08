@@ -17,6 +17,7 @@ export function buildAssembledContext(params: {
   character: LocalCharacter;
   history: LocalMessage[];
   provider: LocalProviderConfig;
+  persona?: string;
 }): ReturnType<typeof assembleContext> {
   const { character, history, provider } = params;
   const facts = listFacts(character.id);
@@ -31,6 +32,7 @@ export function buildAssembledContext(params: {
   return assembleContext({
     character,
     history,
+    persona: params.persona,
     pinnedFacts,
     retrievedFacts: retrieved,
     summary: summary?.summary,

@@ -146,6 +146,14 @@ export interface ThreadSummary {
   updatedAt: string;
 }
 
+export interface UserPersona {
+  displayName: string;
+  pronouns: string;
+  note: string;
+}
+
+export type VoiceState = "idle" | "listening" | "thinking" | "speaking";
+
 export interface LocalConsent {
   accepted: boolean;
   acceptedAt: string;

@@ -9,6 +9,8 @@ import {
 import { fetchModelCapabilities } from "./modelCapabilities";
 import { messageText } from "./types";
 import { validateDirectBaseUrl } from "./urlValidation";
+import { buildChatMessages, type VisionImageInput } from "./chatPayload";
+import { parseDeltaChunk, splitReasoningContent } from "./reasoning";
 import type {
   DirectProbeResult,
   LocalCharacter,
@@ -18,32 +20,8 @@ import type {
 
 export { validateDirectBaseUrl };
 export type { DirectChatMessage };
-
-function parseDeltaContent(line: string): { text: string; done: boolean } {
-  const trimmed = line.trim();
-  if (!trimmed.startsWith("data:")) return { text: "", done: false };
-  const payload = trimmed.slice(5).trim();
-  if (!payload) return { text: "", done: false };
-  if (payload === "[DONE]") return { text: "", done: true };
-  try {
-    const json = JSON.parse(payload) as {
-      error?: { message?: string };
-      choices?: Array<{
-        delta?: { content?: string };
-        message?: { content?: string };
-      }>;
-    };
-    if (json.error?.message) {
-      throw new Error(json.error.message);
-    }
-    const choice = json.choices?.[0];
-    const text = choice?.delta?.content ?? choice?.message?.content ?? "";
-    return { text, done: false };
-  } catch (err) {
-    if (err instanceof Error && !err.message.includes("JSON")) throw err;
-    return { text: "", done: false };
-  }
-}
+export { parseDeltaChunk, splitReasoningContent };
+export type { VisionImageInput };
 
 export function buildDirectChatMessages(params: {
   character: LocalCharacter;
@@ -123,11 +101,15 @@ export async function streamDirectChat(params: {
   config: LocalProviderConfig;
   character: LocalCharacter;
   history: LocalMessage[];
-  preparedMessages?: DirectChatMessage[];
+  preparedMessages?: Array<DirectChatMessage | Record<string, unknown>>;
   signal?: AbortSignal;
   onToken: (accumulated: string) => void;
+  onReasoning?: (accumulated: string) => void;
+  personaBlock?: string;
+  visionImages?: VisionImageInput[];
+  visionCapable?: boolean;
 }): Promise<string> {
-  const { config, character, history, signal, onToken } = params;
+  const { config, character, history, signal, onToken, onReasoning } = params;
   if (config.kind === "openrouter" && !config.apiKey.trim()) {
     throw new Error(
       "Add your OpenRouter API key (or connect your local AI Runner engine) " +
@@ -135,7 +117,15 @@ export async function streamDirectChat(params: {
     );
   }
   const messages =
-    params.preparedMessages ?? buildDirectChatMessages({ character, history });
+    params.preparedMessages ??
+    buildChatMessages(
+      character.systemPrompt,
+      params.personaBlock ?? "",
+      history,
+      params.visionImages ?? [],
+      params.visionCapable ?? false,
+      config.kind === "airunner",
+    );
   const url = `${normalizedBaseUrl(config)}/chat/completions`;
   let res: Response;
   try {
@@ -159,16 +149,43 @@ export async function streamDirectChat(params: {
   const contentType = res.headers.get("content-type") ?? "";
   if (!res.body || contentType.includes("application/json")) {
     const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      choices?: Array<{
+        message?: {
+          content?: string;
+          reasoning?: string;
+          reasoning_content?: string;
+        };
+      }>;
     };
-    const text = data.choices?.[0]?.message?.content ?? "";
-    onToken(text);
-    return text;
+    const rawText = data.choices?.[0]?.message?.content ?? "";
+    const rawReason =
+      data.choices?.[0]?.message?.reasoning ??
+      data.choices?.[0]?.message?.reasoning_content ??
+      "";
+    const split = splitReasoningContent(rawText);
+    const reasoning = [rawReason, split.reasoning].filter(Boolean).join("\n");
+    if (reasoning && onReasoning) onReasoning(reasoning);
+    onToken(split.clean);
+    (onToken as { reasoning?: string }).reasoning = reasoning;
+    return split.clean;
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let accumulated = "";
+  let accumulatedReasoning = "";
+  const pushThinking = (value: string): void => {
+    if (!value) return;
+    accumulatedReasoning += value;
+    if (onReasoning) onReasoning(accumulatedReasoning);
+  };
+  const finishStream = (text: string, reasoning: string): string => {
+    const split = splitReasoningContent(text);
+    const merged = [reasoning, split.reasoning].filter(Boolean).join("\n");
+    if (split.clean !== text) onToken(split.clean);
+    (onToken as { reasoning?: string }).reasoning = merged;
+    return split.clean;
+  };
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -177,13 +194,23 @@ export async function streamDirectChat(params: {
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() ?? "";
       for (const line of lines) {
-        const parsed = parseDeltaContent(line);
-        if (parsed.text) onToken((accumulated += parsed.text));
-        if (parsed.done) return accumulated;
+        const parsed = parseDeltaChunk(line);
+        if (parsed.text) {
+          const split = splitReasoningContent(parsed.text);
+          if (split.reasoning) pushThinking(split.reasoning);
+          if (split.clean) onToken((accumulated += split.clean));
+        }
+        if (parsed.reasoning) pushThinking(parsed.reasoning);
+        if (parsed.done) return finishStream(accumulated, accumulatedReasoning);
       }
     }
-    const last = buffer.trim() ? parseDeltaContent(buffer) : null;
-    if (last?.text) onToken((accumulated += last.text));
+    const last = buffer.trim() ? parseDeltaChunk(buffer) : null;
+    if (last?.text) {
+      const split = splitReasoningContent(last.text);
+      if (split.reasoning) pushThinking(split.reasoning);
+      if (split.clean) onToken((accumulated += split.clean));
+    }
+    if (last?.reasoning) pushThinking(last.reasoning);
   } catch (err) {
     const aborted =
       signal?.aborted ||
@@ -191,5 +218,5 @@ export async function streamDirectChat(params: {
     if (aborted) return accumulated;
     throw err;
   }
-  return accumulated;
+  return finishStream(accumulated, accumulatedReasoning);
 }
