@@ -1,0 +1,119 @@
+/**
+ * matrix.mjs -- provider x capability parity table (issue #25).
+ *
+ * Pure data + evaluation + rendering. No filesystem or network access
+ * here so Vitest can cover every transition with fixtures.
+ */
+
+export const PROVIDERS = ["openrouter", "airunner", "ollama", "localnode"];
+
+export const PROVIDER_LABELS = {
+  airunner: "AIRunner Local",
+  localnode: "Local Node",
+  ollama: "Ollama",
+  openrouter: "OpenRouter BYOK",
+};
+
+export const STATUSES = ["pass", "fail", "not-run"];
+
+/**
+ * Row definitions. `kind` is "live" (needs a reachable endpoint),
+ * "static" (decided from repo source evidence) or "gate"
+ * (cross-cutting check, provider-independent).
+ */
+export const ROW_DEFS = [
+  { key: "send-stream/openrouter", capability: "send-stream", provider: "openrouter", kind: "live" },
+  { key: "send-stream/airunner", capability: "send-stream", provider: "airunner", kind: "live" },
+  { key: "send-stream/ollama", capability: "send-stream", provider: "ollama", kind: "live" },
+  { key: "reasoning-trace/openrouter", capability: "reasoning-trace", provider: "openrouter", kind: "static" },
+  { key: "reasoning-trace/airunner", capability: "reasoning-trace", provider: "airunner", kind: "static" },
+  { key: "reasoning-trace/ollama", capability: "reasoning-trace", provider: "ollama", kind: "static" },
+  { key: "memory-recall/openrouter", capability: "memory-recall", provider: "openrouter", kind: "static" },
+  { key: "memory-recall/airunner", capability: "memory-recall", provider: "airunner", kind: "static" },
+  { key: "memory-recall/ollama", capability: "memory-recall", provider: "ollama", kind: "static" },
+  { key: "image-generate/airunner", capability: "image-generate", provider: "airunner", kind: "live" },
+  { key: "image-generate/openrouter", capability: "image-generate", provider: "openrouter", kind: "static" },
+  { key: "image-generate/ollama", capability: "image-generate", provider: "ollama", kind: "static" },
+  { key: "attachment-vision/openrouter", capability: "attachment-vision", provider: "openrouter", kind: "live" },
+  { key: "attachment-vision/ollama", capability: "attachment-vision", provider: "ollama", kind: "live" },
+  { key: "attachment-vision/airunner", capability: "attachment-vision", provider: "airunner", kind: "static" },
+  { key: "voice-roundtrip/airunner", capability: "voice-roundtrip", provider: "airunner", kind: "live" },
+  { key: "voice-roundtrip/openrouter", capability: "voice-roundtrip", provider: "openrouter", kind: "static" },
+  { key: "voice-roundtrip/ollama", capability: "voice-roundtrip", provider: "ollama", kind: "static" },
+  { key: "tool-search/airunner", capability: "tool-search", provider: "airunner", kind: "static" },
+  { key: "tool-search/openrouter", capability: "tool-search", provider: "openrouter", kind: "static" },
+  { key: "tool-search/ollama", capability: "tool-search", provider: "ollama", kind: "static" },
+  { key: "export-import-merge/client", capability: "export-import-merge", provider: "localnode", kind: "static" },
+  { key: "node-pairing/localnode", capability: "node-pairing", provider: "localnode", kind: "live" },
+  { key: "delta-sync/server", capability: "delta-sync", provider: "localnode", kind: "live" },
+  { key: "dek-unlock-recovery/server", capability: "dek-unlock-recovery", provider: "localnode", kind: "live" },
+];
+
+export const ROW_KEYS = new Set(ROW_DEFS.map((d) => d.key));
+
+/**
+ * Merge raw probe outcomes onto the row table.
+ * Unknown keys, bad statuses and empty details throw (fail closed).
+ */
+export function evaluateRows(outcomes) {
+  if (!Array.isArray(outcomes)) throw new Error("outcomes must be an array");
+  const seen = new Map();
+  for (const o of outcomes) {
+    if (!o || !ROW_KEYS.has(o.key)) throw new Error("unknown matrix row: " + (o && o.key));
+    if (!STATUSES.includes(o.status)) throw new Error("bad status for " + o.key + ": " + o.status);
+    if (typeof o.detail !== "string" || !o.detail.trim()) {
+      throw new Error("empty detail for " + o.key);
+    }
+    if (seen.has(o.key)) throw new Error("duplicate outcome for " + o.key);
+    seen.set(o.key, o);
+  }
+  return ROW_DEFS.map((def) => {
+    const hit = seen.get(def.key);
+    if (hit) return { ...def, status: hit.status, detail: hit.detail };
+    return { ...def, status: "not-run", detail: "no result recorded this run" };
+  });
+}
+
+export function summarize(rows) {
+  const counts = { pass: 0, fail: 0, "not-run": 0 };
+  for (const r of rows) counts[r.status] += 1;
+  return counts;
+}
+
+function esc(cell) {
+  return String(cell).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
+export function renderMarkdown(rows, meta) {
+  const chatProviders = ["openrouter", "airunner", "ollama"];
+  const main = rows.filter((r) => chatProviders.includes(r.provider));
+  const rest = rows.filter((r) => !chatProviders.includes(r.provider));
+  const caps = [];
+  for (const r of main) {
+    if (!caps.includes(r.capability)) caps.push(r.capability);
+  }
+  const lines = [];
+  lines.push("<!-- generated by scripts/uwuchat-parity " + meta.commit + " " + meta.stamp + " -->");
+  lines.push("| Capability | OpenRouter BYOK | AIRunner Local | Ollama |");
+  lines.push("| --- | --- | --- | --- |");
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  for (const cap of caps) {
+    const cells = chatProviders.map((p) => {
+      const row = byKey.get(cap + "/" + p);
+      if (!row) return "n/a";
+      return row.status + "<br>" + esc(row.detail);
+    });
+    lines.push("| " + cap + " | " + cells.join(" | ") + " |");
+  }
+  lines.push("");
+  lines.push("| Server capability | Row | Result |");
+  lines.push("| --- | --- | --- |");
+  for (const row of rest) {
+    const scope = PROVIDER_LABELS[row.provider] || row.provider;
+    lines.push("| " + row.capability + " | " + row.key + " (" + scope + ") | " + row.status + "<br>" + esc(row.detail) + " |");
+  }
+  const counts = summarize(rows);
+  lines.push("");
+  lines.push("Totals: " + counts.pass + " pass, " + counts.fail + " fail, " + counts["not-run"] + " not-run.");
+  return lines.join("\n");
+}
