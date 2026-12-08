@@ -1019,7 +1019,9 @@
       "context_override_label": "Timpa jendela konteks (token, opsional)",
       "context_override_hint": "Kosongkan untuk memakai konteks terdeteksi, atau 8192 bila tak diketahui.",
       "capabilities_title": "Kemampuan model terdeteksi",
-      "capabilities_empty": "Uji koneksi untuk mendeteksi panjang konteks, visi, alat, dan dukungan harga."
+      "capabilities_empty": "Uji koneksi untuk mendeteksi panjang konteks, visi, alat, dan dukungan harga.",
+      "search_endpoint_label": "Endpoint pencarian opsional (HTTPS CORS)",
+      "search_endpoint_desc": "Hanya untuk /search dengan izin. Kosong = pencarian mati."
     },
     "character": {
       "create_title": "Buat Karakter AI",
@@ -1159,6 +1161,38 @@
       "wipe_title": "Hapus semua data lokal?",
       "clear_title": "Bersihkan utas?",
       "clear_body": "Hapus semua pesan? Karakter tetap ada."
+    },
+    "commands": {
+      "list_label": "Perintah garis miring yang tersedia",
+      "unknown_hint": "Perintah tak dikenal — ketik /help. Tidak ada yang dikirim.",
+      "help_title": "Perintah",
+      "search_label": "Pencarian web (hanya endpoint terkonfigurasi)",
+      "image_label": "Buat gambar (mesin lokal)",
+      "remember_label": "Ingat fakta ini",
+      "forget_label": "Lupakan fakta ini",
+      "refused": "Karakter ini tidak diizinkan memakai alat itu.",
+      "no_endpoint": "Belum ada endpoint pencarian. Tambahkan di Provider Setup.",
+      "cors_blocked": "Pencarian diblokir (CORS atau jaringan). Periksa endpoint.",
+      "memory_saved": "Tersimpan.",
+      "memory_forgotten": "Terlupakan."
+    },
+    "sync": {
+      "status_label": "Status sinkronisasi",
+      "last_synced": "Terakhir sinkron: {{when}}",
+      "never": "belum pernah",
+      "pending": "{{count}} perubahan tertunda",
+      "conflicts": "{{count}} konflik",
+      "opt_in_hint": "Sinkron mati. Aktifkan untuk backup terenkripsi atau pairing Local Node.",
+      "enable_btn": "Aktifkan sinkron",
+      "export_encrypted_btn": "Ekspor backup terenkripsi",
+      "import_merge_btn": "Impor & gabung",
+      "passphrase_label": "Frasa sandi backup",
+      "conflict_title": "Konflik sinkron",
+      "keep_mine": "Pertahankan milikku",
+      "keep_theirs": "Pertahankan miliknya",
+      "pair_title": "Pairing Local Node",
+      "pair_code_label": "Kode pairing sekali pakai",
+      "revoke_btn": "Cabut"
     }
   }
 }

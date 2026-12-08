@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Cpu, Globe, Terminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { probeDirectProvider } from "../../local_workspace/directChatClient";
+import { validateSearchEndpoint } from "../../local_workspace/fetchGuard";
 import { DEFAULT_ENDPOINTS, DEFAULT_MODELS } from "../../local_workspace/defaults";
 import type {
   DirectProbeResult,
@@ -45,6 +46,14 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
     config.sessionOnlyKey,
   );
   const [testing, setTesting] = useState(false);
+  const [searchEndpoint, setSearchEndpoint] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem("uwuchat_local_v1_search") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [searchError, setSearchError] = useState("");
   const [probe, setProbe] = useState<DirectProbeResult | null>(null);
   const [copiedKey, setCopiedKey] = useState("");
 
@@ -194,6 +203,27 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
           </p>
         )}
 
+        <label className={styles.field}>
+          <span>{t("localChat.provider.search_endpoint_label")}</span>
+          <input
+            className={styles.input}
+            value={searchEndpoint}
+            placeholder="https://search.example.com/api"
+            onChange={(e) => {
+              setSearchEndpoint(e.target.value);
+              setSearchError("");
+            }}
+          />
+          <span className={styles.modalDesc}>
+            {t("localChat.provider.search_endpoint_desc")}
+          </span>
+        </label>
+        {searchError && (
+          <p role="alert" style={{ fontSize: 13, color: "#fca5a5" }}>
+            {searchError}
+          </p>
+        )}
+
         <div className={styles.modalFooter}>
           <button
             type="button"
@@ -213,6 +243,28 @@ export default function ProviderSetupModal({ config, onSave, onClose }: Props) {
             type="button"
             className={styles.sendBtn}
             onClick={() => {
+              const trimmed = searchEndpoint.trim();
+              if (trimmed) {
+                try {
+                  validateSearchEndpoint(trimmed);
+                } catch (err) {
+                  setSearchError(
+                    err instanceof Error ? err.message : "invalid endpoint",
+                  );
+                  return;
+                }
+                try {
+                  window.localStorage.setItem("uwuchat_local_v1_search", trimmed);
+                } catch {
+                  // Ignore storage exceptions.
+                }
+              } else {
+                try {
+                  window.localStorage.removeItem("uwuchat_local_v1_search");
+                } catch {
+                  // Ignore storage exceptions.
+                }
+              }
               onSave(draft);
               onClose();
             }}

@@ -1019,7 +1019,9 @@
       "context_override_label": "Substituir janela de contexto (tokens, opcional)",
       "context_override_hint": "Vazio usa o contexto detectado, ou 8192 se desconhecido.",
       "capabilities_title": "Capacidades detectadas do modelo",
-      "capabilities_empty": "Teste a conexão para detectar tamanho de contexto, visão, ferramentas e preços."
+      "capabilities_empty": "Teste a conexão para detectar tamanho de contexto, visão, ferramentas e preços.",
+      "search_endpoint_label": "Endpoint de pesquisa opcional (HTTPS com CORS)",
+      "search_endpoint_desc": "Somente para /search com permissão. Vazio = pesquisa desativada."
     },
     "character": {
       "create_title": "Criar Personagem de IA",
@@ -1159,6 +1161,38 @@
       "wipe_title": "Apagar dados locais?",
       "clear_title": "Limpar conversa?",
       "clear_body": "Remover mensagens? O personagem fica."
+    },
+    "commands": {
+      "list_label": "Comandos de barra disponíveis",
+      "unknown_hint": "Comando desconhecido — digite /help. Nada foi enviado.",
+      "help_title": "Comandos",
+      "search_label": "Pesquisa web (somente endpoint configurado)",
+      "image_label": "Gerar imagem (mecanismo local)",
+      "remember_label": "Lembrar este fato",
+      "forget_label": "Esquecer este fato",
+      "refused": "Este personagem não pode usar essa ferramenta.",
+      "no_endpoint": "Sem endpoint de pesquisa. Adicione em Provider Setup.",
+      "cors_blocked": "Pesquisa bloqueada (CORS ou rede). Verifique o endpoint.",
+      "memory_saved": "Salvo.",
+      "memory_forgotten": "Esquecido."
+    },
+    "sync": {
+      "status_label": "Status de sincronização",
+      "last_synced": "Última sincronização: {{when}}",
+      "never": "nunca",
+      "pending": "{{count}} alteração(ões) pendente(s)",
+      "conflicts": "{{count}} conflito(s)",
+      "opt_in_hint": "Sincronização desligada. Ative para backups criptografados ou parear um Local Node.",
+      "enable_btn": "Ativar sincronização",
+      "export_encrypted_btn": "Exportar backup criptografado",
+      "import_merge_btn": "Importar e mesclar",
+      "passphrase_label": "Frase secreta do backup",
+      "conflict_title": "Conflitos de sincronização",
+      "keep_mine": "Manter o meu",
+      "keep_theirs": "Manter o deles",
+      "pair_title": "Parear Local Node",
+      "pair_code_label": "Código de pareamento único",
+      "revoke_btn": "Revogar"
     }
   }
 }

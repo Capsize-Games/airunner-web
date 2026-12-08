@@ -19,6 +19,10 @@ import {
 } from "../../local_workspace/attachments";
 import { detectCrisisTheme } from "../../local_workspace/crisisDetector";
 import type { VisionImageInput } from "../../local_workspace/directChatClient";
+import { addFact, deleteFact, listFacts } from "../../local_workspace/memory";
+import { parseSlashInput } from "../../local_workspace/tools";
+import { runSlashCommand } from "../../local_workspace/toolBroker";
+import type { CharacterLike } from "../../local_workspace/tools";
 import { copyTextToClipboard } from "../../local_workspace/messageOps";
 import {
   loadDraft,
@@ -27,7 +31,7 @@ import {
   saveDraft,
   savePersona,
 } from "../../local_workspace/persona";
-import { messageText } from "../../local_workspace/types";
+import { messageText, textMessage } from "../../local_workspace/types";
 import type {
   LocalCharacter,
   LocalMessage,
@@ -42,6 +46,8 @@ import LocalChatHeader from "./LocalChatHeader";
 import LocalChatOverlays from "./LocalChatOverlays";
 import styles from "./LocalChatWorkspace.module.css";
 import LocalSidebar from "./LocalSidebar";
+import SlashSuggest from "./SlashSuggest";
+import SyncStatusPanel from "./SyncStatusPanel";
 import LocalThreadView from "./LocalThreadView";
 import LocalThreadTools from "./LocalThreadTools";
 import MemoryPanel from "./MemoryPanel";
@@ -89,6 +95,17 @@ export default function LocalChatWorkspace() {
   const [attachWarn, setAttachWarn] = useState("");
   const [imageBusy, setImageBusy] = useState("");
   const [autoRead, setAutoRead] = useState(false);
+  const [syncOptIn, setSyncOptIn] = useState<boolean>(() => {
+    try {
+      return (
+        window.localStorage.getItem("uwuchat_local_v1_sync_optin") === "1"
+      );
+    } catch {
+      return false;
+    }
+  });
+  const [lastSyncedAt, setLastSyncedAt] = useState("");
+  const [conflictCount, setConflictCount] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const voice = useVoice({
@@ -224,9 +241,72 @@ export default function LocalChatWorkspace() {
     await session.regenerateFromMsg(char, trunk, msgId);
   };
 
+  const appendLocal = (role: "user" | "assistant", content: string) => {
+    if (!char) return;
+    ws.setThreadMessages(char.id, (prev) => [
+      ...prev,
+      textMessage(
+        `local-${uuidv4()}`,
+        role,
+        content,
+        new Date().toISOString(),
+      ),
+    ]);
+  };
+
+  const handleSlash = async (text: string) => {
+    if (!char) return;
+    appendLocal("user", text);
+    const parsed = parseSlashInput(text);
+    if (!parsed || !parsed.ok || !parsed.name) {
+      appendLocal("assistant", t("localChat.commands.unknown_hint"));
+      return;
+    }
+    let endpoint = "";
+    try {
+      endpoint = window.localStorage.getItem("uwuchat_local_v1_search") ?? "";
+    } catch {
+      endpoint = "";
+    }
+    const res = await runSlashCommand(parsed.name, parsed.arg, {
+      character: char as unknown as CharacterLike,
+      searchEndpoint: endpoint,
+      listMemories: () => listFacts(char.id).map((f) => f.text),
+      remember: (fact) => {
+        try {
+          addFact(char.id, fact);
+        } catch {
+          // Ignore quota/validation failures; result text reports outcome.
+        }
+      },
+      forget: (fact) => {
+        for (const entry of listFacts(char.id)) {
+          if (entry.text === fact) {
+            try {
+              deleteFact(entry.id);
+            } catch {
+              // Ignore storage failures on best-effort cleanup.
+            }
+          }
+        }
+      },
+    });
+    const suffix = res.sources?.length
+      ? `\n${res.sources.map((u) => `- ${u}`).join("\n")}`
+      : "";
+    appendLocal("assistant", `${res.text}${suffix}`);
+  };
+
   const handleSend = async () => {
     const text = draft.trim();
-    if ((!text && pending.length === 0) || !char || sendBlocked) return;
+    if ((!text && pending.length === 0) || !char) return;
+    if (text.startsWith("/") && pending.length === 0) {
+      setDraft("");
+      saveDraft(char.id, "");
+      await handleSlash(text);
+      return;
+    }
+    if (sendBlocked) return;
     voice.stop();
     if (pending.length > 0 && !visionCapable) {
       setAttachWarn(t("localChat.attach.non_vision_warn"));
@@ -502,6 +582,34 @@ export default function LocalChatWorkspace() {
           }}
         />
 
+        <SlashSuggest draft={draft} onPick={setDraft} />
+        <SyncStatusPanel
+          lastSyncedAt={lastSyncedAt}
+          pendingCount={0}
+          conflictCount={conflictCount}
+          enabled={syncOptIn}
+        />
+        {!syncOptIn && (
+          <button
+            type="button"
+            className={styles.ghostBtn}
+            onClick={() => {
+              try {
+                window.localStorage.setItem(
+                  "uwuchat_local_v1_sync_optin",
+                  "1",
+                );
+              } catch {
+                // Ignore storage exceptions.
+              }
+              setSyncOptIn(true);
+              setLastSyncedAt(new Date().toISOString());
+              setConflictCount(0);
+            }}
+          >
+            {t("localChat.sync.enable_btn")}
+          </button>
+        )}
         <LocalThreadView
           messages={ws.activeMessages}
           character={char}
