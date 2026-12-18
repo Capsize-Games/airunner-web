@@ -1,0 +1,79 @@
+# ---------------------------------------------------------------------------
+# Production runtime dependencies that are NOT part of airunner core
+# (CORE_REQUIREMENTS). Kept here so the open-core repo stays free of the
+# bundled extension + external-API footprint.
+#
+# These pins should be kept in sync with the versions you test against.
+# ---------------------------------------------------------------------------
+
+# ---- security floors (dependency-security audit 2026-09-06) ----
+certifi>=2026.10.19
+# tornado is a transitive (jupyterlab stack) dependency; floor it at 6.5.8
+# so the resolver cannot regress below the multipart/urlencoded DoS and
+# cookie-attr injection fixes (GHSA-8423-8fgw-73vq, CVE-2026-82397,
+# GHSA-wwv5-g3v4-889x).
+tornado>=6.6.0
+
+# ---- auth extension ----
+PyJWT==2.15.1
+argon2-cffi==23.1.0
+slowapi==0.1.9
+httpx==0.28.1
+# Imported unconditionally by extensions/auth/server/stripe_routes.py,
+# reached in-process via billing_provider; was never declared (#370).
+stripe==16.0.0
+
+# ---- fastsearch extension ----
+aiohttp==3.14.5
+duckduckgo-search==7.5.3
+
+# ---- uwuchat: mattermost integration ----
+mattermostdriver==7.3.2
+
+# ---- uwuchat: discord gateway ----
+discord.py==2.4.0
+
+# ---- uwuchat: fastmail integration ----
+capsize-fastmail @ git+https://github.com/Capsize-Games/capsize-fastmail.git@v0.1.0
+
+# capsize-commons[http] is installed from the reviewed private source archive
+# before airunner-engine; keep private source packages out of this index file.
+
+# ---- external AI providers (production replaces local GPU models) ----
+# OpenRouter is OpenAI-API compatible:
+openai>=2.26.0
+langchain-openai>=0.4.0
+pywebpush>=2.0.0
+requests==2.33.0
+llama-cloud==0.1.23
+nltk>=3.10.4
+sumy==0.11.0
+scikit-learn==1.6.1
+langgraph==1.2.14
+langchain-core>=1.4.0
+langchain-text-splitters==1.1.2
+lingua-language-detector==2.1.0
+markdown==3.8.1
+cryptography==50.0.2
+sentencepiece==0.2.1
+EbookLib==0.19
+mobi==0.4.1
+pypdf>=6.21.1
+rank-bm25>=0.2.2
+langsmith>=0.8.0
+pygments>=2.18.0
+inflect==7.5.0
+langid==1.1.6
+txtsplit==1.0.0
+num2words==0.5.14
+g2p_en==2.1.0
+anyascii==0.3.2
+loguru==0.7.3
+mistral_common>=1.8.5
+capsize-bluesky @ git+https://github.com/Capsize-Games/capsize-bluesky.git@main
+# Add others as needed, e.g.:
+# anthropic==0.42.0
+
+# Keep the tested authorization and parser transitive fixes on rebuild.
+langgraph-sdk>=0.4.4
+multidict>=6.9.1
