@@ -7,17 +7,13 @@ name: Container Image Vulnerability Scan
 # workflow closes that gap: it builds the server image locally (without
 # publishing to GHCR) on every push to master and scans it.
 
-# Runner note (2026-09-16): this moved from a GitHub-hosted runner to
-# the local workstation when CI credits ran out. A hosted runner was a
-# fresh VM that got discarded; the workstation has one shared disk,
-# which was at 94% when this moved. Building the server image on every
-# push and every pull request would add several GB per commit, so the
-# per-push triggers are replaced with a nightly run plus manual
-# dispatch. That keeps the coverage this workflow was written for
-# without filling the disk it now runs on.
-#
-# Restore the push/pull_request triggers once there is comfortable disk
-# headroom -- nothing else about the job needs to change.
+# Runner note (2026-12-18): this repo is public, so jobs run on
+# GitHub-hosted runners; self-hosted runners must never serve a public
+# repo (fork PRs could execute code on them). Building the server image
+# on every push and pull request would add several GB per commit, so
+# the per-push triggers stay replaced with a nightly run plus manual
+# dispatch. Restore the push/pull_request triggers only if that cost
+# becomes acceptable -- nothing else about the job needs to change.
 
 on:
   schedule:
@@ -27,17 +23,16 @@ on:
 permissions:
   contents: read
 
-# See dependency-scan.yml for why caches live off the root filesystem.
-env:
-  CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || '/media/joe/Megatron/airunner-ci' }}
-
 concurrency:
   group: container-scan-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-and-scan:
-    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    runs-on: ubuntu-latest
+    # See dependency-scan.yml for the CI_CACHE default on hosted runners.
+    env:
+      CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || runner.temp }}
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -90,9 +85,8 @@ jobs:
           skip-dirs: "**/pip/_vendor"
           exit-code: "1"
 
-      # The runner is a workstation with a shared disk, not a VM that
-      # gets thrown away. Without this the scan image -- several GB --
-      # would accumulate one copy per commit.
+      # Hosted runners are discarded after the job, but prune anyway so
+      # the several-GB scan image cannot accumulate within the run.
       - name: Remove the scanned image
         if: always()
         run: |

@@ -21,24 +21,21 @@ concurrency:
 permissions:
   contents: read
 
-# Caches live off the root filesystem.
+# Caches live under CI_CACHE, set per job below.
 #
-# The self-hosted runner is a workstation whose root disk was at 97%
-# while a 3.6T data drive sat at 5%. The pip cache alone is ~4G — it
-# holds torch and the rest of the "server" extra — and it previously
-# sat in a Docker volume under /var/lib/docker on the full disk.
-#
-# Download caches and disposable per-job environments live here.
-# AIRUNNER_CI_CACHE must point to a mounted data filesystem. The audit
-# wrapper refuses the system disk and removes only its own scratch
+# This repo is public, so jobs run on GitHub-hosted runners (ephemeral,
+# single-disk VMs): the workstation data-drive layout and system-disk
+# refusal from the private repo's original workflow do not apply here.
+# CI_CACHE defaults to runner.temp; set the AIRUNNER_CI_CACHE repo
+# variable to override. The audit wrapper removes only its own scratch
 # directory after its container exits, including failure/cancellation.
-env:
-  CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || '/media/joe/Megatron/airunner-ci' }}
 
 jobs:
   pip-audit:
     name: pip-audit (Python)
-    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    runs-on: ubuntu-latest
+    env:
+      CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || runner.temp }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +83,28 @@ jobs:
           ssh-strict: true
           persist-credentials: false
 
+      # capsize-commons is private; its Python package lives in the
+      # repo's python/ subdirectory at the reviewed revision below.
+      # The audit scripts expect .ci-sources/capsize-commons to be the
+      # package root, mirroring the reviewed-source archive layout used
+      # by the private repo's CI.
+      - name: Checkout pinned capsize-commons production source
+        uses: actions/checkout@v4
+        with:
+          repository: Capsize-Games/capsize-commons
+          ref: 28b171d92c1d975c73997b9d2a08a479001344f9
+          path: .ci-sources/capsize-commons-repo
+          ssh-key: ${{ secrets.EXT_DEPS_DEPLOY_KEY_COMMONS }}
+          ssh-known-hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          ssh-strict: true
+          persist-credentials: false
+
+      - name: Stage capsize-commons package root
+        run: |
+          mkdir -p .ci-sources/capsize-commons
+          cp -a .ci-sources/capsize-commons-repo/python/. .ci-sources/capsize-commons/
+          rm -rf .ci-sources/capsize-commons-repo
+
       # The whole resolve+audit happens inside a container so the heavy
       # "server" extra (torch, llama-cpp-python) is never installed onto
       # the runner. Dependencies are still resolved fresh from PyPI
@@ -94,7 +113,7 @@ jobs:
       #
       # Source is read-only. The wrapper runs as the runner user and
       # puts source copies, environments, caches, and temporary files
-      # on the data drive rather than Docker's system-disk layer.
+      # under CI_CACHE (runner.temp on hosted runners).
       - name: Run pip-audit
         run: |
           bash scripts/ci-audit-container.sh python:3.13 \
@@ -102,11 +121,13 @@ jobs:
 
   npm-audit:
     name: npm audit (JavaScript)
-    runs-on: [self-hosted, linux, x64, airunnerweb-ci]
+    runs-on: ubuntu-latest
+    env:
+      CI_CACHE: ${{ vars.AIRUNNER_CI_CACHE || runner.temp }}
     steps:
       - uses: actions/checkout@v4
 
-      # Keep node_modules and npm's temporary files on the data drive,
+      # Keep node_modules and npm's temporary files under CI_CACHE,
       # with read-only source and runner-owned cache/scratch files.
       - name: Run npm audit
         run: |
