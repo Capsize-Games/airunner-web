@@ -1,0 +1,10 @@
+# False positives verified by hand on 2026-12-18: type aliases and
+# annotations whose names contain "PrivateKey" (e.g.
+# `MLDSA87PrivateKey | Ed25519PrivateKey`) and literal test fixture
+# keys ("mig-...-test"). No secret material is present at these
+# fingerprints; the flagged lines carry no credential values.
+dce5aefdca136cc4dc7f9ec8f9f24ac43a059229:projects/uwuchat/server/portable/signing_keys.py:generic-api-key:33
+dce5aefdca136cc4dc7f9ec8f9f24ac43a059229:server/src/airunner_engine/utils/crypto/pq_embeddings.py:generic-api-key:88
+5a5844b641de0c513b2876de8b95a6ea1aa483f4:projects/uwuchat/server/portable/signed_snapshot.py:generic-api-key:39
+5a5844b641de0c513b2876de8b95a6ea1aa483f4:server/tests/test_migration_f2b3c13e6a1n_idempotency.py:generic-api-key:107
+5a5844b641de0c513b2876de8b95a6ea1aa483f4:server/tests/test_migration_f2b3c13e6a1t_idempotency.py:generic-api-key:98
