@@ -162,14 +162,17 @@ RUN --mount=type=cache,target=/root/.cache/uv \
         && uv pip install --system \
             "airunner-common==6.1.7" "facehuggershield==1.0.0" \
         && uv pip install --system -e "./server[${EXTRAS}]" \
-        && uv pip install --system -e "./server[${EXTRAS}]" \
         && uv pip install --system -e "./server[development]" \
-        && python -m spacy download en_core_web_sm \
+        && if python -c "import spacy" 2>/dev/null; then \
+               python -m spacy download en_core_web_sm; \
+           fi \
         && python -c "import nltk; nltk.download('punkt_tab')"; \
     else \
         uv pip install --system -e "./server[${EXTRAS}]" \
         && uv pip install --system -e "./server[development]" \
-        && python -m spacy download en_core_web_sm \
+        && if python -c "import spacy" 2>/dev/null; then \
+               python -m spacy download en_core_web_sm; \
+           fi \
         && python -c "import nltk; nltk.download('punkt_tab')"; \
     fi
 
