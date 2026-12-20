@@ -5,6 +5,23 @@ set -eu
 profile_root="$BUILD_ROOT/full-ml"
 mkdir -p "$profile_root"
 
+# This profile installs airunner-common and capsize-commons from
+# .ci-sources and does not use capsize-fastmail/capsize-bluesky, so a
+# missing fastmail/bluesky deploy key does not affect it. A missing
+# required source (skipped private checkout) must fail by name here
+# rather than surfacing later as an opaque resolver/git error.
+sources_dir=/src/.ci-sources
+for required in airunner-common capsize-commons; do
+  if [ ! -d "$sources_dir/$required" ]; then
+    case "$required" in
+      airunner-common) origin="public pinned checkout; slim production audit also requires it" ;;
+      capsize-commons) origin="secret EXT_DEPS_DEPLOY_KEY_COMMONS; slim production audit also requires it" ;;
+    esac
+    echo "::error::required source .ci-sources/$required is missing ($origin); full-ML dependency audit was NOT performed"
+    exit 1
+  fi
+done
+
 # package_metadata.py reads the repository README from its parent.
 cp -a /src/server "$profile_root/server"
 cp -a /src/README.md "$profile_root/README.md"

@@ -5,6 +5,43 @@ set -eu
 profile_root="$BUILD_ROOT/slim-production"
 mkdir -p "$profile_root"
 
+# Private deploy-key checkouts are skipped by the workflow (with a
+# ::warning::) when their secret is absent. Handle a missing source
+# here by name instead of dying later in git/uv, and never claim the
+# skipped profile was audited: airunner-common/capsize-commons are
+# required by every profile, while capsize-fastmail/capsize-bluesky
+# are additionally required by this slim production profile, so a
+# missing optional source skips only this profile (the sibling
+# full-ML audit still runs).
+sources_dir=/src/.ci-sources
+missing_required=
+missing_optional=
+for required in airunner-common capsize-commons; do
+  if [ ! -d "$sources_dir/$required" ]; then
+    case "$required" in
+      airunner-common) origin="public pinned checkout" ;;
+      capsize-commons) origin="secret EXT_DEPS_DEPLOY_KEY_COMMONS" ;;
+    esac
+    echo "::error::required source .ci-sources/$required is missing ($origin); slim production audit cannot run without it"
+    missing_required=1
+  fi
+done
+for optional in capsize-fastmail capsize-bluesky; do
+  if [ ! -d "$sources_dir/$optional" ]; then
+    case "$optional" in
+      capsize-fastmail) secret_name=EXT_DEPS_DEPLOY_KEY_FASTMAIL ;;
+      capsize-bluesky) secret_name=EXT_DEPS_DEPLOY_KEY_BLUESKY ;;
+    esac
+    echo "::warning::optional production source .ci-sources/$optional is missing (secret $secret_name unavailable); slim production profile was NOT audited"
+    missing_optional=1
+  fi
+done
+[ -z "$missing_required" ] || exit 1
+if [ -n "$missing_optional" ]; then
+  echo "::warning::skipping slim production audit; the sibling full-ML dependency audit still runs"
+  exit 0
+fi
+
 # Reproduce the dependency profile used by extensions/docker/Dockerfile.prod:
 # plain core install (no [server]/ML extras), then requirements-prod.txt.
 cp -a /src/server "$profile_root/server"

@@ -62,7 +62,20 @@ jobs:
       # The Dockerfile production profile installs these private packages
       # through the existing read-only deploy keys. Check out fixed source
       # commits so the isolated audit container needs no credentials.
+      # Private deploy-key checkouts are skipped (with a warning) when
+      # their secret is absent/empty instead of hard-failing at checkout;
+      # secrets cannot be referenced directly in step `if:`, hence env:.
+      # When the secret is present the checkout below is unchanged.
+      - name: Warn if capsize-fastmail deploy key is unavailable
+        if: env.EXT_DEPS_DEPLOY_KEY_FASTMAIL == ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_FASTMAIL: ${{ secrets.EXT_DEPS_DEPLOY_KEY_FASTMAIL }}
+        run: 'echo "::warning::Skipping capsize-fastmail checkout: secret EXT_DEPS_DEPLOY_KEY_FASTMAIL is not configured; the slim production audit will warn and skip that source instead of failing at checkout"'
+
       - name: Checkout pinned capsize-fastmail production source
+        if: env.EXT_DEPS_DEPLOY_KEY_FASTMAIL != ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_FASTMAIL: ${{ secrets.EXT_DEPS_DEPLOY_KEY_FASTMAIL }}
         uses: actions/checkout@v4
         with:
           repository: Capsize-Games/capsize-fastmail
@@ -73,7 +86,16 @@ jobs:
           ssh-strict: true
           persist-credentials: false
 
+      - name: Warn if capsize-bluesky deploy key is unavailable
+        if: env.EXT_DEPS_DEPLOY_KEY_BLUESKY == ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_BLUESKY: ${{ secrets.EXT_DEPS_DEPLOY_KEY_BLUESKY }}
+        run: 'echo "::warning::Skipping capsize-bluesky checkout: secret EXT_DEPS_DEPLOY_KEY_BLUESKY is not configured; the slim production audit will warn and skip that source instead of failing at checkout"'
+
       - name: Checkout pinned capsize-bluesky production source
+        if: env.EXT_DEPS_DEPLOY_KEY_BLUESKY != ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_BLUESKY: ${{ secrets.EXT_DEPS_DEPLOY_KEY_BLUESKY }}
         uses: actions/checkout@v4
         with:
           repository: Capsize-Games/capsize-bluesky
@@ -89,7 +111,16 @@ jobs:
       # The audit scripts expect .ci-sources/capsize-commons to be the
       # package root, mirroring the reviewed-source archive layout used
       # by the private repo's CI.
+      - name: Warn if capsize-commons deploy key is unavailable
+        if: env.EXT_DEPS_DEPLOY_KEY_COMMONS == ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_COMMONS: ${{ secrets.EXT_DEPS_DEPLOY_KEY_COMMONS }}
+        run: 'echo "::warning::Skipping capsize-commons checkout: secret EXT_DEPS_DEPLOY_KEY_COMMONS is not configured; both audit scripts require this source and will fail with a message naming it instead of a git checkout error"'
+
       - name: Checkout pinned capsize-commons production source
+        if: env.EXT_DEPS_DEPLOY_KEY_COMMONS != ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_COMMONS: ${{ secrets.EXT_DEPS_DEPLOY_KEY_COMMONS }}
         uses: actions/checkout@v4
         with:
           repository: Capsize-Games/capsize-commons
@@ -101,6 +132,9 @@ jobs:
           persist-credentials: false
 
       - name: Stage capsize-commons package root
+        if: env.EXT_DEPS_DEPLOY_KEY_COMMONS != ''
+        env:
+          EXT_DEPS_DEPLOY_KEY_COMMONS: ${{ secrets.EXT_DEPS_DEPLOY_KEY_COMMONS }}
         run: |
           mkdir -p .ci-sources/capsize-commons
           cp -a .ci-sources/capsize-commons-repo/python/. .ci-sources/capsize-commons/
