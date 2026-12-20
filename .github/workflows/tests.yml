@@ -1,0 +1,153 @@
+name: Tests
+
+# Runs on every push to master and every pull request, like the scan
+# workflows. This repo commits straight to master in normal operation,
+# so a PR-only trigger would silently never run.
+#
+# STATUS (verified locally in Docker on 2026-12-20 at base 0494b84):
+# every suite below is RED, so every job is disabled with `if: false`
+# and this workflow currently gates on nothing. The job definitions are
+# complete and use the exact commands that were run locally; enabling a
+# job is deleting its `if:` line once that suite passes locally.
+#
+# Local verification evidence (node:22-bookworm-slim, the compose client
+# image; uwuchat-server:local for Python):
+#
+#   client `npm ci && npm test`
+#     460 passed / 2 failed (462 tests, 81/82 files).
+#     Failures: src/__tests__/DataRequest.test.tsx (2 tests) --
+#     "[vitest] No \"HardDrive\" export is defined on the \"lucide-react\"
+#     mock". `npm run build` also fails (tsc errors in client and in
+#     extensions/auth/client).
+#   projects/uwuchat/client `npm ci && npm test`
+#     325 passed / 32 failed (357 tests, 56/65 files; 9 failing files
+#     incl. local_workspace/messageOps.test.ts hooks tests and
+#     components/chat/messages/*.test.tsx). `npm run build` also fails
+#     (vite.config.ts TS2769 esbuild/jsx overload).
+#   Python `python scripts/run_tests.py --unit` (server/tests only)
+#     Stops at collection: 5 errors without extension deps (slowapi,
+#     stripe), 3 with them -- test_sqlite_dialect_sites.py and
+#     test_sqlite_public_schema.py import
+#     projects.uwuchat.server.code_credits_service /
+#     .models.code_credit_transaction, which do not exist at this base,
+#     plus test_account_status_fail_closed.py needs AIRUNNER_JWT_SECRET.
+#     Diagnostic rerun (--continue-on-collection-errors, extension deps
+#     installed): 49 failed / 1560 passed / 60 skipped / 19 errors.
+#
+# Python install path: pip-install in the runner (not docker/Dockerfile).
+# The `server` extra is used deliberately -- it includes spacy
+# (LLM_NATIVE_REQUIREMENTS), unlike EXTRAS=core, whose Dockerfile build
+# currently fails at the `spacy download` step. Extension deps
+# (extensions/docker/requirements-prod.txt: slowapi, stripe, ...) are
+# installed too; in dev compose they come from the /opt/ext-deps volume.
+# The server extra pulls torch et al., so this job is slow (60 min
+# timeout); most of that is install, the suite itself ran in ~85 s.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    name: Client vitest (+build)
+    # DISABLED 2026-12-20: suite red at base (see header). Delete this
+    # line when `npm test` and `npm run build` pass locally.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run client tests
+        run: npm test
+
+      - name: Build client
+        run: npm run build
+
+  uwuchat-client:
+    name: UwUchat client vitest (+build)
+    # DISABLED 2026-12-20: suite red at base (see header). Delete this
+    # line when `npm test` and `npm run build` pass locally.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/uwuchat/client
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: projects/uwuchat/client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run UwUchat client tests
+        run: npm test
+
+      - name: Build UwUchat client
+        run: npm run build
+
+  python-unit:
+    name: Python unit tests
+    # DISABLED 2026-12-20: suite red at base (see header). Delete this
+    # line when `python scripts/run_tests.py --unit` passes locally.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: ${{ github.workspace }}/server/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.13"
+
+      # JWT-dependent tests fail collection without a >=32-byte secret
+      # (dev compose supplies one via .env). Generate a throwaway
+      # per-run secret; it never leaves the runner.
+      - name: Generate test JWT secret
+        run: |
+          secret="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          echo "AIRUNNER_JWT_SECRET=$secret" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: |
+          pip install uv
+          uv pip install --system \
+            -e "./server[server,development]" \
+            -r extensions/docker/requirements-prod.txt
+          python -m spacy download en_core_web_sm
+          python -c "import nltk; nltk.download('punkt_tab')"
+
+      - name: Run Python unit tests
+        run: python scripts/run_tests.py --unit
