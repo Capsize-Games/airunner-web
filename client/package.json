@@ -1,7 +1,7 @@
 {
   "name": "@airunner/client",
   "private": true,
-  "version": "6.1.0",
+  "version": "6.2.1",
   "license": "MIT",
   "type": "module",
   "exports": {
