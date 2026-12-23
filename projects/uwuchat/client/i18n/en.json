@@ -1114,7 +1114,7 @@
       "items": [
         "Browser mode saves chats, characters, and memories right on your device in IndexedDB, with one-click JSON and encrypted backups anytime.",
         "Connect your own OpenRouter key for instant cloud models billed straight through your OpenRouter account, with no middleman markup.",
-        "Run local models on your own GPU or CPU with AI Runner or Ollama. Linux desktop packages are ready today, with Windows and macOS on the way.",
+        "Run local models on your own GPU or CPU with AI Runner or Ollama. The Linux desktop app is available to build from source today, with pre-built Linux, Windows, and macOS packages on the way.",
         "Built for adult (18+) creative chat and roleplay with customizable AI characters, voices, memory, and local image generation."
       ]
     }
