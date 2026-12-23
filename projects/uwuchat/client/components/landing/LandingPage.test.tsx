@@ -32,7 +32,7 @@ describe("LandingPage (modern zero-account redesign)", () => {
     await renderLanding();
     expect(screen.getByRole("heading", { level: 1 })).toBeDefined();
     const chatLinks = screen.getAllByRole("link", {
-      name: /Launch in Browser|Open Chat|Open Browser Chat/i,
+      name: /Launch Web App|Open Web Chat|Open Browser Chat|Open Chat/i,
     });
     expect(chatLinks.some((el) => el.getAttribute("href") === "/chat")).toBe(
       true,
@@ -61,12 +61,56 @@ describe("LandingPage (modern zero-account redesign)", () => {
     expect(document.body.textContent).toContain(
       "airunner-headless --host 127.0.0.1 --port 8080",
     );
-    await user.click(
-      screen.getByRole("tab", { name: /Install Local Node App/i }),
-    );
+    // Two "Desktop App" tabs exist (hero preview first, install second).
+    const desktopTabs = screen.getAllByRole("tab", {
+      name: /^Desktop App$/,
+    });
+    expect(desktopTabs.length).toBe(2);
+    await user.click(desktopTabs[1]);
     const dl = screen.getByRole("link", { name: /Download Linux AppImage/i });
-    expect(dl.getAttribute("href")).toContain(
-      "UwUChat-LocalNode-0.1.0-x86_64.AppImage",
+    // No pre-built Qt desktop packages are published yet; the button is a
+    // placeholder and the note below the buttons says so.
+    expect(dl.getAttribute("href")).toBe("#");
+    expect(document.body.textContent).toContain("not published yet");
+  });
+
+  it("shows both hero CTAs, Desktop/Web comparison cards, Desktop default install tab, and preview toggle", async () => {
+    const user = userEvent.setup();
+    await renderLanding();
+
+    const downloadCta = screen.getByRole("link", {
+      name: /Download Desktop App/i,
+    });
+    expect(downloadCta.getAttribute("href")).toBe("#install");
+    const launchCta = screen.getByRole("link", { name: /Launch Web App/i });
+    expect(launchCta.getAttribute("href")).toBe("/chat");
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: /^UwUChat Desktop$/ }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 3, name: /^UwUChat Web$/ }),
+    ).toBeDefined();
+
+    // Install section defaults to the Desktop tab with no click needed.
+    const desktopTabs = screen.getAllByRole("tab", {
+      name: /^Desktop App$/,
+    });
+    expect(desktopTabs[1].getAttribute("aria-selected")).toBe("true");
+    expect(
+      screen.getByRole("link", { name: /Download Linux AppImage/i }),
+    ).toBeDefined();
+    expect(document.body.textContent).toContain("libtd-dev");
+
+    // Hero preview defaults to Desktop; Web tab shows the browser chat mock.
+    expect(desktopTabs[0].getAttribute("aria-selected")).toBe("true");
+    expect(document.body.textContent).toContain("Mastodon");
+    // Preview "Web App" tab precedes the install "Web App" tab in the DOM.
+    await user.click(
+      screen.getAllByRole("tab", { name: /^Web App$/ })[0],
+    );
+    expect(document.body.textContent).toContain(
+      "Want to build a new character",
     );
   });
 

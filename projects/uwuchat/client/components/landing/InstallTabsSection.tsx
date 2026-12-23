@@ -2,24 +2,22 @@ import { useState } from "react";
 import { Check, Copy, Cpu, Download, Globe, Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import {
-  AIRUNNER_REPO_URL,
-  DOWNLOAD_URL,
-  GITHUB_URL,
-} from "../layout/publicShellConstants";
+import { AIRUNNER_REPO_URL } from "../layout/publicShellConstants";
 import styles from "./LandingPage.module.css";
 
 const AIRUNNER_INSTALL_CMD =
   'git clone https://github.com/Capsize-Games/airunner && cd airunner && uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e "./services[development]" -e ./native';
 const AIRUNNER_RUN_CMD = ".venv/bin/airunner-headless --host 127.0.0.1 --port 8080";
 const AIRUNNER_TOKEN_CMD = "cat ~/.local/share/airunner/config/loopback_token";
-const LOCAL_NODE_RUN_CMD =
-  "git clone https://github.com/Capsize-Games/uwuchat-oss && cd uwuchat-oss && python -m projects.uwuchat.local_node";
+const DESKTOP_DEPS_CMD =
+  "sudo apt-get install -y libsecp256k1-dev qt6-websockets-dev libtd-dev";
+const DESKTOP_BUILD_CMD =
+  'cmake -S . -B build && cmake --build build -j"$(nproc)"';
 
 export default function InstallTabsSection() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"browser" | "engine" | "desktop">("browser");
+  const [tab, setTab] = useState<"browser" | "engine" | "desktop">("desktop");
   const [copied, setCopied] = useState("");
 
   const copy = (id: string, text: string) => {
@@ -63,6 +61,15 @@ export default function InstallTabsSection() {
           <button
             type="button"
             role="tab"
+            aria-selected={tab === "desktop"}
+            className={`${styles.tabBtn} ${tab === "desktop" ? styles.tabBtnActive : ""}`}
+            onClick={() => setTab("desktop")}
+          >
+            <Laptop size={15} /> {t("landingV2.install.tab_desktop")}
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === "browser"}
             className={`${styles.tabBtn} ${tab === "browser" ? styles.tabBtnActive : ""}`}
             onClick={() => setTab("browser")}
@@ -77,15 +84,6 @@ export default function InstallTabsSection() {
             onClick={() => setTab("engine")}
           >
             <Cpu size={15} /> {t("landingV2.install.tab_engine")}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "desktop"}
-            className={`${styles.tabBtn} ${tab === "desktop" ? styles.tabBtnActive : ""}`}
-            onClick={() => setTab("desktop")}
-          >
-            <Laptop size={15} /> {t("landingV2.install.tab_desktop")}
           </button>
         </div>
 
@@ -143,22 +141,24 @@ export default function InstallTabsSection() {
                 {t("landingV2.install.desktop_title")}
               </h3>
               <p className={styles.cardText}>{t("landingV2.install.desktop_desc")}</p>
-              {renderCopy("ln-run", LOCAL_NODE_RUN_CMD)}
+              {renderCopy("dt-deps", DESKTOP_DEPS_CMD)}
+              {renderCopy("dt-build", DESKTOP_BUILD_CMD)}
               <div className={styles.heroActions} style={{ marginBottom: 0 }}>
                 <a
-                  href={DOWNLOAD_URL}
+                  href="#"
                   className={styles.btnPrimary}
                   aria-describedby="dl-status"
+                  onClick={(e) => e.preventDefault()}
                 >
                   <Download size={16} /> {t("landingV2.install.desktop_download")}
                 </a>
                 <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
+                  href="#"
                   className={styles.btnSecondary}
+                  aria-describedby="dl-status"
+                  onClick={(e) => e.preventDefault()}
                 >
-                  {t("landingV2.install.desktop_github")}
+                  <Download size={16} /> {t("landingV2.install.desktop_download_deb")}
                 </a>
               </div>
               <p id="dl-status" className={styles.cardText} style={{ fontSize: 13 }}>

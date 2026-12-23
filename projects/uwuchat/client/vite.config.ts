@@ -38,9 +38,11 @@ export default defineConfig({
     // react/react-dom to the project root copy collapses them to one.
     dedupe: ["react", "react-dom"],
   },
-  esbuild: {
-    jsx: "automatic",
-    jsxImportSource: "react",
+  oxc: {
+    jsx: {
+      runtime: "automatic",
+      importSource: "react",
+    },
   },
   // Older tablets (iPads capped at iOS 15) cannot parse newer syntax
   // such as regex lookbehind literals from dependencies; one parse

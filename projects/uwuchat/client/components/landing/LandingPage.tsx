@@ -6,6 +6,7 @@ import {
   Globe,
   HardDrive,
   KeyRound,
+  Laptop,
   MessageSquare,
   ShieldCheck,
   Sparkles,
@@ -54,18 +55,18 @@ export default function LandingPage() {
               <h1 className={styles.title}>{t("landingV2.hero_title")}</h1>
               <p className={styles.lead}>{t("landingV2.hero_lead")}</p>
               <div className={styles.heroActions}>
+                <a href="#install" className={styles.btnPrimary}>
+                  <Download size={16} /> {t("landingV2.cta_install")}
+                </a>
                 <a
                   href="/chat"
-                  className={styles.btnPrimary}
+                  className={styles.btnSecondary}
                   onClick={(e) => {
                     e.preventDefault();
                     navigate("/chat");
                   }}
                 >
                   <MessageSquare size={16} /> {t("landingV2.cta_launch")}
-                </a>
-                <a href="#install" className={styles.btnSecondary}>
-                  <Download size={16} /> {t("landingV2.cta_install")}
                 </a>
               </div>
               <div className={styles.heroMeta}>
@@ -96,6 +97,29 @@ export default function LandingPage() {
             <div className={styles.grid2}>
               <div className={`${styles.card} ${styles.cardAccent}`}>
                 <span className={styles.cardIcon}>
+                  <Laptop size={18} />
+                </span>
+                <h3 className={styles.cardTitle}>
+                  {t("landingV2.ways.local_title")}
+                </h3>
+                <p className={styles.cardText}>{t("landingV2.ways.local_desc")}</p>
+                <ul className={styles.checkList}>
+                  {Array.isArray(localList) &&
+                    localList.map((item, idx) => (
+                      <li key={idx}>
+                        <CheckCircle2 size={15} color="#38bdf8" /> {item}
+                      </li>
+                    ))}
+                </ul>
+                <div className={styles.cardActions}>
+                  <a href="#install" className={styles.btnPrimary}>
+                    <Download size={16} /> {t("landingV2.ways.desktop_cta")}
+                  </a>
+                </div>
+              </div>
+
+              <div className={styles.card}>
+                <span className={styles.cardIcon}>
                   <Globe size={18} />
                 </span>
                 <h3 className={styles.cardTitle}>
@@ -106,28 +130,22 @@ export default function LandingPage() {
                   {Array.isArray(browserList) &&
                     browserList.map((item, idx) => (
                       <li key={idx}>
-                        <CheckCircle2 size={15} color="#38bdf8" /> {item}
-                      </li>
-                    ))}
-                </ul>
-              </div>
-
-              <div className={styles.card}>
-                <span className={styles.cardIcon}>
-                  <Cpu size={18} />
-                </span>
-                <h3 className={styles.cardTitle}>
-                  {t("landingV2.ways.local_title")}
-                </h3>
-                <p className={styles.cardText}>{t("landingV2.ways.local_desc")}</p>
-                <ul className={styles.checkList}>
-                  {Array.isArray(localList) &&
-                    localList.map((item, idx) => (
-                      <li key={idx}>
                         <CheckCircle2 size={15} color="#a78bfa" /> {item}
                       </li>
                     ))}
                 </ul>
+                <div className={styles.cardActions}>
+                  <a
+                    href="/chat"
+                    className={styles.btnSecondary}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate("/chat");
+                    }}
+                  >
+                    <MessageSquare size={16} /> {t("landingV2.ways.web_cta")}
+                  </a>
+                </div>
               </div>
             </div>
           </div>

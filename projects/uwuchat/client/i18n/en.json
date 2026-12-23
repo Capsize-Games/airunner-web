@@ -1006,10 +1006,10 @@
   },
   "landingV2": {
     "eyebrow": "Free · Open Source (Apache-2.0) · No Account Needed",
-    "hero_title": "Private AI companions that belong to you.",
-    "hero_lead": "Start chatting right away on uwuchat.com with your own OpenRouter key and everything saved in your browser, or run locally with Capsize-Games/airunner for full offline privacy. Free, open source, and subscription-free.",
-    "cta_launch": "Launch in Browser",
-    "cta_install": "Install Locally",
+    "hero_title": "One private hub for AI chat, messaging, and communities.",
+    "hero_lead": "UwUChat Desktop is a native Linux app for Capsize/Nostr, Mastodon, Bluesky, Reddit, Matrix, and Telegram. UwUChat Web runs in your browser with your own OpenRouter key or a local AI Runner server. Open source under Apache-2.0.",
+    "cta_launch": "Launch Web App",
+    "cta_install": "Download Desktop App",
     "meta_zero_bytes": "0 bytes stored on Capsize servers",
     "meta_providers": "Works with OpenRouter, AI Runner & Ollama",
     "meta_adult": "18+ creative AI chat",
@@ -1027,25 +1027,36 @@
       "msg_bot_openrouter": "Right in your browser's IndexedDB storage. Requests go directly to OpenRouter, and Capsize servers store 0 bytes of your chats or keys.",
       "foot_local": "100% offline capable",
       "foot_openrouter": "Direct to your provider",
-      "foot_export": "Encrypted & JSON backup"
+      "foot_export": "Encrypted & JSON backup",
+      "tab_desktop": "Desktop App",
+      "tab_web": "Web App",
+      "desktop_status": "Linux desktop app",
+      "desktop_msg_bot": "Your Capsize/Nostr messages are end-to-end encrypted.",
+      "desktop_msg_user": "Mastodon, Bluesky, Reddit, Matrix, and Telegram too - all in one window.",
+      "desktop_composer": "Type a message...",
+      "desktop_foot": "Encrypted keystore - local SQLite",
+      "desktop_foot_storage": "No telemetry"
     },
     "ways": {
-      "title": "Two ways to run UwUChat",
-      "subtitle": "Launch the web workspace with no installation, or run everything locally on your own computer. Both are free.",
-      "browser_title": "In Your Browser (uwuchat.com/chat)",
-      "browser_desc": "Open and chat with no sign-up and no server database. Your browser talks directly to OpenRouter (using your own API key) or to your local AI Runner engine.",
+      "title": "Two Ways to Use UwUChat",
+      "subtitle": "Native Linux desktop app, or instant browser chat.",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "Chat at uwuchat.com/chat in any browser. No install and no sign-up.",
       "browser_list": [
-        "Chats, characters, memories, and images saved locally in IndexedDB",
-        "Optional tab-only API key storage (sessionStorage)",
-        "One-click JSON or encrypted backup export, import, and wipe"
+        "Works with your own OpenRouter key or a local AI Runner server",
+        "Chats and characters stay in your browser's IndexedDB storage",
+        "JSON export/import and one-click wipe"
       ],
-      "local_title": "Installed Locally (Local Node + AI Runner)",
-      "local_desc": "Run UwUChat Local Node alongside Capsize-Games/airunner for local GGUF models, offline SQLite history, encrypted backups, and optional Capsize & Nostr identity.",
+      "local_title": "UwUChat Desktop",
+      "local_desc": "Native Linux app (C++/Qt6) with every network in one window and AI chat built in.",
       "local_list": [
-        "Runs 100% offline on your own hardware",
-        "First-class AI Runner Engine & Ollama support",
-        "Passphrase-encrypted backups & OS-keyring secrets"
-      ]
+        "Capsize/Nostr encrypted DMs, Mastodon, Bluesky, Reddit, Matrix, Telegram, and public topic rooms in one window",
+        "AI chat with a local AI Runner server or your own OpenRouter key",
+        "Encrypted keystore and local SQLite storage, with no telemetry",
+        "Download model weights from HuggingFace, NostrFace.co, and PirateFace.co with checksum verification"
+      ],
+      "desktop_cta": "Download for Linux",
+      "web_cta": "Open Web Chat"
     },
     "arch": {
       "title": "Private by architecture",
@@ -1071,25 +1082,26 @@
     },
     "install": {
       "title": "Start in the browser or run locally",
-      "subtitle": "Jump straight into browser chat, connect your own Capsize-Games/airunner local model engine, or install UwUChat Local Node on your computer.",
-      "tab_browser": "Instant Browser (OpenRouter / Local)",
-      "tab_engine": "Local AI Engine (Capsize-Games/airunner)",
-      "tab_desktop": "Install Local Node App",
+      "subtitle": "Download the Linux desktop app, open the web app in your browser, or connect a local AI Runner engine.",
+      "tab_browser": "Web App",
+      "tab_engine": "Local AI Engine (AI Runner)",
+      "tab_desktop": "Desktop App",
       "copy": "Copy",
       "copied": "Copied",
       "browser_title": "Open in your browser and start chatting",
       "browser_desc": "Open uwuchat.com/chat, paste your OpenRouter API key (or connect your local AI Runner engine on 127.0.0.1:8080), and start chatting right away. Your characters, chats, and attachments stay in your browser's IndexedDB storage.",
-      "browser_open_chat": "Open Browser Chat",
+      "browser_open_chat": "Open Web Chat",
       "browser_get_key": "Get an OpenRouter Key",
       "engine_title": "Run local models with Capsize-Games/airunner",
-      "engine_desc": "AI Runner is Capsize's Apache-2.0 headless local model engine (llama.cpp GGUF LLMs, art, speech). Once started, it serves an OpenAI-compatible API at http://127.0.0.1:8080/v1 that works directly from uwuchat.com/chat or UwUChat Local Node.",
+      "engine_desc": "AI Runner is Capsize's Apache-2.0 headless local model engine (llama.cpp GGUF LLMs, art, speech). Once started, it serves an OpenAI-compatible API at http://127.0.0.1:8080/v1 that works directly from uwuchat.com/chat or UwUChat Desktop.",
       "engine_connect": "Connect in Browser Chat",
       "engine_github": "Capsize-Games/airunner on GitHub",
-      "desktop_title": "Install UwUChat Local Node (offline SQLite + encrypted backups)",
-      "desktop_desc": "Linux AppImage 0.1.0 is ready on GitHub Releases, or run straight from source on Python 3.13.",
-      "desktop_download": "Download Linux AppImage (0.1.0)",
-      "desktop_github": "Source Code on GitHub",
-      "desktop_note": "Linux packages ship on GitHub Releases today; Windows and macOS builds are planned next."
+      "desktop_title": "UwUChat Desktop for Linux",
+      "desktop_desc": "Native C++/Qt6 app for Capsize/Nostr, Mastodon, Bluesky, Reddit, Matrix, and Telegram, with AI chat and a built-in model downloader. Build it from a source checkout with CMake; pre-built Linux packages are not published yet.",
+      "desktop_download": "Download Linux AppImage",
+      "desktop_download_deb": "Download Linux .deb",
+      "desktop_github": "Build from Source",
+      "desktop_note": "Pre-built .deb and AppImage packages are not published yet. Install the dependencies and build from source with CMake (install libtd-dev for Telegram support). Windows and macOS builds are planned."
     },
     "donate": {
       "title": "Free, Open Source & Community-Backed",
