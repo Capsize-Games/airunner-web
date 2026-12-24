@@ -1,18 +1,22 @@
 import { useState } from "react";
-import { Check, Copy, Cpu, Download, Globe, Laptop } from "lucide-react";
+import { Check, Copy, Cpu, Download, Globe, Laptop, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { AIRUNNER_REPO_URL } from "../layout/publicShellConstants";
+import {
+  AIRUNNER_REPO_URL,
+  DESKTOP_CHECKSUMS_URL,
+  DESKTOP_LINUX_DEB_URL,
+  DESKTOP_LINUX_TAR_URL,
+  DESKTOP_VERSION,
+  DESKTOP_WINDOWS_ZIP_URL,
+} from "../layout/publicShellConstants";
 import styles from "./LandingPage.module.css";
 
 const AIRUNNER_INSTALL_CMD =
   'git clone https://github.com/Capsize-Games/airunner && cd airunner && uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -e "./services[development]" -e ./native';
 const AIRUNNER_RUN_CMD = ".venv/bin/airunner-headless --host 127.0.0.1 --port 8080";
 const AIRUNNER_TOKEN_CMD = "cat ~/.local/share/airunner/config/loopback_token";
-const DESKTOP_DEPS_CMD =
-  "sudo apt-get install -y libsecp256k1-dev qt6-websockets-dev libtd-dev";
-const DESKTOP_BUILD_CMD =
-  'cmake -S . -B build && cmake --build build -j"$(nproc)"';
+const DESKTOP_DEB_INSTALL_CMD = `sudo apt install ./UwUChat-${DESKTOP_VERSION}-linux-x86_64.deb`;
 
 export default function InstallTabsSection() {
   const { t } = useTranslation();
@@ -141,26 +145,36 @@ export default function InstallTabsSection() {
                 {t("landingV2.install.desktop_title")}
               </h3>
               <p className={styles.cardText}>{t("landingV2.install.desktop_desc")}</p>
-              {renderCopy("dt-deps", DESKTOP_DEPS_CMD)}
-              {renderCopy("dt-build", DESKTOP_BUILD_CMD)}
-              <div className={styles.heroActions} style={{ marginBottom: 0 }}>
+              <div className={styles.heroActions} style={{ marginBottom: 12 }}>
                 <a
-                  href="#"
+                  href={DESKTOP_LINUX_DEB_URL}
+                  download
                   className={styles.btnPrimary}
-                  aria-describedby="dl-status"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <Download size={16} /> {t("landingV2.install.desktop_download")}
-                </a>
-                <a
-                  href="#"
-                  className={styles.btnSecondary}
-                  aria-describedby="dl-status"
-                  onClick={(e) => e.preventDefault()}
                 >
                   <Download size={16} /> {t("landingV2.install.desktop_download_deb")}
                 </a>
+                <a
+                  href={DESKTOP_WINDOWS_ZIP_URL}
+                  download
+                  className={styles.btnPrimary}
+                >
+                  <Download size={16} /> {t("landingV2.install.desktop_download_win")}
+                </a>
+                <a
+                  href={DESKTOP_LINUX_TAR_URL}
+                  download
+                  className={styles.btnSecondary}
+                >
+                  <Download size={16} /> {t("landingV2.install.desktop_download_tar")}
+                </a>
+                <a
+                  href={DESKTOP_CHECKSUMS_URL}
+                  className={styles.btnSecondary}
+                >
+                  <ShieldCheck size={16} /> {t("landingV2.install.desktop_checksums")}
+                </a>
               </div>
+              {renderCopy("dt-deb", DESKTOP_DEB_INSTALL_CMD)}
               <p id="dl-status" className={styles.cardText} style={{ fontSize: 13 }}>
                 {t("landingV2.install.desktop_note")}
               </p>

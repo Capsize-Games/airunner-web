@@ -52,7 +52,7 @@ describe("LandingPage (modern zero-account redesign)", () => {
     expect(hrefs.some((h) => h.includes("/register"))).toBe(false);
   });
 
-  it("switches install tabs to show AI Runner commands and Linux AppImage", async () => {
+  it("switches install tabs to show AI Runner commands and Linux + Windows desktop downloads", async () => {
     const user = userEvent.setup();
     await renderLanding();
     await user.click(
@@ -67,11 +67,14 @@ describe("LandingPage (modern zero-account redesign)", () => {
     });
     expect(desktopTabs.length).toBe(2);
     await user.click(desktopTabs[1]);
-    const dl = screen.getByRole("link", { name: /Download Linux AppImage/i });
-    // No pre-built Qt desktop packages are published yet; the button is a
-    // placeholder and the note below the buttons says so.
-    expect(dl.getAttribute("href")).toBe("#");
-    expect(document.body.textContent).toContain("not published yet");
+    const debLink = screen.getByRole("link", { name: /Linux \(\.deb\)/i });
+    const winLink = screen.getByRole("link", { name: /Windows x64 \(\.zip\)/i });
+    const tarLink = screen.getByRole("link", { name: /Linux Portable \(\.tar\.gz\)/i });
+    const shaLink = screen.getByRole("link", { name: /SHA-256 Checksums/i });
+    expect(debLink.getAttribute("href")).toBe("/downloads/UwUChat-3.0.0-linux-x86_64.deb");
+    expect(winLink.getAttribute("href")).toBe("/downloads/UwUChat-3.0.0-windows-x64.zip");
+    expect(tarLink.getAttribute("href")).toBe("/downloads/UwUChat-3.0.0-linux-x86_64.tar.gz");
+    expect(shaLink.getAttribute("href")).toBe("/downloads/SHA256SUMS.txt");
   });
 
   it("shows both hero CTAs, Desktop/Web comparison cards, Desktop default install tab, and preview toggle", async () => {
@@ -98,9 +101,9 @@ describe("LandingPage (modern zero-account redesign)", () => {
     });
     expect(desktopTabs[1].getAttribute("aria-selected")).toBe("true");
     expect(
-      screen.getByRole("link", { name: /Download Linux AppImage/i }),
+      screen.getByRole("link", { name: /Windows x64 \(\.zip\)/i }),
     ).toBeDefined();
-    expect(document.body.textContent).toContain("libtd-dev");
+    expect(document.body.textContent).toContain("UwUChat-3.0.0-linux-x86_64.deb");
 
     // Hero preview defaults to Desktop; Web tab shows the browser chat mock.
     expect(desktopTabs[0].getAttribute("aria-selected")).toBe("true");
