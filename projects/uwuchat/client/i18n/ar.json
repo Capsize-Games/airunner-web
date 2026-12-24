@@ -989,13 +989,14 @@
     "privacy": "سياسة الخصوصية",
     "data_request": "طلب البيانات",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "تثبيت",
+    "download": "تنزيل",
     "docs": "الوثائق",
-    "open_chat": "فتح الدردشة",
+    "open_chat": "دردشة الويب",
     "web_chat": "دردشة الويب",
-    "ai_runner": "محرك AI Runner",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "مصدر مفتوح Apache-2.0 · عدم احتفاظ الخادم بالمحادثات"
+    "footer_meta": "الخصوصية أولاً · بلا تتبع",
+    "security": "الأمان"
   },
   "bottomBar": {
     "account": "الحساب",
@@ -1005,106 +1006,91 @@
     "logout": "تسجيل الخروج"
   },
   "landingV2": {
-    "eyebrow": "مجاني · مفتوح المصدر (Apache-2.0) · بدون حاجة لحساب",
-    "hero_title": "رفاق ذكاء اصطناعي خاصون ينتمون إليك وحدك.",
-    "hero_lead": "ابدأ الدردشة فورًا على uwuchat.com بمفتاح OpenRouter الخاص بك مع حفظ كل شيء في متصفحك، أو شغّله محليًا عبر Capsize-Games/airunner لخصوصية كاملة دون اتصال. مجاني، مفتوح المصدر، وبلا اشتراكات.",
-    "cta_launch": "تشغيل في المتصفح",
-    "cta_install": "تثبيت محليًا",
-    "meta_zero_bytes": "0 بايت مخزنة على خوادم Capsize",
-    "meta_providers": "يعمل مع OpenRouter وAI Runner وOllama",
-    "meta_adult": "دردشة إبداعية بالذكاء الاصطناعي +18",
+    "eyebrow": "Android · Linux · Windows · الويب",
+    "hero_title": "دردشة خاصة، خلاصات مفتوحة، ذكاء اصطناعي محلي.",
+    "hero_lead": "رسائل مشفرة، Nostr وFediverse وBluesky وRSS وLemmy وFarcaster وذكاء اصطناعي على جهازك — متزامنة عبر جميع أجهزتك.",
+    "cta_android": "تنزيل لنظام Android",
+    "cta_launch": "فتح دردشة الويب",
+    "cta_install": "جميع التنزيلات",
+    "meta_zero_bytes": "تشفير تام بين الطرفين",
+    "meta_providers": "بلا تتبع أو إعلانات",
+    "meta_adult": "دون الحاجة لحساب",
     "preview": {
-      "aria_label": "معاينة تفاعلية لـ UwUChat",
-      "title": "UwU · رفيق ذكاء اصطناعي",
+      "aria_label": "معاينة تفاعلية لتطبيق UwUChat",
+      "title": "UwU · مرافق الذكاء الاصطناعي",
       "status_local": "محرك AI Runner · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · مباشرة من المتصفح",
-      "tab_local": "المحرك المحلي",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "أهلًا! هل نبتكر شخصية جديدة أم نكمل من حيث توقفنا؟",
-      "msg_user_local": "أشغّله محليًا على Capsize-Games/airunner. هل يغادر أي شيء جهازي؟",
-      "msg_user_openrouter": "إذا استخدمت مفتاح OpenRouter الخاص بي على uwuchat.com، فأين تُحفظ محادثاتي؟",
-      "msg_bot_local": "لا يغادر أي شيء جهاز الكمبيوتر الخاص بك. يعمل نموذجك محليًا عبر AI Runner ويبقى سجلك على قرصك.",
-      "msg_bot_openrouter": "مباشرة في مساحة تخزين IndexedDB في متصفحك. تذهب الطلبات مباشرة إلى OpenRouter، ولا تخزن خوادم Capsize أي بايت من محادثاتك أو مفاتيحك.",
-      "foot_local": "يعمل 100% دون إنترنت",
-      "foot_openrouter": "مباشرة إلى مزوّدك",
-      "foot_export": "نسخ احتياطي مشفر وJSON"
+      "status_openrouter": "المتصفح · بدون تثبيت",
+      "tab_android": "Android",
+      "tab_desktop": "سطح المكتب",
+      "tab_web": "الويب",
+      "android_status": "Android ARM64 · v3.1.0 · نموذج Qwen3 4B محلي",
+      "android_msg_1": "نشرة Daily Signal جاهزة — تم تلخيص 3 أخبار من شبكات متعددة محلياً على جهازك.",
+      "android_msg_2": "متزامن عبر رمز QR مع سطح المكتب. صفر اتصالات سحابية.",
+      "android_composer": "اكتب رسالة أو منشوراً مشتركاً…",
+      "android_foot": "ملف APK موقّع · تحديثات OTA داخل التطبيق",
+      "android_foot_right": "ذكاء اصطناعي 100% دون إنترنت",
+      "msg_bot_1": "تحدث مباشرة في متصفحك باستخدام مفتاح OpenRouter أو AI Runner المحلي.",
+      "msg_user_local": "هل يُحفظ أي شيء على خوادم Capsize؟",
+      "msg_bot_local": "لا. تبقى محادثاتك في IndexedDB بالمتصفح أو على جهازك المحلي فقط.",
+      "foot_local": "IndexedDB المتصفح فقط",
+      "foot_export": "تصدير ومسح بنقرة واحدة",
+      "desktop_status": "Linux وWindows · v3.0.0",
+      "desktop_msg_bot": "رسائل Nostr المشفرة وMatrix وTelegram في نافذة أصلية واحدة.",
+      "desktop_msg_user": "مع Mastodon وBluesky وDaily Signal ومركز النماذج المحلي.",
+      "desktop_composer": "اكتب رسالة…",
+      "desktop_foot": "مخزن مفاتيح مشفر · SQLite محلي",
+      "desktop_foot_storage": "بلا تتبع"
     },
     "ways": {
-      "title": "طريقتان لتشغيل UwUChat",
-      "subtitle": "افتح مساحة عمل الويب دون أي تثبيت، أو شغّل كل شيء محليًا على جهازك. كلتاهما مجانيتان.",
-      "browser_title": "في متصفحك (uwuchat.com/chat)",
-      "browser_desc": "افتح وابدأ الدردشة دون تسجيل ودون قاعدة بيانات على الخادم. يتواصل متصفحك مباشرة مع OpenRouter (باستخدام مفتاح API الخاص بك) أو مع محرك AI Runner المحلي لديك.",
-      "browser_list": [
-        "تُحفظ المحادثات والشخصيات والذكريات والصور محليًا في IndexedDB",
-        "تخزين اختياري لمفتاح API على مستوى التبويب فقط (sessionStorage)",
-        "تصدير واستيراد ومسح فوري بنقرة واحدة لنسخ JSON أو النسخ المشفرة"
+      "title": "اختر تطبيقك",
+      "subtitle": "زامن بين Android وسطح المكتب بمسح رمز QR، أو ابدأ الدردشة فوراً عبر الويب.",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat لنظام Android",
+      "android_desc": "للهواتف والأجهزة اللوحية مع ذكاء اصطناعي محلي وتحديثات تلقائية.",
+      "android_list": [
+        "رسائل مشفرة، مزامنة الأجهزة عبر QR ورمز QR للأصدقاء",
+        "Nostr وFediverse وBluesky وRSS وLemmy وFarcaster",
+        "ذكاء اصطناعي محلي Qwen3 4B وصحيفة Daily Signal"
       ],
-      "local_title": "تثبيت محلي (Local Node + AI Runner)",
-      "local_desc": "شغّل UwUChat Local Node مع Capsize-Games/airunner للحصول على نماذج GGUF محلية وسجل SQLite دون اتصال ونسخ احتياطية مشفرة وهوية Capsize وNostr اختيارية.",
+      "android_cta": "ملف Android APK",
+      "android_guide": "دليل التثبيت",
+      "desktop_badge": "v3.0.0 · Linux وWin",
+      "local_title": "UwUChat لسطح المكتب",
+      "local_desc": "تطبيق أصلي بلغة C++/Qt6 لجميع الشبكات والذكاء الاصطناعي المحلي.",
       "local_list": [
-        "يعمل 100% دون إنترنت على عتادك الخاص",
-        "دعم أصيل من الدرجة الأولى لمحرك AI Runner وOllama",
-        "نسخ احتياطية مشفرة بعبارة مرور وأسرار محمية بمفاتيح النظام"
-      ]
-    },
-    "arch": {
-      "title": "خصوصية مبنية في التصميم",
-      "subtitle": "تبقى محادثاتك على جهازك أو تذهب مباشرة إلى مزوّد النماذج الذي تختاره. لا تجمع Capsize محادثاتك ولا تخزّنها أبدًا.",
-      "features": [
-        {
-          "title": "بلا حسابات وبلا اشتراكات",
-          "text": "تجاوز جدران التسجيل والرسوم وحدود الرسائل. أحضر مفتاح OpenRouter الخاص بك أو شغّله محليًا مجانًا."
-        },
-        {
-          "title": "تخزين محلي أولًا في المتصفح",
-          "text": "في وضع المتصفح، تبقى المحادثات والشخصيات والذكريات والمرفقات داخل تخزين IndexedDB في متصفحك. ولا تراها خوادم Capsize أبدًا."
-        },
-        {
-          "title": "نماذج محلية عبر Capsize-Games/airunner",
-          "text": "اتصل مباشرة بمحرك AI Runner المحلي الخاص بك (أو Ollama) على 127.0.0.1 لاستنتاج خاص دون اتصال وتوليد الصوت والصور على بطاقة الرسوميات أو المعالج لديك."
-        },
-        {
-          "title": "مفتوح المصدر وقابل للنقل",
-          "text": "مرخّص بموجب Apache-2.0. صدّر الشخصيات والمحادثات بصيغة JSON أو كنسخ Sync v2 مشفرة بعبارة مرور في أي وقت، أو امسح البيانات المحلية بنقرة واحدة."
-        }
-      ]
+        "Nostr وMastodon وBluesky وMatrix وTelegram والغرف",
+        "صحيفة Daily Signal ومزامنة الملف الشخصي بين الحسابات",
+        "مركز نماذج مدمج مع AI Runner / Ollama المحلي"
+      ],
+      "web_badge": "فوري · المتصفح",
+      "browser_title": "UwUChat للويب",
+      "browser_desc": "دردشة ذكاء اصطناعي فورية في أي متصفح — دون تنزيل.",
+      "browser_list": [
+        "استخدم مفتاح OpenRouter الخاص بك أو AI Runner المحلي",
+        "يُحفظ محلياً في IndexedDB بمتصفحك",
+        "نسخ احتياطي JSON أو مسح فوري بنقرة واحدة"
+      ],
+      "desktop_cta": "تنزيل سطح المكتب",
+      "web_cta": "فتح دردشة الويب",
+      "engine_cta": "محرك AI Runner"
     },
     "install": {
-      "title": "ابدأ في المتصفح أو شغّل محليًا",
-      "subtitle": "انتقل مباشرة إلى دردشة المتصفح، أو اربط محرك النماذج المحلي Capsize-Games/airunner، أو ثبّت UwUChat Local Node على جهازك.",
-      "tab_browser": "المتصفح الفوري (OpenRouter / محلي)",
-      "tab_engine": "محرك الذكاء المحلي (Capsize-Games/airunner)",
-      "tab_desktop": "تثبيت تطبيق Local Node",
       "copy": "نسخ",
       "copied": "تم النسخ",
-      "browser_title": "افتح في متصفحك وابدأ الدردشة",
-      "browser_desc": "افتح uwuchat.com/chat، والصق مفتاح OpenRouter API الخاص بك (أو اتصل بمحرك AI Runner المحلي على 127.0.0.1:8080)، وابدأ الدردشة فورًا. تبقى شخصياتك ومحادثاتك ومرفقاتك داخل تخزين IndexedDB في متصفحك.",
-      "browser_open_chat": "فتح دردشة المتصفح",
-      "browser_get_key": "احصل على مفتاح OpenRouter",
-      "engine_title": "شغّل النماذج المحلية عبر Capsize-Games/airunner",
-      "engine_desc": "AI Runner هو محرك النماذج المحلي بدون واجهة من Capsize بترخيص Apache-2.0 (نماذج llama.cpp GGUF، والرسم، والكلام). بمجرد تشغيله، يقدّم واجهة متوافقة مع OpenAI على http://127.0.0.1:8080/v1 تعمل مباشرة مع uwuchat.com/chat أو UwUChat Local Node.",
-      "engine_connect": "الاتصال في دردشة المتصفح",
-      "engine_github": "Capsize-Games/airunner على GitHub",
-      "desktop_title": "تثبيت UwUChat Local Node (SQLite دون اتصال + نسخ احتياطية مشفرة)",
-      "desktop_desc": "حزمة Linux AppImage 0.1.0 جاهزة على GitHub Releases، أو يمكنك التشغيل مباشرة من الشيفرة المصدرية على Python 3.13.",
-      "desktop_download": "تنزيل Linux AppImage (0.1.0)",
-      "desktop_github": "الشيفرة المصدرية على GitHub",
-      "desktop_note": "تتوفر حزم Linux على GitHub Releases اليوم؛ ومن المخطط طرح إصدارات Windows وmacOS لاحقًا."
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "بصمات SHA-256"
     },
     "donate": {
-      "title": "مجاني، مفتوح المصدر، ومدعوم من المجتمع",
-      "desc": "UwUChat مرخّص بموجب Apache-2.0 دون حسابات مدفوعة أو اشتراكات. يتم تمويل التطوير من تبرعات المجتمع الطوعية.",
-      "source_btn": "مصدر UwUChat على GitHub",
-      "linux_btn": "إصدار Linux (0.1.0)"
+      "title": "مستقل وبلا إعلانات",
+      "desc": "بلا اشتراكات أو جدران دفع أو أدوات تتبع إعلانية. مدعوم بتبرعات ETH الطوعية."
     },
     "limits": {
-      "title": "مصمم ليناسب بيئتك",
-      "items": [
-        "يحفظ وضع المتصفح المحادثات والشخصيات والذكريات مباشرة على جهازك في IndexedDB، مع نسخ احتياطي فوري بصيغة JSON أو مشفر في أي وقت.",
-        "اربط مفتاح OpenRouter الخاص بك للحصول على نماذج سحابية فورية تُحتسب فوترتها مباشرة عبر حسابك في OpenRouter، دون أي رسوم وسيطة.",
-        "شغّل النماذج المحلية على بطاقة الرسوميات أو المعالج لديك عبر AI Runner أو Ollama. حزم سطح المكتب لنظام Linux جاهزة اليوم، وإصدارات Windows وmacOS في الطريق.",
-        "مصمم للدردشة الإبداعية وتقمص الأدوار للبالغين (+18) مع شخصيات ذكاء اصطناعي قابلة للتخصيص، وأصوات، وذاكرة، وتوليد صور محلي."
-      ]
+      "title": "موقّع وقابل للتحقق",
+      "desc": "كل إصدار لـ Android وسطح المكتب موقّع من Capsize LLC مع بصمات SHA-256 منشورة وأدنى أذونات وصفر حزم تتبع.",
+      "security_btn": "الأمان والتحقق",
+      "downloads_btn": "جميع التنزيلات"
     }
   },
   "dataRequest": {

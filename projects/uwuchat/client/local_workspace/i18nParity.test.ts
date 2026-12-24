@@ -80,7 +80,16 @@ const REQUIRED = [
 ];
 
 const ROOT_REQUIRED = [
+  "landingV2.hero_title",
+  "landingV2.hero_lead",
+  "landingV2.cta_android",
+  "landingV2.preview.tab_android",
+  "landingV2.ways.android_title",
+  "landingV2.ways.local_title",
+  "landingV2.ways.browser_title",
   "landingV2.limits.title",
+  "publicNav.download",
+  "publicNav.security",
   "localChat.identity.title",
   "dataRequest.notice_wiped",
   "settings.account.client_keys.title",

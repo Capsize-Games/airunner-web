@@ -924,13 +924,14 @@
     "privacy": "Kebijakan Privasi",
     "data_request": "Permintaan Data",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "Pasang",
-    "open_chat": "Buka Obrolan",
-    "web_chat": "Obrolan Web",
-    "ai_runner": "Mesin AI Runner",
+    "download": "Unduh",
+    "open_chat": "Chat Web",
+    "web_chat": "Chat Web",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Sumber Terbuka Apache-2.0 · Tanpa Penyimpanan Obrolan di Server",
-    "docs": "Dokumen"
+    "footer_meta": "Privasi Utama · Tanpa Telemetri",
+    "docs": "Dokumen",
+    "security": "Keamanan"
   },
   "bottomBar": {
     "account": "Akun",
@@ -940,106 +941,91 @@
     "logout": "Keluar"
   },
   "landingV2": {
-    "eyebrow": "Gratis · Sumber Terbuka (Apache-2.0) · Tanpa Perlu Akun",
-    "hero_title": "Pendamping AI pribadi yang menjadi milik Anda.",
-    "hero_lead": "Mulai mengobrol langsung di uwuchat.com dengan kunci OpenRouter Anda sendiri dan semuanya tersimpan di browser Anda, atau jalankan secara lokal dengan Capsize-Games/airunner untuk privasi offline penuh. Gratis, sumber terbuka, dan bebas langganan.",
-    "cta_launch": "Buka di Browser",
-    "cta_install": "Pasang Secara Lokal",
-    "meta_zero_bytes": "0 byte disimpan di server Capsize",
-    "meta_providers": "Bekerja dengan OpenRouter, AI Runner & Ollama",
-    "meta_adult": "Obrolan AI kreatif 18+",
+    "eyebrow": "Android · Linux · Windows · Web",
+    "hero_title": "Obrolan privat, feed terbuka, AI lokal.",
+    "hero_lead": "Pesan terenkripsi, Nostr, Fediverse, Bluesky, RSS, Lemmy, Farcaster, dan AI di perangkat — tersinkron di semua perangkat Anda.",
+    "cta_android": "Unduh untuk Android",
+    "cta_launch": "Buka Chat Web",
+    "cta_install": "Semua Unduhan",
+    "meta_zero_bytes": "Terenkripsi ujung-ke-ujung",
+    "meta_providers": "Tanpa pelacakan & iklan",
+    "meta_adult": "Tanpa pendaftaran",
     "preview": {
       "aria_label": "Pratinjau interaktif UwUChat",
       "title": "UwU · Pendamping AI",
       "status_local": "Mesin AI Runner · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · Langsung dari browser",
-      "tab_local": "Mesin Lokal",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "Hai! Mau membuat karakter baru atau melanjutkan dari bagian terakhir?",
-      "msg_user_local": "Berjalan lokal di Capsize-Games/airunner. Apakah ada yang keluar dari perangkatku?",
-      "msg_user_openrouter": "Jika aku memakai kunci OpenRouter milikku di uwuchat.com, di mana obrolanku disimpan?",
-      "msg_bot_local": "Tidak ada yang keluar dari komputermu. Modelmu berjalan lokal lewat AI Runner dan riwayatmu tetap di drive-mu.",
-      "msg_bot_openrouter": "Langsung di penyimpanan IndexedDB browser-mu. Permintaan dikirim langsung ke OpenRouter, dan server Capsize menyimpan 0 byte obrolan atau kuncimu.",
-      "foot_local": "100% bisa offline",
-      "foot_openrouter": "Langsung ke penyedia Anda",
-      "foot_export": "Cadangan terenkripsi & JSON"
+      "status_openrouter": "Browser · Tanpa instalasi",
+      "tab_android": "Android",
+      "tab_desktop": "Desktop",
+      "tab_web": "Web",
+      "android_status": "Android ARM64 · v3.1.0 · Qwen3 4B lokal",
+      "android_msg_1": "Daily Signal siap — 3 berita lintas jaringan diringkas lokal di perangkat.",
+      "android_msg_2": "Tersinkron lewat QR dengan Desktop. Nol panggilan cloud.",
+      "android_composer": "Pesan atau lintas-posting…",
+      "android_foot": "APK bertanda tangan · Pembaruan OTA",
+      "android_foot_right": "AI 100% offline",
+      "msg_bot_1": "Mengobrol langsung di browser dengan kunci OpenRouter atau AI Runner lokal.",
+      "msg_user_local": "Apakah ada data yang disimpan di server Capsize?",
+      "msg_bot_local": "Tidak. Obrolan tetap di IndexedDB browser atau di perangkat Anda.",
+      "foot_local": "Hanya IndexedDB browser",
+      "foot_export": "Ekspor & hapus sekali klik",
+      "desktop_status": "Linux & Windows · v3.0.0",
+      "desktop_msg_bot": "DM Nostr terenkripsi, Matrix, dan Telegram dalam satu jendela native.",
+      "desktop_msg_user": "Plus Mastodon, Bluesky, Daily Signal, dan Model Hub lokal.",
+      "desktop_composer": "Ketik pesan…",
+      "desktop_foot": "Keystore terenkripsi · SQLite lokal",
+      "desktop_foot_storage": "Tanpa telemetri"
     },
     "ways": {
-      "title": "Dua cara menjalankan UwUChat",
-      "subtitle": "Buka ruang kerja web tanpa instalasi, atau jalankan semuanya secara lokal di komputer Anda sendiri. Keduanya gratis.",
-      "browser_title": "Di Browser Anda (uwuchat.com/chat)",
-      "browser_desc": "Buka dan mengobrol tanpa pendaftaran dan tanpa basis data server. Browser Anda berbicara langsung ke OpenRouter (menggunakan kunci API Anda sendiri) atau ke mesin AI Runner lokal Anda.",
-      "browser_list": [
-        "Obrolan, karakter, memori, dan gambar disimpan lokal di IndexedDB",
-        "Penyimpanan kunci API khusus tab opsional (sessionStorage)",
-        "Ekspor, impor, dan hapus cadangan JSON atau terenkripsi dengan satu klik"
+      "title": "Pilih Aplikasi Anda",
+      "subtitle": "Sinkronkan Android dan Desktop dengan pindai QR, atau langsung mengobrol di web.",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat untuk Android",
+      "android_desc": "Ponsel & tablet dengan AI di perangkat dan pembaruan otomatis.",
+      "android_list": [
+        "DM terenkripsi, Sinkron Perangkat QR & QR Teman",
+        "Nostr, Fediverse, Bluesky, RSS, Lemmy & Farcaster",
+        "AI lokal Qwen3 4B & koran Daily Signal"
       ],
-      "local_title": "Terpasang Lokal (Local Node + AI Runner)",
-      "local_desc": "Jalankan UwUChat Local Node bersama Capsize-Games/airunner untuk model GGUF lokal, riwayat SQLite offline, cadangan terenkripsi, serta identitas Capsize & Nostr opsional.",
+      "android_cta": "APK Android",
+      "android_guide": "Panduan Pasang",
+      "desktop_badge": "v3.0.0 · Linux & Win",
+      "local_title": "UwUChat Desktop",
+      "local_desc": "Aplikasi native C++/Qt6 untuk semua jaringan dan AI lokal.",
       "local_list": [
-        "Berjalan 100% offline di perangkat keras Anda sendiri",
-        "Dukungan kelas utama untuk AI Runner Engine & Ollama",
-        "Cadangan terenkripsi frasa sandi & rahasia keyring OS"
-      ]
-    },
-    "arch": {
-      "title": "Privat secara arsitektur",
-      "subtitle": "Obrolan Anda tetap berada di perangkat Anda atau dikirim langsung ke penyedia model yang Anda pilih. Capsize tidak pernah mengumpulkan atau menyimpan percakapan Anda.",
-      "features": [
-        {
-          "title": "Tanpa Akun & Tanpa Langganan",
-          "text": "Lewati dinding pendaftaran, paywall, dan batas pesan. Bawa kunci OpenRouter Anda sendiri atau jalankan secara lokal gratis."
-        },
-        {
-          "title": "Penyimpanan Browser Local-First",
-          "text": "Di mode browser, obrolan, karakter, memori, dan lampiran tetap berada di penyimpanan IndexedDB browser Anda. Server Capsize tidak pernah melihatnya."
-        },
-        {
-          "title": "Model Lokal via Capsize-Games/airunner",
-          "text": "Hubungkan langsung ke mesin lokal AI Runner Anda (atau Ollama) di 127.0.0.1 untuk inferensi offline privat, suara, dan pembuatan gambar di GPU atau CPU Anda."
-        },
-        {
-          "title": "Sumber Terbuka & Portabel",
-          "text": "Berlisensi Apache-2.0. Ekspor karakter dan percakapan sebagai JSON atau cadangan Sync v2 terenkripsi frasa sandi kapan saja, atau hapus data lokal dalam satu klik."
-        }
-      ]
+        "Nostr, Mastodon, Bluesky, Matrix, Telegram & Ruang",
+        "Koran Daily Signal & sinkron profil lintas akun",
+        "Model Hub bawaan & AI Runner / Ollama lokal"
+      ],
+      "web_badge": "Instan · Browser",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "Obrolan AI instan di browser mana saja — tanpa unduhan.",
+      "browser_list": [
+        "Gunakan kunci OpenRouter sendiri atau AI Runner lokal",
+        "Tersimpan lokal di IndexedDB browser Anda",
+        "Cadangan JSON atau hapus instan sekali klik"
+      ],
+      "desktop_cta": "Unduh Desktop",
+      "web_cta": "Buka Chat Web",
+      "engine_cta": "Mesin AI Runner"
     },
     "install": {
-      "title": "Mulai di browser atau jalankan secara lokal",
-      "subtitle": "Langsung masuk ke obrolan browser, hubungkan mesin model lokal Capsize-Games/airunner Anda sendiri, atau pasang UwUChat Local Node di komputer Anda.",
-      "tab_browser": "Browser Instan (OpenRouter / Lokal)",
-      "tab_engine": "Mesin AI Lokal (Capsize-Games/airunner)",
-      "tab_desktop": "Pasang Aplikasi Local Node",
       "copy": "Salin",
       "copied": "Disalin",
-      "browser_title": "Buka di browser Anda dan mulai mengobrol",
-      "browser_desc": "Buka uwuchat.com/chat, tempel kunci API OpenRouter Anda (atau hubungkan mesin AI Runner lokal Anda di 127.0.0.1:8080), lalu langsung mengobrol. Karakter, obrolan, dan lampiran Anda tetap di penyimpanan IndexedDB browser Anda.",
-      "browser_open_chat": "Buka Obrolan Browser",
-      "browser_get_key": "Dapatkan Kunci OpenRouter",
-      "engine_title": "Jalankan model lokal dengan Capsize-Games/airunner",
-      "engine_desc": "AI Runner adalah mesin model lokal headless berlisensi Apache-2.0 dari Capsize (LLM GGUF llama.cpp, seni, suara). Setelah dijalankan, mesin ini menyediakan API kompatibel OpenAI di http://127.0.0.1:8080/v1 yang langsung bekerja dari uwuchat.com/chat atau UwUChat Local Node.",
-      "engine_connect": "Hubungkan di Obrolan Browser",
-      "engine_github": "Capsize-Games/airunner di GitHub",
-      "desktop_title": "Pasang UwUChat Local Node (SQLite offline + cadangan terenkripsi)",
-      "desktop_desc": "Linux AppImage 0.1.0 sudah siap di GitHub Releases, atau jalankan langsung dari kode sumber di Python 3.13.",
-      "desktop_download": "Unduh Linux AppImage (0.1.0)",
-      "desktop_github": "Kode Sumber di GitHub",
-      "desktop_note": "Paket Linux sudah tersedia di GitHub Releases hari ini; build Windows dan macOS direncanakan berikutnya."
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "Checksum SHA-256"
     },
     "donate": {
-      "title": "Gratis, Sumber Terbuka & Didukung Komunitas",
-      "desc": "UwUChat berlisensi Apache-2.0 tanpa akun berbayar atau langganan. Pengembangan didanai oleh donasi sukarela komunitas.",
-      "source_btn": "Sumber UwUChat di GitHub",
-      "linux_btn": "Rilis Linux (0.1.0)"
+      "title": "Mandiri & Bebas Iklan",
+      "desc": "Tanpa langganan, tanpa paywall, tanpa pelacak iklan. Didukung donasi ETH sukarela."
     },
     "limits": {
-      "title": "Dibangun Sesuai Pengaturan Anda",
-      "items": [
-        "Mode browser menyimpan obrolan, karakter, dan memori langsung di perangkat Anda dalam IndexedDB, dengan cadangan JSON dan terenkripsi satu klik kapan saja.",
-        "Hubungkan kunci OpenRouter Anda sendiri untuk model cloud instan yang ditagih langsung melalui akun OpenRouter Anda, tanpa biaya perantara.",
-        "Jalankan model lokal di GPU atau CPU Anda sendiri dengan AI Runner atau Ollama. Paket desktop Linux tersedia hari ini, dengan Windows dan macOS menyusul.",
-        "Dibangun untuk obrolan kreatif dan bermain peran dewasa (18+) dengan karakter AI, suara, memori, dan pembuatan gambar lokal yang dapat disesuaikan."
-      ]
+      "title": "Bertanda Tangan & Terverifikasi",
+      "desc": "Setiap paket Android dan Desktop ditandatangani oleh Capsize LLC dengan hash SHA-256 publik, izin minimal, dan nol SDK telemetri.",
+      "security_btn": "Keamanan & Verifikasi",
+      "downloads_btn": "Semua Unduhan"
     }
   },
   "dataRequest": {

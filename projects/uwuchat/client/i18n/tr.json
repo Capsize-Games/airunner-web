@@ -989,13 +989,14 @@
     "privacy": "Gizlilik Politikası",
     "data_request": "Veri Talebi",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "Kurulum",
+    "download": "İndir",
     "docs": "Belgeler",
-    "open_chat": "Sohbeti Aç",
-    "web_chat": "Web Sohbeti",
-    "ai_runner": "AI Runner Motoru",
+    "open_chat": "Web Sohbet",
+    "web_chat": "Web Sohbet",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Apache-2.0 Açık Kaynak · Sunucuda Sıfır Sohbet Saklama"
+    "footer_meta": "Önce Gizlilik · Sıfır Telemetri",
+    "security": "Güvenlik"
   },
   "bottomBar": {
     "account": "Hesap",
@@ -1005,106 +1006,91 @@
     "logout": "Çıkış Yap"
   },
   "landingV2": {
-    "eyebrow": "Ücretsiz · Açık Kaynak (Apache-2.0) · Hesap Gerekmez",
-    "hero_title": "Tamamen size ait özel yapay zekâ yol arkadaşları.",
-    "hero_lead": "Kendi OpenRouter anahtarınızla her şeyi tarayıcınızda saklayarak uwuchat.com üzerinden hemen sohbete başlayın veya tam çevrimdışı gizlilik için Capsize-Games/airunner ile yerel olarak çalıştırın. Ücretsiz, açık kaynaklı ve aboneliksiz.",
-    "cta_launch": "Tarayıcıda Başlat",
-    "cta_install": "Yerel Olarak Kur",
-    "meta_zero_bytes": "Capsize sunucularında 0 bayt saklanır",
-    "meta_providers": "OpenRouter, AI Runner ve Ollama ile çalışır",
-    "meta_adult": "18+ yaratıcı yapay zekâ sohbeti",
+    "eyebrow": "Android · Linux · Windows · Web",
+    "hero_title": "Gizli sohbet, açık akışlar, yerel yapay zeka.",
+    "hero_lead": "Uçtan uca şifreli mesajlaşma, Nostr, Fediverse, Bluesky, RSS, Lemmy, Farcaster ve cihaz içi yapay zeka — tüm cihazlarınızda senkronize.",
+    "cta_android": "Android için İndir",
+    "cta_launch": "Web Sohbeti Aç",
+    "cta_install": "Tüm İndirmeler",
+    "meta_zero_bytes": "Uçtan uca şifreli",
+    "meta_providers": "İzleme ve reklam yok",
+    "meta_adult": "Kayıt gerekmez",
     "preview": {
       "aria_label": "Etkileşimli UwUChat önizlemesi",
-      "title": "UwU · Yapay Zekâ Yol Arkadaşı",
+      "title": "UwU · Yapay Zeka",
       "status_local": "AI Runner Motoru · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · Doğrudan tarayıcıdan",
-      "tab_local": "Yerel Motor",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "Selam! Yeni bir karakter mi oluşturalım yoksa kaldığımız yerden mi devam edelim?",
-      "msg_user_local": "Capsize-Games/airunner üzerinde yerel çalıştırıyorum. Makineden dışarı bir şey çıkıyor mu?",
-      "msg_user_openrouter": "uwuchat.com'da kendi OpenRouter anahtarımı kullanırsam sohbetlerim nereye kaydedilir?",
-      "msg_bot_local": "Bilgisayarınızdan hiçbir şey çıkmaz. Modeliniz AI Runner üzerinden yerel çalışır ve geçmişiniz diskinizde kalır.",
-      "msg_bot_openrouter": "Doğrudan tarayıcınızın IndexedDB deposuna. İstekler doğrudan OpenRouter'a gider; Capsize sunucuları sohbetlerinizin veya anahtarlarınızın 0 baytını saklar.",
-      "foot_local": "%100 çevrimdışı çalışabilir",
-      "foot_openrouter": "Doğrudan sağlayıcınıza",
-      "foot_export": "Şifreli ve JSON yedekleme"
+      "status_openrouter": "Tarayıcı · Kurulum yok",
+      "tab_android": "Android",
+      "tab_desktop": "Masaüstü",
+      "tab_web": "Web",
+      "android_status": "Android ARM64 · v3.1.0 · Cihaz içi Qwen3 4B",
+      "android_msg_1": "Daily Signal hazır — ağlar arası 3 haber cihazda yerel olarak özetlendi.",
+      "android_msg_2": "Masaüstü ile QR üzerinden senkronize edildi. Bulut çağrısı yok.",
+      "android_composer": "Mesaj veya çoklu gönderi…",
+      "android_foot": "İmzalı APK · Uygulama içi OTA",
+      "android_foot_right": "%100 çevrimdışı YZ",
+      "msg_bot_1": "Kendi OpenRouter anahtarınız veya yerel AI Runner ile tarayıcıda anında sohbet edin.",
+      "msg_user_local": "Capsize sunucularında herhangi bir veri saklanıyor mu?",
+      "msg_bot_local": "Hayır. Sohbetler tarayıcınızın IndexedDB alanında veya kendi cihazınızda kalır.",
+      "foot_local": "Yalnızca tarayıcı IndexedDB",
+      "foot_export": "Tek tıkla dışa aktar & sil",
+      "desktop_status": "Linux ve Windows · v3.0.0",
+      "desktop_msg_bot": "Şifreli Nostr DM'leri, Matrix ve Telegram tek yerel pencerede.",
+      "desktop_msg_user": "Ayrıca Mastodon, Bluesky, Daily Signal ve yerel Model Hub.",
+      "desktop_composer": "Bir mesaj yazın…",
+      "desktop_foot": "Şifreli anahtar deposu · yerel SQLite",
+      "desktop_foot_storage": "Sıfır telemetri"
     },
     "ways": {
-      "title": "UwUChat'i çalıştırmanın iki yolu",
-      "subtitle": "Kurulum yapmadan web çalışma alanını açın ya da her şeyi kendi bilgisayarınızda yerel olarak çalıştırın. İkisi de ücretsizdir.",
-      "browser_title": "Tarayıcınızda (uwuchat.com/chat)",
-      "browser_desc": "Kayıt olmadan ve sunucu veritabanı olmadan açıp sohbet edin. Tarayıcınız doğrudan OpenRouter ile (kendi API anahtarınızı kullanarak) veya yerel AI Runner motorunuzla konuşur.",
-      "browser_list": [
-        "Sohbetler, karakterler, bellek ve görseller yerel olarak IndexedDB'ye kaydedilir",
-        "İsteğe bağlı yalnızca sekmeye özel API anahtarı saklama (sessionStorage)",
-        "Tek tıkla JSON veya şifreli yedek dışa aktarma, içe aktarma ve silme"
+      "title": "Uygulamanızı Seçin",
+      "subtitle": "Android ve Masaüstünü QR tarayarak senkronize edin veya web'de anında sohbet edin.",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "Android için UwUChat",
+      "android_desc": "Cihaz içi yapay zeka ve otomatik güncellemelerle telefon ve tabletler.",
+      "android_list": [
+        "Şifreli DM'ler, QR Cihaz Eşitleme ve Arkadaş QR",
+        "Nostr, Fediverse, Bluesky, RSS, Lemmy ve Farcaster",
+        "Cihaz içi Qwen3 4B YZ ve Daily Signal gazetesi"
       ],
-      "local_title": "Yerel Kurulum (Local Node + AI Runner)",
-      "local_desc": "Yerel GGUF modelleri, çevrimdışı SQLite geçmişi, şifreli yedekler ve isteğe bağlı Capsize ile Nostr kimliği için UwUChat Local Node'u Capsize-Games/airunner ile birlikte çalıştırın.",
+      "android_cta": "Android APK",
+      "android_guide": "Kurulum Rehberi",
+      "desktop_badge": "v3.0.0 · Linux & Win",
+      "local_title": "UwUChat Masaüstü",
+      "local_desc": "Tüm ağlar ve yerel yapay zeka için doğal C++/Qt6 çalışma alanı.",
       "local_list": [
-        "Kendi donanımınızda %100 çevrimdışı çalışır",
-        "Birinci sınıf AI Runner Engine ve Ollama desteği",
-        "Parola ile şifrelenmiş yedekler ve işletim sistemi anahtarlığında gizli anahtarlar"
-      ]
-    },
-    "arch": {
-      "title": "Mimarisi gereği gizli",
-      "subtitle": "Sohbetleriniz cihazınızda kalır veya doğrudan seçtiğiniz model sağlayıcısına gider. Capsize konuşmalarınızı asla toplamaz veya saklamaz.",
-      "features": [
-        {
-          "title": "Hesap Yok, Abonelik Yok",
-          "text": "Kayıt duvarlarını, ödeme engellerini ve mesaj kotalarını atlayın. Kendi OpenRouter anahtarınızı getirin veya ücretsiz olarak yerel çalıştırın."
-        },
-        {
-          "title": "Önce Yerel Tarayıcı Depolaması",
-          "text": "Tarayıcı modunda sohbetler, karakterler, bellek ve ekler tarayıcınızın IndexedDB deposunda kalır. Capsize sunucuları onları asla görmez."
-        },
-        {
-          "title": "Capsize-Games/airunner ile Yerel Modeller",
-          "text": "GPU veya CPU'nuzda özel çevrimdışı çıkarım, ses ve görsel üretimi için 127.0.0.1 üzerinden kendi AI Runner yerel motorunuza (veya Ollama'ya) doğrudan bağlanın."
-        },
-        {
-          "title": "Açık Kaynak ve Taşınabilir",
-          "text": "Apache-2.0 ile lisanslıdır. Karakterleri ve konuşmaları dilediğiniz zaman JSON veya parola ile şifrelenmiş Sync v2 yedekleri olarak dışa aktarın ya da yerel verileri tek tıkla silin."
-        }
-      ]
+        "Nostr, Mastodon, Bluesky, Matrix, Telegram ve Odalar",
+        "Daily Signal gazetesi ve hesaplar arası profil eşitleme",
+        "Dahili Model Hub ve yerel AI Runner / Ollama"
+      ],
+      "web_badge": "Anında · Tarayıcı",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "İndirme gerektirmeden her tarayıcıda anında YZ sohbeti.",
+      "browser_list": [
+        "Kendi OpenRouter anahtarınızı veya yerel AI Runner'ı kullanın",
+        "Tarayıcınızın IndexedDB belleğinde yerel olarak saklanır",
+        "Tek tıkla JSON yedekleme veya anında silme"
+      ],
+      "desktop_cta": "Masaüstünü İndir",
+      "web_cta": "Web Sohbeti Başlat",
+      "engine_cta": "AI Runner Motoru"
     },
     "install": {
-      "title": "Tarayıcıda başlayın veya yerel çalıştırın",
-      "subtitle": "Doğrudan tarayıcı sohbetine atlayın, kendi Capsize-Games/airunner yerel model motorunuzu bağlayın ya da bilgisayarınıza UwUChat Local Node kurun.",
-      "tab_browser": "Anında Tarayıcı (OpenRouter / Yerel)",
-      "tab_engine": "Yerel Yapay Zekâ Motoru (Capsize-Games/airunner)",
-      "tab_desktop": "Local Node Uygulamasını Kur",
       "copy": "Kopyala",
       "copied": "Kopyalandı",
-      "browser_title": "Tarayıcınızda açın ve sohbete başlayın",
-      "browser_desc": "uwuchat.com/chat adresini açın, OpenRouter API anahtarınızı yapıştırın (veya 127.0.0.1:8080 üzerindeki yerel AI Runner motorunuzu bağlayın) ve hemen sohbete başlayın. Karakterleriniz, sohbetleriniz ve ekleriniz tarayıcınızın IndexedDB deposunda kalır.",
-      "browser_open_chat": "Tarayıcı Sohbetini Aç",
-      "browser_get_key": "OpenRouter Anahtarı Al",
-      "engine_title": "Capsize-Games/airunner ile yerel modeller çalıştırın",
-      "engine_desc": "AI Runner, Capsize'ın Apache-2.0 lisanslı başsız yerel model motorudur (llama.cpp GGUF LLM'ler, görsel, konuşma). Başlatıldığında http://127.0.0.1:8080/v1 adresinde doğrudan uwuchat.com/chat veya UwUChat Local Node ile çalışan OpenAI uyumlu bir API sunar.",
-      "engine_connect": "Tarayıcı Sohbetinde Bağlan",
-      "engine_github": "GitHub'da Capsize-Games/airunner",
-      "desktop_title": "UwUChat Local Node Kurun (çevrimdışı SQLite + şifreli yedekler)",
-      "desktop_desc": "Linux AppImage 0.1.0 GitHub Releases üzerinde hazır; dilerseniz Python 3.13 ile doğrudan kaynak koddan da çalıştırabilirsiniz.",
-      "desktop_download": "Linux AppImage İndir (0.1.0)",
-      "desktop_github": "GitHub'da Kaynak Kodu",
-      "desktop_note": "Linux paketleri bugün GitHub Releases'ta yayımlanıyor; Windows ve macOS sürümleri sırada."
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "SHA-256 Özetleri"
     },
     "donate": {
-      "title": "Ücretsiz, Açık Kaynak ve Topluluk Destekli",
-      "desc": "UwUChat ücretli hesaplar veya abonelikler olmadan Apache-2.0 lisansı altında sunulur. Geliştirme gönüllü topluluk bağışlarıyla desteklenir.",
-      "source_btn": "GitHub'da UwUChat Kaynağı",
-      "linux_btn": "Linux Sürümü (0.1.0)"
+      "title": "Bağımsız ve Reklamsız",
+      "desc": "Ücretli plan, abonelik veya reklam izleyicisi yok. Gönüllü ETH bağışlarıyla desteklenir."
     },
     "limits": {
-      "title": "Kurulumunuza Göre Tasarlandı",
-      "items": [
-        "Tarayıcı modu sohbetleri, karakterleri ve anıları doğrudan cihazınızda IndexedDB'ye kaydeder; dilediğiniz zaman tek tıkla JSON ve şifreli yedek alabilirsiniz.",
-        "Aracı komisyonu olmadan, doğrudan kendi OpenRouter hesabınız üzerinden faturalandırılan anında bulut modelleri için kendi OpenRouter anahtarınızı bağlayın.",
-        "AI Runner veya Ollama ile kendi GPU veya CPU'nuzda yerel modeller çalıştırın. Linux masaüstü paketleri bugün hazır; Windows ve macOS yolda.",
-        "Özelleştirilebilir yapay zekâ karakterleri, sesler, bellek ve yerel görsel üretimi ile yetişkinlere (18+) yönelik yaratıcı sohbet ve rol yapma için geliştirildi."
-      ]
+      "title": "İmzalı ve Doğrulanabilir",
+      "desc": "Her Android ve Masaüstü sürümü Capsize LLC tarafından imzalanır; yayınlanan SHA-256 özetleri, minimum izinler ve sıfır telemetri SDK'sı sunar.",
+      "security_btn": "Güvenlik ve Doğrulama",
+      "downloads_btn": "Tüm İndirmeler"
     }
   },
   "dataRequest": {

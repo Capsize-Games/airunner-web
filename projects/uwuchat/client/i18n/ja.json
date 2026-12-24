@@ -924,13 +924,14 @@
     "privacy": "プライバシーポリシー",
     "data_request": "データリクエスト",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "インストール",
-    "open_chat": "チャットを開く",
+    "download": "ダウンロード",
+    "open_chat": "Webチャット",
     "web_chat": "Webチャット",
-    "ai_runner": "AI Runnerエンジン",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Apache-2.0 オープンソース · サーバーチャット保存ゼロ",
-    "docs": "ドキュメント"
+    "footer_meta": "プライバシー重視 · テレメトリなし",
+    "docs": "ドキュメント",
+    "security": "セキュリティ"
   },
   "bottomBar": {
     "account": "アカウント",
@@ -940,106 +941,91 @@
     "logout": "ログアウト"
   },
   "landingV2": {
-    "eyebrow": "無料 · オープンソース (Apache-2.0) · アカウント不要",
-    "hero_title": "あなただけのものになる、プライベートAIコンパニオン。",
-    "hero_lead": "uwuchat.comでご自身のOpenRouterキーを使ってブラウザ内にすべて保存しながらすぐチャットを始めることも、Capsize-Games/airunnerでローカル実行して完全なオフラインプライバシーを得ることもできます。無料・オープンソース・サブスク不要。",
-    "cta_launch": "ブラウザで起動",
-    "cta_install": "ローカルに導入",
-    "meta_zero_bytes": "Capsizeサーバー保存データ 0バイト",
-    "meta_providers": "OpenRouter・AI Runner・Ollama対応",
-    "meta_adult": "18歳以上向けクリエイティブAIチャット",
+    "eyebrow": "Android · Linux · Windows · Web",
+    "hero_title": "プライベートチャット、オープンフィード、ローカルAI。",
+    "hero_lead": "暗号化メッセージ、Nostr、Fediverse、Bluesky、RSS、Lemmy、Farcaster、オンデバイスAIを、すべての端末でシームレスに同期。",
+    "cta_android": "Android版をダウンロード",
+    "cta_launch": "Webチャットを開く",
+    "cta_install": "すべてのダウンロード",
+    "meta_zero_bytes": "エンドツーエンド暗号化",
+    "meta_providers": "追跡・広告なし",
+    "meta_adult": "アカウント登録不要",
     "preview": {
       "aria_label": "UwUChat インタラクティブプレビュー",
       "title": "UwU · AIコンパニオン",
-      "status_local": "AI Runnerエンジン · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · ブラウザから直接通信",
-      "tab_local": "ローカルエンジン",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "やあ！新しいキャラクターを作る？それとも前回の続きから始める？",
-      "msg_user_local": "Capsize-Games/airunnerでローカル実行しています。マシンの外に何か送信されますか？",
-      "msg_user_openrouter": "uwuchat.comで自分のOpenRouterキーを使った場合、チャットはどこに保存されますか？",
-      "msg_bot_local": "何もコンピュータの外には出ません。モデルはAI Runner経由でローカル実行され、履歴もドライブに留まります。",
-      "msg_bot_openrouter": "ブラウザのIndexedDBストレージに直接保存されます。リクエストはOpenRouterへ直接送信され、Capsizeのサーバーにはチャットもキーも0バイトしか保存されません。",
-      "foot_local": "100% オフライン対応",
-      "foot_openrouter": "プロバイダーへ直接接続",
-      "foot_export": "暗号化＆JSONバックアップ"
+      "status_local": "AI Runner エンジン · 127.0.0.1:8080",
+      "status_openrouter": "ブラウザ · インストール不要",
+      "tab_android": "Android",
+      "tab_desktop": "デスクトップ",
+      "tab_web": "Web",
+      "android_status": "Android ARM64 · v3.1.0 · ローカル Qwen3 4B",
+      "android_msg_1": "Daily Signal 準備完了 — 複数ネットワークの3件の話題を端末内で要約しました。",
+      "android_msg_2": "QRでデスクトップと同期済み。クラウド送信はゼロです。",
+      "android_composer": "メッセージやクロスポストを入力…",
+      "android_foot": "署名済みAPK · アプリ内OTA更新",
+      "android_foot_right": "100% オフラインAI",
+      "msg_bot_1": "OpenRouterキーまたはローカルのAI Runnerで、ブラウザからすぐにチャットできます。",
+      "msg_user_local": "Capsizeのサーバーにデータは保存されますか？",
+      "msg_bot_local": "いいえ。会話はブラウザのIndexedDBまたは端末内にのみ保存されます。",
+      "foot_local": "ブラウザのIndexedDBのみ",
+      "foot_export": "ワンクリック出力・削除",
+      "desktop_status": "Linux・Windows · v3.0.0",
+      "desktop_msg_bot": "Nostr暗号化DM、Matrix、Telegramを1つのネイティブウィンドウで。",
+      "desktop_msg_user": "さらにMastodon、Bluesky、Daily Signal、ローカルModel Hubも搭載。",
+      "desktop_composer": "メッセージを入力…",
+      "desktop_foot": "暗号化キーストア · ローカルSQLite",
+      "desktop_foot_storage": "テレメトリなし"
     },
     "ways": {
-      "title": "UwUChatを使う2つの方法",
-      "subtitle": "インストール不要のWebワークスペースを起動するか、ご自身のPC上で完全ローカル実行するかを選べます。どちらも無料です。",
-      "browser_title": "ブラウザで使う (uwuchat.com/chat)",
-      "browser_desc": "登録不要・サーバーデータベース不要でそのままチャット。ブラウザがOpenRouter（ご自身のAPIキー使用）またはローカルのAI Runnerエンジンに直接接続します。",
-      "browser_list": [
-        "チャット、キャラクター、記憶、画像をIndexedDBにローカル保存",
-        "タブ終了時に消えるAPIキー保存も選択可能 (sessionStorage)",
-        "ワンクリックでJSONまたは暗号化バックアップの書き出し・読み込み・消去"
+      "title": "アプリを選ぶ",
+      "subtitle": "AndroidとデスクトップをQRコードで同期、またはWebで今すぐチャット。",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat for Android",
+      "android_desc": "オンデバイスAIと自動アップデートを備えたスマホ・タブレット版。",
+      "android_list": [
+        "暗号化DM、QR端末同期、フレンドQR",
+        "Nostr、Fediverse、Bluesky、RSS、Lemmy、Farcaster",
+        "端末内 Qwen3 4B AI と Daily Signal 新聞"
       ],
-      "local_title": "ローカルに導入 (Local Node + AI Runner)",
-      "local_desc": "Capsize-Games/airunnerと連携してUwUChat Local Nodeを動かし、ローカルGGUFモデル、オフラインSQLite履歴、暗号化バックアップ、任意のCapsize & Nostr IDを利用できます。",
+      "android_cta": "Android APK",
+      "android_guide": "導入ガイド",
+      "desktop_badge": "v3.0.0 · Linux & Win",
+      "local_title": "UwUChat デスクトップ",
+      "local_desc": "すべてのSNSとローカルAIを統合したネイティブ C++/Qt6 アプリ。",
       "local_list": [
-        "ご自身のハードウェア上で100%オフライン動作",
-        "AI RunnerエンジンおよびOllamaをファーストクラスでサポート",
-        "パスフレーズ暗号化バックアップとOSキーリング保護"
-      ]
-    },
-    "arch": {
-      "title": "設計段階からのプライバシー保護",
-      "subtitle": "チャットはお使いの端末内に留まるか、選択したモデルプロバイダーへ直接送信されます。Capsizeが会話を収集・保存することは一切ありません。",
-      "features": [
-        {
-          "title": "アカウント不要・サブスク不要",
-          "text": "登録画面も有料壁もメッセージ上限もありません。ご自身のOpenRouterキーを使うか、ローカルで無料実行できます。"
-        },
-        {
-          "title": "ローカルファーストのブラウザ保存",
-          "text": "ブラウザモードでは、チャット、キャラクター、記憶、添付ファイルがブラウザのIndexedDBストレージに保存されます。Capsizeサーバーが見ることはありません。"
-        },
-        {
-          "title": "Capsize-Games/airunnerによるローカルモデル",
-          "text": "127.0.0.1上のAI Runnerローカルエンジン（またはOllama）に直接接続し、ご自身のGPUやCPUでプライベートなオフライン推論・音声・画像生成を実行できます。"
-        },
-        {
-          "title": "オープンソース＆高い可搬性",
-          "text": "Apache-2.0ライセンス。いつでもキャラクターと会話をJSONやパスフレーズ暗号化Sync v2バックアップとして書き出したり、ワンクリックでローカルデータを消去できます。"
-        }
-      ]
+        "Nostr、Mastodon、Bluesky、Matrix、Telegram、ルーム",
+        "Daily Signal 新聞とマルチアカウントプロフィール同期",
+        "内蔵Model Hub と ローカル AI Runner / Ollama"
+      ],
+      "web_badge": "即時 · ブラウザ",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "ダウンロード不要で、どのブラウザからでもすぐ使えるAIチャット。",
+      "browser_list": [
+        "自分のOpenRouterキーまたはローカルAI Runnerに対応",
+        "ブラウザのIndexedDBにローカル保存",
+        "ワンクリックでJSONバックアップ・完全消去"
+      ],
+      "desktop_cta": "デスクトップ版を入手",
+      "web_cta": "Webチャットを起動",
+      "engine_cta": "AI Runner エンジン"
     },
     "install": {
-      "title": "ブラウザですぐ始める、またはローカルで実行",
-      "subtitle": "ブラウザチャットへすぐ入るか、ご自身のCapsize-Games/airunnerローカルモデルエンジンを接続するか、PCにUwUChat Local Nodeを導入できます。",
-      "tab_browser": "ブラウザで即利用 (OpenRouter / ローカル)",
-      "tab_engine": "ローカルAIエンジン (Capsize-Games/airunner)",
-      "tab_desktop": "Local Nodeアプリを導入",
       "copy": "コピー",
-      "copied": "コピー完了",
-      "browser_title": "ブラウザで開いてすぐチャットを開始",
-      "browser_desc": "uwuchat.com/chat を開き、OpenRouter APIキーを貼り付ける（または 127.0.0.1:8080 のローカルAI Runnerエンジンに接続する）だけですぐ会話できます。キャラクター、チャット、添付ファイルはブラウザのIndexedDBストレージに留まります。",
-      "browser_open_chat": "ブラウザチャットを開く",
-      "browser_get_key": "OpenRouterキーを取得",
-      "engine_title": "Capsize-Games/airunnerでローカルモデルを実行",
-      "engine_desc": "AI RunnerはCapsizeのApache-2.0ヘッドレスローカルモデルエンジン（llama.cpp GGUF LLM、画像、音声）です。起動すると http://127.0.0.1:8080/v1 でOpenAI互換APIを提供し、uwuchat.com/chatやUwUChat Local Nodeから直接利用できます。",
-      "engine_connect": "ブラウザチャットで接続",
-      "engine_github": "GitHubでCapsize-Games/airunnerを見る",
-      "desktop_title": "UwUChat Local Nodeを導入（オフラインSQLite + 暗号化バックアップ）",
-      "desktop_desc": "Linux AppImage 0.1.0がGitHub Releasesで公開中。Python 3.13のソースコードから直接起動することもできます。",
-      "desktop_download": "Linux AppImageをダウンロード (0.1.0)",
-      "desktop_github": "GitHubでソースコードを見る",
-      "desktop_note": "現在LinuxパッケージをGitHub Releasesで提供中。Windows版とmacOS版は順次予定しています。"
+      "copied": "コピー済み",
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "SHA-256 チェックサム"
     },
     "donate": {
-      "title": "無料・オープンソース＆コミュニティ支援",
-      "desc": "UwUChatはApache-2.0ライセンスで提供され、有料アカウントやサブスクリプションはありません。開発はコミュニティからの任意の寄付によって支えられています。",
-      "source_btn": "GitHubでUwUChatソースを見る",
-      "linux_btn": "Linux版リリース (0.1.0)"
+      "title": "独立・広告なし",
+      "desc": "サブスクリプションや広告トラッカーは一切ありません。任意のETH寄付で支えられています。"
     },
     "limits": {
-      "title": "あなたの環境に合わせて設計",
-      "items": [
-        "ブラウザモードではチャット、キャラクター、記憶を端末のIndexedDBに直接保存し、いつでもワンクリックでJSONや暗号化バックアップを作成できます。",
-        "ご自身のOpenRouterキーを接続すれば、仲介手数料なしでOpenRouterアカウントへ直接請求されるクラウドモデルを即座に利用できます。",
-        "AI RunnerやOllamaを使い、ご自身のGPUまたはCPUでローカルモデルを実行可能。Linuxデスクトップパッケージは公開済みで、WindowsとmacOSも準備中です。",
-        "カスタマイズ可能なAIキャラクター、音声、記憶、ローカル画像生成を備えた、成人（18歳以上）向けのクリエイティブチャットおよびロールプレイ用アプリです。"
-      ]
+      "title": "署名済み・検証可能",
+      "desc": "すべてのAndroid・デスクトップ版はCapsize LLCにより署名され、SHA-256チェックサム公開・最小権限・テレメトリSDKゼロを保証します。",
+      "security_btn": "セキュリティと検証",
+      "downloads_btn": "すべてのダウンロード"
     }
   },
   "dataRequest": {

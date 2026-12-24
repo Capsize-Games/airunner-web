@@ -989,13 +989,14 @@
     "privacy": "Privacybeleid",
     "data_request": "Gegevensverzoek",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "Installeren",
+    "download": "Downloaden",
     "docs": "Docs",
-    "open_chat": "Chat openen",
+    "open_chat": "Webchat",
     "web_chat": "Webchat",
-    "ai_runner": "AI Runner Engine",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Apache-2.0 Open Source · Nul chatopslag op servers"
+    "footer_meta": "Privacy eerst · Geen telemetrie",
+    "security": "Beveiliging"
   },
   "bottomBar": {
     "account": "Account",
@@ -1005,106 +1006,91 @@
     "logout": "Uitloggen"
   },
   "landingV2": {
-    "eyebrow": "Gratis · Open Source (Apache-2.0) · Geen account nodig",
-    "hero_title": "Privé AI-metgezellen die echt van jou zijn.",
-    "hero_lead": "Begin direct met chatten op uwuchat.com met je eigen OpenRouter-sleutel terwijl alles in je browser blijft opgeslagen, of draai alles lokaal met Capsize-Games/airunner voor volledige offline privacy. Gratis, open source en zonder abonnementen.",
-    "cta_launch": "Start in de browser",
-    "cta_install": "Lokaal installeren",
-    "meta_zero_bytes": "0 bytes opgeslagen op Capsize-servers",
-    "meta_providers": "Werkt met OpenRouter, AI Runner & Ollama",
-    "meta_adult": "18+ creatieve AI-chat",
+    "eyebrow": "Android · Linux · Windows · Web",
+    "hero_title": "Privéchat, open feeds, lokale AI.",
+    "hero_lead": "Versleutelde berichten, Nostr, Fediverse, Bluesky, RSS, Lemmy, Farcaster en lokale AI — gesynchroniseerd op al je apparaten.",
+    "cta_android": "Download voor Android",
+    "cta_launch": "Open Webchat",
+    "cta_install": "Alle downloads",
+    "meta_zero_bytes": "End-to-end versleuteld",
+    "meta_providers": "Geen tracking of advertenties",
+    "meta_adult": "Geen account vereist",
     "preview": {
-      "aria_label": "Interactief voorbeeld van UwUChat",
-      "title": "UwU · AI-metgezel",
+      "aria_label": "Interactieve UwUChat-voorvertoning",
+      "title": "UwU · AI-assistent",
       "status_local": "AI Runner Engine · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · Rechtstreeks vanuit browser",
-      "tab_local": "Lokale engine",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "Hé! Wil je een nieuw personage bouwen of verdergaan waar we gebleven waren?",
-      "msg_user_local": "Ik draai lokaal op Capsize-Games/airunner. Verlaat er iets mijn computer?",
-      "msg_user_openrouter": "Als ik mijn eigen OpenRouter-sleutel op uwuchat.com gebruik, waar worden mijn chats dan opgeslagen?",
-      "msg_bot_local": "Er verlaat niets je computer. Je model draait lokaal via AI Runner en je geschiedenis blijft op je schijf.",
-      "msg_bot_openrouter": "Rechtstreeks in de IndexedDB-opslag van je browser. Verzoeken gaan direct naar OpenRouter en Capsize-servers slaan 0 bytes van je chats of sleutels op.",
-      "foot_local": "100% offline te gebruiken",
-      "foot_openrouter": "Rechtstreeks naar je provider",
-      "foot_export": "Versleutelde & JSON-back-up"
+      "status_openrouter": "Browser · Geen installatie",
+      "tab_android": "Android",
+      "tab_desktop": "Desktop",
+      "tab_web": "Web",
+      "android_status": "Android ARM64 · v3.1.0 · Lokale Qwen3 4B",
+      "android_msg_1": "Daily Signal klaar — 3 netwerkoverstijgende verhalen lokaal samengevat.",
+      "android_msg_2": "QR-gesynchroniseerd met Desktop. Geen cloudverzoeken.",
+      "android_composer": "Bericht of cross-post…",
+      "android_foot": "Gesigneerde APK · In-app OTA-updates",
+      "android_foot_right": "100% offline AI",
+      "msg_bot_1": "Chat direct in je browser met je eigen OpenRouter-sleutel of lokale AI Runner.",
+      "msg_user_local": "Wordt er iets opgeslagen op servers van Capsize?",
+      "msg_bot_local": "Nee. Chats blijven in de IndexedDB van je browser of op je eigen apparaat.",
+      "foot_local": "Alleen browser-IndexedDB",
+      "foot_export": "Eén-klik export & wissen",
+      "desktop_status": "Linux & Windows · v3.0.0",
+      "desktop_msg_bot": "Versleutelde Nostr-DM's, Matrix en Telegram in één native venster.",
+      "desktop_msg_user": "Plus Mastodon, Bluesky, Daily Signal en een lokale Model Hub.",
+      "desktop_composer": "Typ een bericht…",
+      "desktop_foot": "Versleutelde keystore · lokale SQLite",
+      "desktop_foot_storage": "Geen telemetrie"
     },
     "ways": {
-      "title": "Twee manieren om UwUChat te draaien",
-      "subtitle": "Start de webwerkruimte zonder installatie, of draai alles lokaal op je eigen computer. Allebei zijn gratis.",
-      "browser_title": "In je browser (uwuchat.com/chat)",
-      "browser_desc": "Open en chat zonder registratie en zonder serverdatabase. Je browser praat rechtstreeks met OpenRouter (met je eigen API-sleutel) of met je lokale AI Runner-engine.",
-      "browser_list": [
-        "Chats, personages, herinneringen en afbeeldingen lokaal opgeslagen in IndexedDB",
-        "Optionele opslag van API-sleutel alleen in dit tabblad (sessionStorage)",
-        "Met één klik exporteren, importeren en wissen als JSON of versleutelde back-up"
+      "title": "Kies je app",
+      "subtitle": "Synchroniseer Android en Desktop met een QR-scan, of chat direct op het web.",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat voor Android",
+      "android_desc": "Telefoons & tablets met on-device AI en automatische updates.",
+      "android_list": [
+        "Versleutelde DM's, QR-apparaatsync & Vriend-QR",
+        "Nostr, Fediverse, Bluesky, RSS, Lemmy & Farcaster",
+        "Lokale Qwen3 4B AI & Daily Signal krant"
       ],
-      "local_title": "Lokaal geïnstalleerd (Lokale Node + AI Runner)",
-      "local_desc": "Draai UwUChat Local Node naast Capsize-Games/airunner voor lokale GGUF-modellen, offline SQLite-geschiedenis, versleutelde back-ups en optionele Capsize- & Nostr-identiteit.",
+      "android_cta": "Android APK",
+      "android_guide": "Installatiegids",
+      "desktop_badge": "v3.0.0 · Linux & Win",
+      "local_title": "UwUChat Desktop",
+      "local_desc": "Native C++/Qt6-werkruimte voor elk netwerk en lokale AI.",
       "local_list": [
-        "Draait 100% offline op je eigen hardware",
-        "Volwaardige ondersteuning voor AI Runner Engine & Ollama",
-        "Met wachtwoordzin versleutelde back-ups & geheimen in OS-sleutelbos"
-      ]
-    },
-    "arch": {
-      "title": "Privé door architectuur",
-      "subtitle": "Je chats blijven op je apparaat of gaan rechtstreeks naar de modelprovider die jij kiest. Capsize verzamelt of bewaart je gesprekken nooit.",
-      "features": [
-        {
-          "title": "Geen accounts & geen abonnementen",
-          "text": "Geen aanmeldmuur, betaalmuren of berichtenlimieten. Gebruik je eigen OpenRouter-sleutel of draai gratis lokaal."
-        },
-        {
-          "title": "Local-first browseropslag",
-          "text": "In browsermodus blijven chats, personages, herinneringen en bijlagen in de IndexedDB-opslag van je browser. Capsize-servers krijgen ze nooit te zien."
-        },
-        {
-          "title": "Lokale modellen via Capsize-Games/airunner",
-          "text": "Maak rechtstreeks verbinding met je eigen lokale AI Runner-engine (of Ollama) op 127.0.0.1 voor privé offline inferentie, spraak en beeldgeneratie op je GPU of CPU."
-        },
-        {
-          "title": "Open source & draagbaar",
-          "text": "Gelicenseerd onder Apache-2.0. Exporteer personages en gesprekken op elk moment als JSON of met wachtwoordzin versleutelde Sync v2-back-ups, of wis lokale gegevens in één klik."
-        }
-      ]
+        "Nostr, Mastodon, Bluesky, Matrix, Telegram & Kamers",
+        "Daily Signal krant & profielsync tussen accounts",
+        "Ingebouwde Model Hub & lokale AI Runner / Ollama"
+      ],
+      "web_badge": "Direct · Browser",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "Direct AI-chatten in elke browser — zonder download.",
+      "browser_list": [
+        "Gebruik je eigen OpenRouter-sleutel of lokale AI Runner",
+        "Lokaal opgeslagen in de IndexedDB van je browser",
+        "JSON-back-up of direct wissen met één klik"
+      ],
+      "desktop_cta": "Download Desktop",
+      "web_cta": "Start Webchat",
+      "engine_cta": "AI Runner Engine"
     },
     "install": {
-      "title": "Begin in de browser of draai lokaal",
-      "subtitle": "Duik direct de browserchat in, koppel je eigen lokale Capsize-Games/airunner-modelengine of installeer UwUChat Local Node op je computer.",
-      "tab_browser": "Direct in browser (OpenRouter / Lokaal)",
-      "tab_engine": "Lokale AI-engine (Capsize-Games/airunner)",
-      "tab_desktop": "Installeer Local Node-app",
       "copy": "Kopiëren",
       "copied": "Gekopieerd",
-      "browser_title": "Open in je browser en begin met chatten",
-      "browser_desc": "Open uwuchat.com/chat, plak je OpenRouter API-sleutel (of verbind je lokale AI Runner-engine op 127.0.0.1:8080) en begin meteen te chatten. Je personages, chats en bijlagen blijven in de IndexedDB-opslag van je browser.",
-      "browser_open_chat": "Browserchat openen",
-      "browser_get_key": "OpenRouter-sleutel aanvragen",
-      "engine_title": "Draai lokale modellen met Capsize-Games/airunner",
-      "engine_desc": "AI Runner is Capsize's Apache-2.0 headless lokale modelengine (llama.cpp GGUF-LLM's, afbeeldingen, spraak). Na het starten biedt die een OpenAI-compatibele API op http://127.0.0.1:8080/v1 die direct werkt vanuit uwuchat.com/chat of UwUChat Local Node.",
-      "engine_connect": "Verbinden in browserchat",
-      "engine_github": "Capsize-Games/airunner op GitHub",
-      "desktop_title": "Installeer UwUChat Local Node (offline SQLite + versleutelde back-ups)",
-      "desktop_desc": "De Linux AppImage 0.1.0 staat klaar op GitHub Releases, of draai rechtstreeks vanaf broncode op Python 3.13.",
-      "desktop_download": "Download Linux AppImage (0.1.0)",
-      "desktop_github": "Broncode op GitHub",
-      "desktop_note": "Linux-pakketten staan vandaag al op GitHub Releases; Windows- en macOS-builds volgen als volgende."
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "SHA-256-controlesommen"
     },
     "donate": {
-      "title": "Gratis, open source & gesteund door de community",
-      "desc": "UwUChat is gelicenseerd onder Apache-2.0 zonder betaalde accounts of abonnementen. Ontwikkeling wordt mogelijk gemaakt door vrijwillige donaties uit de community.",
-      "source_btn": "UwUChat-broncode op GitHub",
-      "linux_btn": "Linux-release (0.1.0)"
+      "title": "Onafhankelijk & reclamevrij",
+      "desc": "Geen abonnementen, geen paywalls, geen trackers. Gesteund door vrijwillige ETH-donaties."
     },
     "limits": {
-      "title": "Gebouwd rondom jouw setup",
-      "items": [
-        "Browsermodus slaat chats, personages en herinneringen direct op je apparaat op in IndexedDB, met op elk moment JSON- en versleutelde back-ups in één klik.",
-        "Koppel je eigen OpenRouter-sleutel voor directe cloudmodellen die rechtstreeks via je OpenRouter-account worden afgerekend, zonder opslag van een tussenpersoon.",
-        "Draai lokale modellen op je eigen GPU of CPU met AI Runner of Ollama. Linux-desktoppakketten zijn vandaag al klaar, en Windows en macOS zijn onderweg.",
-        "Gebouwd voor creatieve chat en rollenspel voor volwassenen (18+) met aanpasbare AI-personages, stemmen, geheugen en lokale beeldgeneratie."
-      ]
+      "title": "Gesigneerd & verifieerbaar",
+      "desc": "Elke Android- en Desktop-build is gesigneerd door Capsize LLC met gepubliceerde SHA-256-hashes, minimale rechten en nul telemetrie-SDK's.",
+      "security_btn": "Beveiliging & verificatie",
+      "downloads_btn": "Alle downloads"
     }
   },
   "dataRequest": {

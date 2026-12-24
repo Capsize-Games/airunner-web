@@ -924,13 +924,14 @@
     "privacy": "Política de Privacidade",
     "data_request": "Solicitação de Dados",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "Instalar",
-    "open_chat": "Abrir Chat",
+    "download": "Baixar",
+    "open_chat": "Chat Web",
     "web_chat": "Chat Web",
-    "ai_runner": "Motor AI Runner",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Código Aberto Apache-2.0 · Zero Retenção em Servidores",
-    "docs": "Docs"
+    "footer_meta": "Privacidade em primeiro lugar · Zero telemetria",
+    "docs": "Docs",
+    "security": "Segurança"
   },
   "bottomBar": {
     "account": "Conta",
@@ -940,106 +941,91 @@
     "logout": "Sair"
   },
   "landingV2": {
-    "eyebrow": "Grátis · Código Aberto (Apache-2.0) · Sem Conta Necessária",
-    "hero_title": "Companheiros de IA privados que pertencem a você.",
-    "hero_lead": "Comece a conversar agora mesmo em uwuchat.com com sua própria chave da OpenRouter e tudo salvo no seu navegador, ou rode localmente com Capsize-Games/airunner para privacidade total offline. Grátis, código aberto e sem assinaturas.",
-    "cta_launch": "Abrir no navegador",
-    "cta_install": "Instalar localmente",
-    "meta_zero_bytes": "0 bytes armazenados nos servidores da Capsize",
-    "meta_providers": "Funciona com OpenRouter, AI Runner e Ollama",
-    "meta_adult": "Chat criativo de IA para maiores de 18 anos",
+    "eyebrow": "Android · Linux · Windows · Web",
+    "hero_title": "Chat privado, feeds abertos, IA local.",
+    "hero_lead": "Mensagens criptografadas, Nostr, Fediverse, Bluesky, RSS, Lemmy, Farcaster e IA no dispositivo — sincronizados em todos os seus aparelhos.",
+    "cta_android": "Baixar para Android",
+    "cta_launch": "Abrir Chat Web",
+    "cta_install": "Todos os downloads",
+    "meta_zero_bytes": "Criptografia de ponta a ponta",
+    "meta_providers": "Zero rastreamento ou anúncios",
+    "meta_adult": "Sem cadastro obrigatório",
     "preview": {
       "aria_label": "Prévia interativa do UwUChat",
-      "title": "UwU · Companheiro de IA",
+      "title": "UwU · Companheiro IA",
       "status_local": "Motor AI Runner · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · Direto do navegador",
-      "tab_local": "Motor Local",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "Oi! Quer criar um personagem novo ou continuar de onde paramos?",
-      "msg_user_local": "Rodando localmente no Capsize-Games/airunner. Alguma coisa sai da minha máquina?",
-      "msg_user_openrouter": "Se eu usar minha própria chave da OpenRouter em uwuchat.com, onde minhas conversas ficam salvas?",
-      "msg_bot_local": "Nada sai do seu computador. Seu modelo roda localmente via AI Runner e seu histórico fica no seu disco.",
-      "msg_bot_openrouter": "Diretamente no armazenamento IndexedDB do seu navegador. As requisições vão direto para a OpenRouter e os servidores da Capsize armazenam 0 bytes das suas conversas ou chaves.",
-      "foot_local": "100% utilizável offline",
-      "foot_openrouter": "Direto para seu provedor",
-      "foot_export": "Backup criptografado e JSON"
+      "status_openrouter": "Navegador · Sem instalação",
+      "tab_android": "Android",
+      "tab_desktop": "Desktop",
+      "tab_web": "Web",
+      "android_status": "Android ARM64 · v3.1.0 · Qwen3 4B local",
+      "android_msg_1": "Daily Signal pronto — 3 notícias entre redes resumidas localmente no aparelho.",
+      "android_msg_2": "Sincronizado via QR com o Desktop. Zero chamadas na nuvem.",
+      "android_composer": "Mensagem ou postagem cruzada…",
+      "android_foot": "APK assinado · Atualizações OTA",
+      "android_foot_right": "IA 100% offline",
+      "msg_bot_1": "Converse no navegador com sua chave OpenRouter ou AI Runner local.",
+      "msg_user_local": "Algum dado fica salvo nos servidores da Capsize?",
+      "msg_bot_local": "Não. Suas conversas ficam no IndexedDB do navegador ou no seu dispositivo.",
+      "foot_local": "Apenas IndexedDB do navegador",
+      "foot_export": "Backup e limpeza em um clique",
+      "desktop_status": "Linux e Windows · v3.0.0",
+      "desktop_msg_bot": "DMs criptografadas do Nostr, Matrix e Telegram em uma janela nativa.",
+      "desktop_msg_user": "Mais Mastodon, Bluesky, Daily Signal e Model Hub local.",
+      "desktop_composer": "Digite uma mensagem…",
+      "desktop_foot": "Cofre criptografado · SQLite local",
+      "desktop_foot_storage": "Zero telemetria"
     },
     "ways": {
-      "title": "Duas formas de rodar o UwUChat",
-      "subtitle": "Abra o espaço web sem instalar nada, ou rode tudo localmente no seu próprio computador. Ambos são gratuitos.",
-      "browser_title": "No seu navegador (uwuchat.com/chat)",
-      "browser_desc": "Abra e converse sem cadastro e sem banco de dados em servidor. Seu navegador fala diretamente com a OpenRouter (usando sua própria chave API) ou com seu motor local AI Runner.",
-      "browser_list": [
-        "Conversas, personagens, memórias e imagens salvos localmente em IndexedDB",
-        "Armazenamento opcional de chave API apenas na aba (sessionStorage)",
-        "Exportação, importação e limpeza em um clique em JSON ou backup criptografado"
+      "title": "Escolha seu aplicativo",
+      "subtitle": "Sincronize Android e Desktop com um QR code ou converse direto na web.",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat para Android",
+      "android_desc": "Celulares e tablets com IA no dispositivo e atualizações automáticas.",
+      "android_list": [
+        "DMs criptografadas, sincronização QR e QR de amigo",
+        "Nostr, Fediverse, Bluesky, RSS, Lemmy e Farcaster",
+        "IA local Qwen3 4B e jornal Daily Signal"
       ],
-      "local_title": "Instalado localmente (Local Node + AI Runner)",
-      "local_desc": "Execute o UwUChat Local Node junto com Capsize-Games/airunner para modelos GGUF locais, histórico SQLite offline, backups criptografados e identidade opcional Capsize e Nostr.",
+      "android_cta": "APK Android",
+      "android_guide": "Guia de instalação",
+      "desktop_badge": "v3.0.0 · Linux e Win",
+      "local_title": "UwUChat Desktop",
+      "local_desc": "App nativo em C++/Qt6 para todas as redes e IA local.",
       "local_list": [
-        "Roda 100% offline no seu próprio hardware",
-        "Suporte de primeira linha para AI Runner Engine e Ollama",
-        "Backups criptografados por frase secreta e segredos no chaveiro do sistema"
-      ]
-    },
-    "arch": {
-      "title": "Privado por arquitetura",
-      "subtitle": "Suas conversas ficam no seu dispositivo ou vão direto para o provedor de modelo que você escolher. A Capsize nunca coleta nem armazena suas conversas.",
-      "features": [
-        {
-          "title": "Sem Contas e Sem Assinaturas",
-          "text": "Pule a barreira de cadastro, assinaturas pagas e limites de mensagens. Traga sua própria chave OpenRouter ou rode localmente de graça."
-        },
-        {
-          "title": "Armazenamento Local-First no Navegador",
-          "text": "No modo navegador, chats, personagens, memórias e anexos ficam no armazenamento IndexedDB do seu navegador. Os servidores da Capsize nunca os veem."
-        },
-        {
-          "title": "Modelos Locais com Capsize-Games/airunner",
-          "text": "Conecte-se diretamente ao seu motor local AI Runner (ou Ollama) em 127.0.0.1 para inferência privada offline, voz e geração de imagens na sua GPU ou CPU."
-        },
-        {
-          "title": "Código Aberto e Portátil",
-          "text": "Licenciado sob Apache-2.0. Exporte personagens e conversas como JSON ou backups Sync v2 criptografados por frase secreta a qualquer momento, ou apague os dados locais em um clique."
-        }
-      ]
+        "Nostr, Mastodon, Bluesky, Matrix, Telegram e Salas",
+        "Daily Signal e sincronização de perfil entre contas",
+        "Model Hub integrado e AI Runner / Ollama local"
+      ],
+      "web_badge": "Instantâneo · Navegador",
+      "browser_title": "UwUChat Web",
+      "browser_desc": "Chat de IA instantâneo em qualquer navegador, sem instalar.",
+      "browser_list": [
+        "Use sua própria chave OpenRouter ou AI Runner local",
+        "Salvo localmente no IndexedDB do seu navegador",
+        "Backup JSON ou limpeza imediata em um clique"
+      ],
+      "desktop_cta": "Baixar Desktop",
+      "web_cta": "Abrir Chat Web",
+      "engine_cta": "Motor AI Runner"
     },
     "install": {
-      "title": "Comece no navegador ou rode localmente",
-      "subtitle": "Entre direto no chat pelo navegador, conecte seu próprio motor local Capsize-Games/airunner ou instale o UwUChat Local Node no seu computador.",
-      "tab_browser": "Navegador Instantâneo (OpenRouter / Local)",
-      "tab_engine": "Motor IA Local (Capsize-Games/airunner)",
-      "tab_desktop": "Instalar App Local Node",
       "copy": "Copiar",
       "copied": "Copiado",
-      "browser_title": "Abra no seu navegador e comece a conversar",
-      "browser_desc": "Abra uwuchat.com/chat, cole sua chave API da OpenRouter (ou conecte seu motor local AI Runner em 127.0.0.1:8080) e comece na hora. Seus personagens, conversas e anexos ficam no armazenamento IndexedDB do seu navegador.",
-      "browser_open_chat": "Abrir Chat no Navegador",
-      "browser_get_key": "Obter Chave OpenRouter",
-      "engine_title": "Rode modelos locais com Capsize-Games/airunner",
-      "engine_desc": "O AI Runner é o motor local headless Apache-2.0 da Capsize (LLMs GGUF no llama.cpp, arte, voz). Ao iniciar, ele disponibiliza uma API compatível com OpenAI em http://127.0.0.1:8080/v1 que funciona diretamente no uwuchat.com/chat ou UwUChat Local Node.",
-      "engine_connect": "Conectar no Chat Web",
-      "engine_github": "Capsize-Games/airunner no GitHub",
-      "desktop_title": "Instalar UwUChat Local Node (SQLite offline + backups criptografados)",
-      "desktop_desc": "O Linux AppImage 0.1.0 está pronto no GitHub Releases, ou rode direto do código-fonte em Python 3.13.",
-      "desktop_download": "Baixar Linux AppImage (0.1.0)",
-      "desktop_github": "Código-fonte no GitHub",
-      "desktop_note": "Pacotes Linux já saem no GitHub Releases hoje; compilações para Windows e macOS estão planejadas em seguida."
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "Checksums SHA-256"
     },
     "donate": {
-      "title": "Grátis, Código Aberto e Apoiado pela Comunidade",
-      "desc": "O UwUChat é licenciado sob Apache-2.0, sem contas pagas nem assinaturas. O desenvolvimento é financiado por doações voluntárias da comunidade.",
-      "source_btn": "Código do UwUChat no GitHub",
-      "linux_btn": "Versão Linux (0.1.0)"
+      "title": "Independente e sem anúncios",
+      "desc": "Sem assinaturas, sem paywalls, sem rastreadores. Apoiado por doações voluntárias em ETH."
     },
     "limits": {
-      "title": "Feito para a Sua Configuração",
-      "items": [
-        "O modo navegador salva conversas, personagens e memórias direto no seu dispositivo em IndexedDB, com backups em JSON e criptografados em um clique a qualquer momento.",
-        "Conecte sua própria chave OpenRouter para modelos em nuvem instantâneos cobrados diretamente pela sua conta OpenRouter, sem margem de intermediários.",
-        "Rode modelos locais na sua própria GPU ou CPU com AI Runner ou Ollama. Pacotes Linux para desktop já estão disponíveis hoje, com Windows e macOS a caminho.",
-        "Criado para chat criativo e roleplay para adultos (18+) com personagens de IA personalizáveis, vozes, memória e geração local de imagens."
-      ]
+      "title": "Assinado e verificável",
+      "desc": "Cada compilação Android e Desktop é assinada pela Capsize LLC com hashes SHA-256 públicos, permissões mínimas e zero SDKs de telemetria.",
+      "security_btn": "Segurança e verificação",
+      "downloads_btn": "Todos os downloads"
     }
   },
   "dataRequest": {

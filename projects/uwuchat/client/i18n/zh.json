@@ -989,13 +989,14 @@
     "privacy": "隐私政策",
     "data_request": "数据请求",
     "copyright": "© {{year}} Capsize LLC",
-    "download": "安装",
+    "download": "下载",
     "docs": "文档",
-    "open_chat": "打开聊天",
+    "open_chat": "网页聊天",
     "web_chat": "网页聊天",
-    "ai_runner": "AI Runner 引擎",
+    "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Apache-2.0 开源 · 服务器零聊天留存"
+    "footer_meta": "隐私优先 · 零遥测",
+    "security": "安全"
   },
   "bottomBar": {
     "account": "账号",
@@ -1005,106 +1006,91 @@
     "logout": "退出登录"
   },
   "landingV2": {
-    "eyebrow": "免费 · 开源 (Apache-2.0) · 无需注册账号",
-    "hero_title": "真正属于你的私密 AI 伙伴。",
-    "hero_lead": "在 uwuchat.com 上填入你自己的 OpenRouter 密钥即可马上开聊，所有内容都保存在浏览器本地；或者搭配 Capsize-Games/airunner 在本机运行，享受完全离线的隐私体验。免费、开源，零订阅。",
-    "cta_launch": "在浏览器中启动",
-    "cta_install": "本地安装",
-    "meta_zero_bytes": "Capsize 服务器保存 0 字节数据",
-    "meta_providers": "支持 OpenRouter、AI Runner 与 Ollama",
-    "meta_adult": "18+ 创意 AI 对话",
+    "eyebrow": "Android · Linux · Windows · 网页版",
+    "hero_title": "私密聊天、开放信息流、本地 AI。",
+    "hero_lead": "端到端加密消息、Nostr、Fediverse、Bluesky、RSS、Lemmy、Farcaster 与端侧 AI — 在你的所有设备间无缝同步。",
+    "cta_android": "下载 Android 版",
+    "cta_launch": "打开网页聊天",
+    "cta_install": "全部下载",
+    "meta_zero_bytes": "端到端加密",
+    "meta_providers": "零追踪、无广告",
+    "meta_adult": "无需注册账号",
     "preview": {
-      "aria_label": "UwUChat 交互式预览",
+      "aria_label": "UwUChat 交互预览",
       "title": "UwU · AI 伙伴",
       "status_local": "AI Runner 引擎 · 127.0.0.1:8080",
-      "status_openrouter": "OpenRouter BYOK · 浏览器直连",
-      "tab_local": "本地引擎",
-      "tab_openrouter": "OpenRouter",
-      "msg_bot_1": "嗨！想创建一个新角色，还是接着上次的故事继续聊？",
-      "msg_user_local": "我现在用 Capsize-Games/airunner 在本地运行，会有任何数据离开我的电脑吗？",
-      "msg_user_openrouter": "如果我在 uwuchat.com 上用自己的 OpenRouter 密钥，聊天记录会保存在哪？",
-      "msg_bot_local": "完全不会离开你的电脑。模型通过 AI Runner 在本地运行，聊天记录也全部留在你自己的硬盘里。",
-      "msg_bot_openrouter": "直接保存在你浏览器的 IndexedDB 存储中。请求直连 OpenRouter，Capsize 服务器不会保存你的聊天记录或密钥哪怕 1 个字节。",
-      "foot_local": "100% 支持离线",
-      "foot_openrouter": "直连你的模型服务商",
-      "foot_export": "加密与 JSON 备份"
+      "status_openrouter": "浏览器 · 免安装",
+      "tab_android": "Android",
+      "tab_desktop": "桌面版",
+      "tab_web": "网页版",
+      "android_status": "Android ARM64 · v3.1.0 · 本地 Qwen3 4B",
+      "android_msg_1": "Daily Signal 已就绪 — 3 条跨网络资讯已在设备本地完成摘要。",
+      "android_msg_2": "已通过二维码与桌面端同步，零云端请求。",
+      "android_composer": "发送消息或跨平台发布…",
+      "android_foot": "签名 APK · 应用内 OTA 更新",
+      "android_foot_right": "100% 离线 AI",
+      "msg_bot_1": "使用你自己的 OpenRouter 密钥或本地 AI Runner，直接在浏览器里开聊。",
+      "msg_user_local": "会有数据存储在 Capsize 服务器上吗？",
+      "msg_bot_local": "不会。聊天记录仅保存在浏览器 IndexedDB 或你的本地设备中。",
+      "foot_local": "仅存浏览器 IndexedDB",
+      "foot_export": "一键导出与清空",
+      "desktop_status": "Linux 与 Windows · v3.0.0",
+      "desktop_msg_bot": "在一个原生窗口中聚合加密 Nostr 私信、Matrix 与 Telegram。",
+      "desktop_msg_user": "同时支持 Mastodon、Bluesky、Daily Signal 与本地 Model Hub。",
+      "desktop_composer": "输入消息…",
+      "desktop_foot": "加密密钥库 · 本地 SQLite",
+      "desktop_foot_storage": "零遥测"
     },
     "ways": {
-      "title": "两种方式运行 UwUChat",
-      "subtitle": "无需安装即可打开网页版工作区，也可以把整套系统装在自己电脑上本地运行。两种方式统统免费。",
-      "browser_title": "在浏览器中使用 (uwuchat.com/chat)",
-      "browser_desc": "打开就能聊，无需注册，也没有服务端数据库。你的浏览器会直接连接 OpenRouter（使用你自己的 API 密钥）或你本机的 AI Runner 引擎。",
-      "browser_list": [
-        "聊天、角色、记忆与图片全部保存在本地 IndexedDB 中",
-        "支持仅限当前标签页的 API 密钥存储（sessionStorage）",
-        "一键导出、导入或清空 JSON 及加密备份"
+      "title": "选择你的应用",
+      "subtitle": "扫码即可在 Android 与桌面端之间同步，或在浏览器中立即开始聊天。",
+      "android_badge": "v3.1.0 · ARM64",
+      "android_title": "UwUChat Android 版",
+      "android_desc": "支持端侧本地 AI 与应用内自动更新的手机和平板客户端。",
+      "android_list": [
+        "端到端加密私信、二维码设备同步与好友二维码",
+        "Nostr、Fediverse、Bluesky、RSS、Lemmy 与 Farcaster",
+        "端侧 Qwen3 4B AI 与 Daily Signal 每日简报"
       ],
-      "local_title": "本地安装 (Local Node + AI Runner)",
-      "local_desc": "将 UwUChat Local Node 与 Capsize-Games/airunner 配合运行，即可使用本地 GGUF 模型、离线 SQLite 历史记录、加密备份，以及可选的 Capsize 与 Nostr 身份。",
+      "android_cta": "Android APK",
+      "android_guide": "安装指南",
+      "desktop_badge": "v3.0.0 · Linux 与 Win",
+      "local_title": "UwUChat 桌面版",
+      "local_desc": "基于 C++/Qt6 的原生多网络与本地 AI 工作区。",
       "local_list": [
-        "在你自己的硬件上 100% 离线运行",
-        "原生支持 AI Runner 引擎与 Ollama",
-        "口令加密备份与系统密钥环安全存储"
-      ]
-    },
-    "arch": {
-      "title": "从架构上保障隐私",
-      "subtitle": "你的聊天始终留在你自己的设备上，或直接发往你选择的模型提供方。Capsize 从不收集也不保存你的对话。",
-      "features": [
-        {
-          "title": "无账号门槛，无订阅费用",
-          "text": "告别繁琐注册、付费墙和消息条数限制。自带 OpenRouter 密钥或在本地免费运行，想怎么聊就怎么聊。"
-        },
-        {
-          "title": "本地优先的浏览器存储",
-          "text": "在浏览器模式下，聊天、角色、记忆和附件都留在你浏览器的 IndexedDB 中，Capsize 服务器永远接触不到它们。"
-        },
-        {
-          "title": "通过 Capsize-Games/airunner 运行本地模型",
-          "text": "直接连接到 127.0.0.1 上的个人 AI Runner 本地引擎（或 Ollama），利用你的 GPU 或 CPU 进行私密离线推理、语音和图像生成。"
-        },
-        {
-          "title": "开源且可自由迁移",
-          "text": "基于 Apache-2.0 协议开源。随时将角色和对话导出为 JSON 或口令加密的 Sync v2 备份，也可以一键彻底清除本地数据。"
-        }
-      ]
+        "Nostr、Mastodon、Bluesky、Matrix、Telegram 与群组",
+        "Daily Signal 简报与跨平台个人资料同步",
+        "内置 Model Hub，支持本地 AI Runner / Ollama"
+      ],
+      "web_badge": "即开即用 · 浏览器",
+      "browser_title": "UwUChat 网页版",
+      "browser_desc": "无需下载，在任意浏览器中立即开始 AI 聊天。",
+      "browser_list": [
+        "使用个人 OpenRouter 密钥或本地 AI Runner",
+        "数据保存在浏览器本地 IndexedDB 中",
+        "一键 JSON 备份或彻底清除本地数据"
+      ],
+      "desktop_cta": "下载桌面版",
+      "web_cta": "打开网页聊天",
+      "engine_cta": "AI Runner 引擎"
     },
     "install": {
-      "title": "在浏览器即刻开聊，或部署到本地",
-      "subtitle": "直接进入网页聊天、接入你自己的 Capsize-Games/airunner 本地模型引擎，或在电脑上安装 UwUChat Local Node。",
-      "tab_browser": "浏览器即开即用 (OpenRouter / 本地)",
-      "tab_engine": "本地 AI 引擎 (Capsize-Games/airunner)",
-      "tab_desktop": "安装 Local Node 应用",
       "copy": "复制",
       "copied": "已复制",
-      "browser_title": "在浏览器中打开，立刻开始聊天",
-      "browser_desc": "打开 uwuchat.com/chat，粘贴你的 OpenRouter API 密钥（或连接到 127.0.0.1:8080 的本地 AI Runner 引擎），马上就能开始对话。你的角色、聊天记录和附件都稳妥保存在浏览器的 IndexedDB 中。",
-      "browser_open_chat": "打开浏览器聊天",
-      "browser_get_key": "获取 OpenRouter 密钥",
-      "engine_title": "使用 Capsize-Games/airunner 运行本地模型",
-      "engine_desc": "AI Runner 是 Capsize 出品的 Apache-2.0 无头本地模型引擎（支持 llama.cpp GGUF 大模型、绘图与语音）。启动后会在 http://127.0.0.1:8080/v1 提供兼容 OpenAI 的接口，可直接对接 uwuchat.com/chat 或 UwUChat Local Node。",
-      "engine_connect": "在浏览器聊天中连接",
-      "engine_github": "在 GitHub 查看 Capsize-Games/airunner",
-      "desktop_title": "安装 UwUChat Local Node（离线 SQLite + 加密备份）",
-      "desktop_desc": "Linux AppImage 0.1.0 已在 GitHub Releases 上线，也可以基于 Python 3.13 直接从源码运行。",
-      "desktop_download": "下载 Linux AppImage (0.1.0)",
-      "desktop_github": "GitHub 源代码",
-      "desktop_note": "Linux 安装包现已在 GitHub Releases 提供；Windows 与 macOS 版本正在后续规划中。"
+      "desktop_download_deb": "Linux (.deb)",
+      "desktop_download_tar": ".tar.gz",
+      "desktop_download_win": "Windows (.zip)",
+      "desktop_checksums": "SHA-256 校验和"
     },
     "donate": {
-      "title": "免费、开源、由社区支持",
-      "desc": "UwUChat 采用 Apache-2.0 许可证开源，不设付费账号或订阅制度。项目开发完全依靠社区的自愿捐赠支持。",
-      "source_btn": "GitHub 上的 UwUChat 源码",
-      "linux_btn": "Linux 发行版 (0.1.0)"
+      "title": "独立开发 · 零广告",
+      "desc": "无付费订阅、无付费墙、无广告追踪器，依靠社区自愿 ETH 捐赠支持。"
     },
     "limits": {
-      "title": "围绕你的环境而打造",
-      "items": [
-        "浏览器模式会将聊天、角色与记忆直接保存在你设备的 IndexedDB 中，随时支持一键导出 JSON 和加密备份。",
-        "连接你自己的 OpenRouter 密钥即可立即调用云端模型，费用直接通过你的 OpenRouter 账号结算，没有任何中间商加价。",
-        "借助 AI Runner 或 Ollama 在自己的 GPU 或 CPU 上运行本地模型。Linux 桌面安装包现已就绪，Windows 与 macOS 版本也即将推出。",
-        "专为成人（18+）创意对话与角色扮演打造，支持高度定制的 AI 角色、语音、记忆系统以及本地图像生成。"
-      ]
+      "title": "官方签名 · 透明可验",
+      "desc": "每个 Android 与桌面安装包均由 Capsize LLC 签名，公开 SHA-256 校验和、最小权限且零遥测 SDK。",
+      "security_btn": "安全与校验",
+      "downloads_btn": "全部下载"
     }
   },
   "dataRequest": {
