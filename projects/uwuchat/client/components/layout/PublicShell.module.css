@@ -54,6 +54,11 @@
   flex-shrink: 0;
 }
 
+.brandMascot {
+  display: block;
+  border-radius: 6px;
+}
+
 .navLink {
   font-size: 0.875rem;
   font-weight: 500;

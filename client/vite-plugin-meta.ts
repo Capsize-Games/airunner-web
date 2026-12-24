@@ -102,6 +102,7 @@ function buildMetaTags(meta: ProjectMeta): string {
     );
   }
   if (meta.url) {
+    tags.push(`<link rel="canonical" href="${escapeHtml(meta.url)}" />`);
     tags.push(`<meta property="og:url" content="${escapeHtml(meta.url)}" />`);
   }
   if (meta.siteName) {
@@ -110,10 +111,15 @@ function buildMetaTags(meta: ProjectMeta): string {
     );
   }
   tags.push('<meta property="og:type" content="website" />');
+  tags.push('<meta property="og:locale" content="en_US" />');
   if (meta.image) {
     tags.push(
       `<meta property="og:image" content="${escapeHtml(meta.image)}" />`,
     );
+    tags.push(
+      `<meta property="og:image:secure_url" content="${escapeHtml(meta.image)}" />`,
+    );
+    tags.push('<meta property="og:image:type" content="image/png" />');
     if (meta.imageAlt) {
       tags.push(
         `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
@@ -148,6 +154,11 @@ function buildMetaTags(meta: ProjectMeta): string {
     tags.push(
       `<meta name="twitter:image" content="${escapeHtml(meta.image)}" />`,
     );
+    if (meta.imageAlt) {
+      tags.push(
+        `<meta name="twitter:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
+      );
+    }
   }
   if (meta.twitterSite) {
     tags.push(

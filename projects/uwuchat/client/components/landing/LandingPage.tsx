@@ -1,25 +1,27 @@
 import { useEffect } from "react";
 import {
   CheckCircle2,
-  Cpu,
   Download,
   Globe,
-  HardDrive,
-  KeyRound,
   Laptop,
   MessageSquare,
-  ShieldCheck,
+  Smartphone,
   Sparkles,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PublicShell } from "../layout/PublicShell";
+import {
+  AIRUNNER_REPO_URL,
+  ANDROID_APK_URL,
+  DESKTOP_LINUX_DEB_URL,
+  DESKTOP_LINUX_TAR_URL,
+  DESKTOP_WINDOWS_ZIP_URL,
+  DOWNLOAD_PAGE_URL,
+} from "../layout/publicShellConstants";
 import HeroPreviewCard from "./HeroPreviewCard";
-import InstallTabsSection from "./InstallTabsSection";
 import LandingBottomSection from "./LandingBottomSection";
 import styles from "./LandingPage.module.css";
-
-const FEATURE_ICONS = [KeyRound, HardDrive, Cpu, ShieldCheck] as const;
 
 export default function LandingPage() {
   const { t } = useTranslation();
@@ -32,15 +34,20 @@ export default function LandingPage() {
     }
   }, [location.hash]);
 
-  const browserList = t("landingV2.ways.browser_list", {
+  const androidList = t("landingV2.ways.android_list", {
     returnObjects: true,
   }) as string[];
-  const localList = t("landingV2.ways.local_list", {
+  const desktopList = t("landingV2.ways.local_list", {
     returnObjects: true,
   }) as string[];
-  const features = t("landingV2.arch.features", {
+  const webList = t("landingV2.ways.browser_list", {
     returnObjects: true,
-  }) as Array<{ title: string; text: string }>;
+  }) as string[];
+
+  const goChat = (e: { preventDefault(): void }) => {
+    e.preventDefault();
+    navigate("/chat");
+  };
 
   return (
     <PublicShell stickyFooter={false}>
@@ -55,17 +62,13 @@ export default function LandingPage() {
               <h1 className={styles.title}>{t("landingV2.hero_title")}</h1>
               <p className={styles.lead}>{t("landingV2.hero_lead")}</p>
               <div className={styles.heroActions}>
-                <a href="#install" className={styles.btnPrimary}>
+                <a href={DOWNLOAD_PAGE_URL} className={styles.btnPrimary}>
+                  <Smartphone size={16} /> {t("landingV2.cta_android")}
+                </a>
+                <a href="#install" className={styles.btnSecondary}>
                   <Download size={16} /> {t("landingV2.cta_install")}
                 </a>
-                <a
-                  href="/chat"
-                  className={styles.btnSecondary}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate("/chat");
-                  }}
-                >
+                <a href="/chat" className={styles.btnSecondary} onClick={goChat}>
                   <MessageSquare size={16} /> {t("landingV2.cta_launch")}
                 </a>
               </div>
@@ -88,62 +91,131 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.section}>
+        <section id="install" className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>{t("landingV2.ways.title")}</h2>
               <p className={styles.sectionSub}>{t("landingV2.ways.subtitle")}</p>
             </div>
-            <div className={styles.grid2}>
+
+            <div className={styles.grid3}>
               <div className={`${styles.card} ${styles.cardAccent}`}>
-                <span className={styles.cardIcon}>
-                  <Laptop size={18} />
-                </span>
+                <div className={styles.cardTopRow}>
+                  <span className={styles.cardIcon}>
+                    <Smartphone size={18} />
+                  </span>
+                  <span className={styles.versionBadge}>
+                    {t("landingV2.ways.android_badge")}
+                  </span>
+                </div>
                 <h3 className={styles.cardTitle}>
-                  {t("landingV2.ways.local_title")}
+                  {t("landingV2.ways.android_title")}
                 </h3>
-                <p className={styles.cardText}>{t("landingV2.ways.local_desc")}</p>
+                <p className={styles.cardText}>
+                  {t("landingV2.ways.android_desc")}
+                </p>
                 <ul className={styles.checkList}>
-                  {Array.isArray(localList) &&
-                    localList.map((item, idx) => (
+                  {Array.isArray(androidList) &&
+                    androidList.map((item, idx) => (
                       <li key={idx}>
                         <CheckCircle2 size={15} color="#38bdf8" /> {item}
                       </li>
                     ))}
                 </ul>
                 <div className={styles.cardActions}>
-                  <a href="#install" className={styles.btnPrimary}>
-                    <Download size={16} /> {t("landingV2.ways.desktop_cta")}
+                  <a
+                    href={ANDROID_APK_URL}
+                    download
+                    className={styles.btnPrimary}
+                  >
+                    <Download size={15} /> {t("landingV2.ways.android_cta")}
+                  </a>
+                  <a href={DOWNLOAD_PAGE_URL} className={styles.btnSecondary}>
+                    {t("landingV2.ways.android_guide")}
                   </a>
                 </div>
               </div>
 
               <div className={styles.card}>
-                <span className={styles.cardIcon}>
-                  <Globe size={18} />
-                </span>
+                <div className={styles.cardTopRow}>
+                  <span className={styles.cardIcon}>
+                    <Laptop size={18} />
+                  </span>
+                  <span className={styles.versionBadge}>
+                    {t("landingV2.ways.desktop_badge")}
+                  </span>
+                </div>
+                <h3 className={styles.cardTitle}>
+                  {t("landingV2.ways.local_title")}
+                </h3>
+                <p className={styles.cardText}>{t("landingV2.ways.local_desc")}</p>
+                <ul className={styles.checkList}>
+                  {Array.isArray(desktopList) &&
+                    desktopList.map((item, idx) => (
+                      <li key={idx}>
+                        <CheckCircle2 size={15} color="#818cf8" /> {item}
+                      </li>
+                    ))}
+                </ul>
+                <div className={styles.cardActions}>
+                  <a
+                    href={DESKTOP_LINUX_DEB_URL}
+                    download
+                    className={styles.btnPrimary}
+                  >
+                    <Download size={15} /> {t("landingV2.install.desktop_download_deb")}
+                  </a>
+                  <a
+                    href={DESKTOP_WINDOWS_ZIP_URL}
+                    download
+                    className={styles.btnSecondary}
+                  >
+                    <Download size={15} /> {t("landingV2.install.desktop_download_win")}
+                  </a>
+                  <a
+                    href={DESKTOP_LINUX_TAR_URL}
+                    download
+                    className={styles.btnSecondary}
+                  >
+                    {t("landingV2.install.desktop_download_tar")}
+                  </a>
+                </div>
+              </div>
+
+              <div className={styles.card}>
+                <div className={styles.cardTopRow}>
+                  <span className={styles.cardIcon}>
+                    <Globe size={18} />
+                  </span>
+                  <span className={styles.versionBadge}>
+                    {t("landingV2.ways.web_badge")}
+                  </span>
+                </div>
                 <h3 className={styles.cardTitle}>
                   {t("landingV2.ways.browser_title")}
                 </h3>
-                <p className={styles.cardText}>{t("landingV2.ways.browser_desc")}</p>
+                <p className={styles.cardText}>
+                  {t("landingV2.ways.browser_desc")}
+                </p>
                 <ul className={styles.checkList}>
-                  {Array.isArray(browserList) &&
-                    browserList.map((item, idx) => (
+                  {Array.isArray(webList) &&
+                    webList.map((item, idx) => (
                       <li key={idx}>
                         <CheckCircle2 size={15} color="#a78bfa" /> {item}
                       </li>
                     ))}
                 </ul>
                 <div className={styles.cardActions}>
+                  <a href="/chat" className={styles.btnPrimary} onClick={goChat}>
+                    <MessageSquare size={15} /> {t("landingV2.ways.web_cta")}
+                  </a>
                   <a
-                    href="/chat"
+                    href={AIRUNNER_REPO_URL}
+                    target="_blank"
+                    rel="noreferrer"
                     className={styles.btnSecondary}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate("/chat");
-                    }}
                   >
-                    <MessageSquare size={16} /> {t("landingV2.ways.web_cta")}
+                    {t("landingV2.ways.engine_cta")}
                   </a>
                 </div>
               </div>
@@ -151,31 +223,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{t("landingV2.arch.title")}</h2>
-              <p className={styles.sectionSub}>{t("landingV2.arch.subtitle")}</p>
-            </div>
-            <div className={styles.grid2}>
-              {Array.isArray(features) &&
-                features.map((item, idx) => {
-                  const Icon = FEATURE_ICONS[idx % FEATURE_ICONS.length];
-                  return (
-                    <div key={idx} className={styles.card}>
-                      <span className={styles.cardIcon}>
-                        <Icon size={18} />
-                      </span>
-                      <h3 className={styles.cardTitle}>{item.title}</h3>
-                      <p className={styles.cardText}>{item.text}</p>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        </section>
-
-        <InstallTabsSection />
         <LandingBottomSection />
       </div>
     </PublicShell>
