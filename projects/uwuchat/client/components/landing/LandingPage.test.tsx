@@ -50,7 +50,7 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
     const tarLink = screen.getByRole("link", { name: /\.tar\.gz/i });
     const shaLink = screen.getByRole("link", { name: /SHA-256 Checksums/i });
     expect(apkLink.getAttribute("href")).toBe(
-      "/downloads/UwUChat-4.0.0-android-arm64.apk",
+      "/downloads/UwUChat-4.0.1-android-arm64.apk",
     );
     expect(debLink.getAttribute("href")).toBe(
       "/downloads/UwUChat-4.0.0-linux-x86_64.deb",

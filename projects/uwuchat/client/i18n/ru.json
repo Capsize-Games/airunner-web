@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Десктоп",
       "tab_web": "Веб",
-      "android_status": "Android ARM64 · v4.0.0 · Локальный Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.1 · Локальный Qwen3 4B",
       "android_msg_1": "Daily Signal готов — 3 сводки из разных сетей обработаны локально.",
       "android_msg_2": "Синхронизировано по QR с десктопом. Ноль запросов в облако.",
       "android_composer": "Сообщение или кросс-пост…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Выберите приложение",
       "subtitle": "Синхронизируйте Android и ПК по QR-коду или откройте веб-чат мгновенно.",
-      "android_badge": "v4.0.0 · ARM64",
+      "android_badge": "v4.0.1 · ARM64",
       "android_title": "UwUChat для Android",
       "android_desc": "Смартфоны и планшеты с локальным ИИ и автообновлениями.",
       "android_list": [

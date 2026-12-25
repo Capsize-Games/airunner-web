@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.0 · On-device Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.1 · On-device Qwen3 4B",
       "android_msg_1": "Daily Signal ready — 3 cross-network stories summarized locally on device.",
       "android_msg_2": "QR synced with Desktop. Zero cloud calls.",
       "android_composer": "Message or cross-post…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Choose Your App",
       "subtitle": "Sync seamlessly between Android and Desktop with a QR scan, or chat instantly on the web.",
-      "android_badge": "v4.0.0 · ARM64",
+      "android_badge": "v4.0.1 · ARM64",
       "android_title": "UwUChat for Android",
       "android_desc": "Phones and tablets with on-device AI and automatic in-app updates.",
       "android_list": [

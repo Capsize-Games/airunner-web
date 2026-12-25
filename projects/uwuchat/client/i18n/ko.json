@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "데스크톱",
       "tab_web": "웹",
-      "android_status": "Android ARM64 · v4.0.0 · 온디바이스 Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.1 · 온디바이스 Qwen3 4B",
       "android_msg_1": "Daily Signal 준비 완료 — 여러 네트워크의 3가지 소식을 기기에서 로컬 요약했습니다.",
       "android_msg_2": "QR로 데스크톱과 동기화 완료. 클라우드 전송 없음.",
       "android_composer": "메시지 또는 크로스포스트…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "앱 선택하기",
       "subtitle": "QR 스캔으로 Android와 데스크톱을 동기화하거나 웹에서 바로 시작하세요.",
-      "android_badge": "v4.0.0 · ARM64",
+      "android_badge": "v4.0.1 · ARM64",
       "android_title": "Android용 UwUChat",
       "android_desc": "온디바이스 AI와 자동 앱 내 업데이트를 지원하는 폰·태블릿 앱.",
       "android_list": [

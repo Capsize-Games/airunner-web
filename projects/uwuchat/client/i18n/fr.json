@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Bureau",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.0 · Qwen3 4B local",
+      "android_status": "Android ARM64 · v4.0.1 · Qwen3 4B local",
       "android_msg_1": "Daily Signal prêt — 3 sujets multi-réseaux résumés localement sur l'appareil.",
       "android_msg_2": "Synchronisé par QR avec le bureau. Zéro appel cloud.",
       "android_composer": "Message ou publication croisée…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Choisissez votre application",
       "subtitle": "Synchronisez Android et Bureau d'un scan QR, ou discutez instantanément sur le web.",
-      "android_badge": "v4.0.0 · ARM64",
+      "android_badge": "v4.0.1 · ARM64",
       "android_title": "UwUChat pour Android",
       "android_desc": "Téléphones et tablettes avec IA locale et mises à jour intégrées.",
       "android_list": [

@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "Escritorio",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.0 · Qwen3 4B local",
+      "android_status": "Android ARM64 · v4.0.1 · Qwen3 4B local",
       "android_msg_1": "Daily Signal listo: 3 historias entre redes resumidas localmente en el dispositivo.",
       "android_msg_2": "Sincronizado por QR con Escritorio. Cero llamadas a la nube.",
       "android_composer": "Mensaje o publicación cruzada…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "Elige tu aplicación",
       "subtitle": "Sincroniza Android y Escritorio con un código QR o chatea al instante en la web.",
-      "android_badge": "v4.0.0 · ARM64",
+      "android_badge": "v4.0.1 · ARM64",
       "android_title": "UwUChat para Android",
       "android_desc": "Teléfonos y tabletas con IA en el dispositivo y actualizaciones automáticas.",
       "android_list": [
