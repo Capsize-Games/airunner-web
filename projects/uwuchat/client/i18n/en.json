@@ -38,6 +38,7 @@
       "location": "Location",
       "account": "Account & Legal",
       "security": "Security",
+    "pro": "Pro",
       "headlesscode": "Coding Sessions",
       "hostexec": "Host Commands",
       "model": "AI model",
@@ -991,12 +992,13 @@
     "copyright": "© {{year}} Capsize LLC",
     "download": "Download",
     "security": "Security",
+    "pro": "Pro",
     "docs": "Docs",
     "open_chat": "Web Chat",
     "web_chat": "Web Chat",
     "ai_runner": "AI Runner",
     "github": "GitHub",
-    "footer_meta": "Private-First · Zero Telemetry"
+    "footer_meta": "Private-First · Zero App Telemetry"
   },
   "bottomBar": {
     "account": "Account",
@@ -1023,7 +1025,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.1 · On-device Qwen3 4B",
+      "android_status": "Android ARM64 · v4.1.0 · On-device Qwen3 4B",
       "android_msg_1": "Daily Signal ready — 3 cross-network stories summarized locally on device.",
       "android_msg_2": "QR synced with Desktop. Zero cloud calls.",
       "android_composer": "Message or cross-post…",
@@ -1034,17 +1036,17 @@
       "msg_bot_local": "No. Chats stay in your browser's IndexedDB or on your local machine.",
       "foot_local": "Browser IndexedDB only",
       "foot_export": "One-click export & wipe",
-      "desktop_status": "Linux & Windows · v4.0.0",
+      "desktop_status": "Linux & Windows · v4.1.0",
       "desktop_msg_bot": "Encrypted Nostr DMs, Matrix, and Telegram in one native window.",
       "desktop_msg_user": "Plus Mastodon, Bluesky, Daily Signal, and a local Model Hub.",
       "desktop_composer": "Type a message…",
       "desktop_foot": "Encrypted keystore · local SQLite",
-      "desktop_foot_storage": "Zero telemetry"
+      "desktop_foot_storage": "Zero app telemetry"
     },
     "ways": {
       "title": "Choose Your App",
       "subtitle": "Sync seamlessly between Android and Desktop with a QR scan, or chat instantly on the web.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "UwUChat for Android",
       "android_desc": "Phones and tablets with on-device AI and automatic in-app updates.",
       "android_list": [
@@ -1054,7 +1056,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "Install Guide",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat Desktop",
       "local_desc": "Native C++/Qt6 workspace for every network and local AI.",
       "local_list": [
@@ -1084,11 +1086,11 @@
     },
     "donate": {
       "title": "Independent & Ad-Free",
-      "desc": "No paid tiers, no subscriptions, no ad trackers. Supported by voluntary ETH donations."
+      "desc": "Core apps and local AI are free forever. Optional UwUChat Pro ($4.99/mo or $39/yr) funds managed Cloud Sync and private relays — or leave a voluntary tip."
     },
     "limits": {
       "title": "Signed & Verifiable",
-      "desc": "Every Android and Desktop build is signed by Capsize LLC with published SHA-256 checksums, minimal permissions, and zero telemetry SDKs.",
+      "desc": "Every Android and Desktop build is signed by Capsize LLC with published SHA-256 checksums, minimal permissions, and zero app telemetry SDKs. This website uses a cookie-free download counter.",
       "security_btn": "Security & Verify",
       "downloads_btn": "All Downloads"
     }

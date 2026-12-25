@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import {
   DOWNLOAD_PAGE_URL,
+  PRO_PAGE_URL,
   SECURITY_PAGE_URL,
   type PublicGo,
 } from "./publicShellConstants";
@@ -35,6 +36,12 @@ export function PublicNav({ go }: PublicNavProps) {
         </span>
         <a href={DOWNLOAD_PAGE_URL} className={styles.navLink}>
           {t("publicNav.download")}
+        </a>
+        <a
+          href={PRO_PAGE_URL}
+          className={`${styles.navLink} ${styles.desktopOnly}`}
+        >
+          {t("publicNav.pro", "Pro")}
         </a>
         <a
           href={SECURITY_PAGE_URL}

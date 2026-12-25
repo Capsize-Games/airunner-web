@@ -5,6 +5,7 @@ import {
   DESKTOP_CHECKSUMS_URL,
   DONATE_ETH_ADDRESS,
   DOWNLOAD_PAGE_URL,
+  PRO_PAGE_URL,
   SECURITY_PAGE_URL,
 } from "../layout/publicShellConstants";
 import styles from "./LandingPage.module.css";
@@ -66,6 +67,14 @@ export default function LandingBottomSection() {
             <h3 className={styles.cardTitle}>{t("landingV2.donate.title")}</h3>
             <p className={styles.cardText}>{t("landingV2.donate.desc")}</p>
             <div className={styles.bottomCardFooter}>
+              <div className={styles.verifyRow}>
+                <a
+                  href={PRO_PAGE_URL}
+                  className={`${styles.btnSecondary} ${styles.btnCompact}`}
+                >
+                  <HeartHandshake size={14} /> UwUChat Pro &amp; Tips
+                </a>
+              </div>
               <div className={styles.codeRow}>
                 <span className={styles.donateCode}>
                   ETH: {DONATE_ETH_ADDRESS}

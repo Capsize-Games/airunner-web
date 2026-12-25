@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "데스크톱",
       "tab_web": "웹",
-      "android_status": "Android ARM64 · v4.0.1 · 온디바이스 Qwen3 4B",
+      "android_status": "Android ARM64 · v4.1.0 · 온디바이스 Qwen3 4B",
       "android_msg_1": "Daily Signal 준비 완료 — 여러 네트워크의 3가지 소식을 기기에서 로컬 요약했습니다.",
       "android_msg_2": "QR로 데스크톱과 동기화 완료. 클라우드 전송 없음.",
       "android_composer": "메시지 또는 크로스포스트…",
@@ -969,7 +969,7 @@
       "msg_bot_local": "아니요. 대화는 브라우저 IndexedDB 또는 본인 기기에만 저장됩니다.",
       "foot_local": "브라우저 IndexedDB 전용",
       "foot_export": "원클릭 백업 및 삭제",
-      "desktop_status": "Linux 및 Windows · v4.0.0",
+      "desktop_status": "Linux 및 Windows · v4.1.0",
       "desktop_msg_bot": "암호화된 Nostr DM, Matrix, Telegram을 하나의 네이티브 창에서.",
       "desktop_msg_user": "Mastodon, Bluesky, Daily Signal, 로컬 Model Hub까지 함께.",
       "desktop_composer": "메시지 입력…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "앱 선택하기",
       "subtitle": "QR 스캔으로 Android와 데스크톱을 동기화하거나 웹에서 바로 시작하세요.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "Android용 UwUChat",
       "android_desc": "온디바이스 AI와 자동 앱 내 업데이트를 지원하는 폰·태블릿 앱.",
       "android_list": [
@@ -989,7 +989,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "설치 안내",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat 데스크톱",
       "local_desc": "모든 네트워크와 로컬 AI를 위한 네이티브 C++/Qt6 워크스페이스.",
       "local_list": [

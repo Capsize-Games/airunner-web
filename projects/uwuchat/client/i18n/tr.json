@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Masaüstü",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.1 · Cihaz içi Qwen3 4B",
+      "android_status": "Android ARM64 · v4.1.0 · Cihaz içi Qwen3 4B",
       "android_msg_1": "Daily Signal hazır — ağlar arası 3 haber cihazda yerel olarak özetlendi.",
       "android_msg_2": "Masaüstü ile QR üzerinden senkronize edildi. Bulut çağrısı yok.",
       "android_composer": "Mesaj veya çoklu gönderi…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "Hayır. Sohbetler tarayıcınızın IndexedDB alanında veya kendi cihazınızda kalır.",
       "foot_local": "Yalnızca tarayıcı IndexedDB",
       "foot_export": "Tek tıkla dışa aktar & sil",
-      "desktop_status": "Linux ve Windows · v4.0.0",
+      "desktop_status": "Linux ve Windows · v4.1.0",
       "desktop_msg_bot": "Şifreli Nostr DM'leri, Matrix ve Telegram tek yerel pencerede.",
       "desktop_msg_user": "Ayrıca Mastodon, Bluesky, Daily Signal ve yerel Model Hub.",
       "desktop_composer": "Bir mesaj yazın…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Uygulamanızı Seçin",
       "subtitle": "Android ve Masaüstünü QR tarayarak senkronize edin veya web'de anında sohbet edin.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "Android için UwUChat",
       "android_desc": "Cihaz içi yapay zeka ve otomatik güncellemelerle telefon ve tabletler.",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "Kurulum Rehberi",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat Masaüstü",
       "local_desc": "Tüm ağlar ve yerel yapay zeka için doğal C++/Qt6 çalışma alanı.",
       "local_list": [

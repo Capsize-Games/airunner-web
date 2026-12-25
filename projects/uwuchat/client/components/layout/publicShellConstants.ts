@@ -1,14 +1,21 @@
+declare global {
+  interface Window {
+    capsizeCount?: (path: string) => void;
+  }
+}
+
 export const GITHUB_URL = "https://github.com/Capsize-Games/uwuchat-oss";
 export const AIRUNNER_REPO_URL = "https://github.com/Capsize-Games/airunner";
-export const ANDROID_VERSION = "4.0.1";
+export const ANDROID_VERSION = "4.1.0";
 export const ANDROID_APK_URL = `/downloads/UwUChat-${ANDROID_VERSION}-android-arm64.apk`;
-export const DESKTOP_VERSION = "4.0.0";
+export const DESKTOP_VERSION = "4.1.0";
 export const WINDOWS_VERSION = "3.0.0";
 export const DESKTOP_LINUX_DEB_URL = `/downloads/UwUChat-${DESKTOP_VERSION}-linux-x86_64.deb`;
 export const DESKTOP_LINUX_TAR_URL = `/downloads/UwUChat-${DESKTOP_VERSION}-linux-x86_64.tar.gz`;
 export const DESKTOP_WINDOWS_ZIP_URL = `/downloads/UwUChat-${WINDOWS_VERSION}-windows-x64.zip`;
 export const DESKTOP_CHECKSUMS_URL = "/downloads/SHA256SUMS.txt";
 export const DOWNLOAD_PAGE_URL = "/download";
+export const PRO_PAGE_URL = "/pro";
 export const SECURITY_PAGE_URL = "/security";
 export const DOWNLOAD_URL = "#install";
 

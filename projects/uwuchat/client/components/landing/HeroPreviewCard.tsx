@@ -39,8 +39,8 @@ const SHOWCASE_SCREENS = [
     key: "privacy",
     label: "Privacy",
     src: "/showcase/privacy.webp",
-    alt: "UwUChat Privacy Shield, PIN lock, link tracker stripping, and encrypted vault",
-    caption: "FLAG_SECURE · Tracker stripping · Zero-knowledge vault",
+    alt: "UwUChat Privacy Shield, PIN lock, link tracker stripping, and encrypted backups",
+    caption: "Screen privacy · Tracker stripping · Encrypted backups",
   },
 ] as const;
 

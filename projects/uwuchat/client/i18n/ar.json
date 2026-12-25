@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "سطح المكتب",
       "tab_web": "الويب",
-      "android_status": "Android ARM64 · v4.0.1 · نموذج Qwen3 4B محلي",
+      "android_status": "Android ARM64 · v4.1.0 · نموذج Qwen3 4B محلي",
       "android_msg_1": "نشرة Daily Signal جاهزة — تم تلخيص 3 أخبار من شبكات متعددة محلياً على جهازك.",
       "android_msg_2": "متزامن عبر رمز QR مع سطح المكتب. صفر اتصالات سحابية.",
       "android_composer": "اكتب رسالة أو منشوراً مشتركاً…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "لا. تبقى محادثاتك في IndexedDB بالمتصفح أو على جهازك المحلي فقط.",
       "foot_local": "IndexedDB المتصفح فقط",
       "foot_export": "تصدير ومسح بنقرة واحدة",
-      "desktop_status": "Linux وWindows · v4.0.0",
+      "desktop_status": "Linux وWindows · v4.1.0",
       "desktop_msg_bot": "رسائل Nostr المشفرة وMatrix وTelegram في نافذة أصلية واحدة.",
       "desktop_msg_user": "مع Mastodon وBluesky وDaily Signal ومركز النماذج المحلي.",
       "desktop_composer": "اكتب رسالة…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "اختر تطبيقك",
       "subtitle": "زامن بين Android وسطح المكتب بمسح رمز QR، أو ابدأ الدردشة فوراً عبر الويب.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "UwUChat لنظام Android",
       "android_desc": "للهواتف والأجهزة اللوحية مع ذكاء اصطناعي محلي وتحديثات تلقائية.",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "ملف Android APK",
       "android_guide": "دليل التثبيت",
-      "desktop_badge": "v4.0.0 · Linux وWin",
+      "desktop_badge": "v4.1.0 · Linux وWin",
       "local_title": "UwUChat لسطح المكتب",
       "local_desc": "تطبيق أصلي بلغة C++/Qt6 لجميع الشبكات والذكاء الاصطناعي المحلي.",
       "local_list": [

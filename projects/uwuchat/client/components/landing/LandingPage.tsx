@@ -64,11 +64,11 @@ const GALLERY_CARDS = [
     key: "privacy",
     icon: ShieldCheck,
     badge: "Zero Knowledge",
-    title: "Privacy Shield & Encrypted Vault",
+    title: "Privacy Shield & Encrypted Backups",
     caption:
-      "FLAG_SECURE screen privacy, 35+ link trackers stripped, PIN lock, and AES-256-GCM .uwubackup vaults.",
+      "Optional screenshot blocking, 35+ link trackers stripped, PIN lock, and encrypted backup files.",
     image: "/showcase/vault.webp",
-    alt: "UwUChat Privacy Shield and encrypted vault settings",
+    alt: "UwUChat Privacy Shield and encrypted backup settings",
   },
 ] as const;
 
@@ -169,7 +169,7 @@ export default function LandingPage() {
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
-              <span className={styles.sectionKicker}>Inside UwUChat v3.9</span>
+              <span className={styles.sectionKicker}>Inside UwUChat v4.1</span>
               <h2 className={styles.sectionTitle}>Built for signal, not algorithms</h2>
               <p className={styles.sectionSub}>
                 Every feed, private message, and AI prompt stays under your control — with zero

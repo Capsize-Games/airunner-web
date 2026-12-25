@@ -50,16 +50,16 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
     const tarLink = screen.getByRole("link", { name: /\.tar\.gz/i });
     const shaLink = screen.getByRole("link", { name: /SHA-256 Checksums/i });
     expect(apkLink.getAttribute("href")).toBe(
-      "/downloads/UwUChat-4.0.1-android-arm64.apk",
+      "/downloads/UwUChat-4.1.0-android-arm64.apk",
     );
     expect(debLink.getAttribute("href")).toBe(
-      "/downloads/UwUChat-4.0.0-linux-x86_64.deb",
+      "/downloads/UwUChat-4.1.0-linux-x86_64.deb",
     );
     expect(winLink.getAttribute("href")).toBe(
       "/downloads/UwUChat-3.0.0-windows-x64.zip",
     );
     expect(tarLink.getAttribute("href")).toBe(
-      "/downloads/UwUChat-4.0.0-linux-x86_64.tar.gz",
+      "/downloads/UwUChat-4.1.0-linux-x86_64.tar.gz",
     );
     expect(shaLink.getAttribute("href")).toBe("/downloads/SHA256SUMS.txt");
 
@@ -107,6 +107,7 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
       (a) => a.getAttribute("href") ?? "",
     );
     expect(hrefs).toContain("/download");
+    expect(hrefs).toContain("/pro");
     expect(hrefs).toContain("/security");
     expect(hrefs.some((h) => h.endsWith(".html"))).toBe(false);
     expect(hrefs.some((h) => h.includes("/register"))).toBe(false);

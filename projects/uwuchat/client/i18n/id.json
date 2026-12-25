@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.1 · Qwen3 4B lokal",
+      "android_status": "Android ARM64 · v4.1.0 · Qwen3 4B lokal",
       "android_msg_1": "Daily Signal siap — 3 berita lintas jaringan diringkas lokal di perangkat.",
       "android_msg_2": "Tersinkron lewat QR dengan Desktop. Nol panggilan cloud.",
       "android_composer": "Pesan atau lintas-posting…",
@@ -969,7 +969,7 @@
       "msg_bot_local": "Tidak. Obrolan tetap di IndexedDB browser atau di perangkat Anda.",
       "foot_local": "Hanya IndexedDB browser",
       "foot_export": "Ekspor & hapus sekali klik",
-      "desktop_status": "Linux & Windows · v4.0.0",
+      "desktop_status": "Linux & Windows · v4.1.0",
       "desktop_msg_bot": "DM Nostr terenkripsi, Matrix, dan Telegram dalam satu jendela native.",
       "desktop_msg_user": "Plus Mastodon, Bluesky, Daily Signal, dan Model Hub lokal.",
       "desktop_composer": "Ketik pesan…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "Pilih Aplikasi Anda",
       "subtitle": "Sinkronkan Android dan Desktop dengan pindai QR, atau langsung mengobrol di web.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "UwUChat untuk Android",
       "android_desc": "Ponsel & tablet dengan AI di perangkat dan pembaruan otomatis.",
       "android_list": [
@@ -989,7 +989,7 @@
       ],
       "android_cta": "APK Android",
       "android_guide": "Panduan Pasang",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat Desktop",
       "local_desc": "Aplikasi native C++/Qt6 untuk semua jaringan dan AI lokal.",
       "local_list": [

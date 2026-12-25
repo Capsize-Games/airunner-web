@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "デスクトップ",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.1 · ローカル Qwen3 4B",
+      "android_status": "Android ARM64 · v4.1.0 · ローカル Qwen3 4B",
       "android_msg_1": "Daily Signal 準備完了 — 複数ネットワークの3件の話題を端末内で要約しました。",
       "android_msg_2": "QRでデスクトップと同期済み。クラウド送信はゼロです。",
       "android_composer": "メッセージやクロスポストを入力…",
@@ -969,7 +969,7 @@
       "msg_bot_local": "いいえ。会話はブラウザのIndexedDBまたは端末内にのみ保存されます。",
       "foot_local": "ブラウザのIndexedDBのみ",
       "foot_export": "ワンクリック出力・削除",
-      "desktop_status": "Linux・Windows · v4.0.0",
+      "desktop_status": "Linux・Windows · v4.1.0",
       "desktop_msg_bot": "Nostr暗号化DM、Matrix、Telegramを1つのネイティブウィンドウで。",
       "desktop_msg_user": "さらにMastodon、Bluesky、Daily Signal、ローカルModel Hubも搭載。",
       "desktop_composer": "メッセージを入力…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "アプリを選ぶ",
       "subtitle": "AndroidとデスクトップをQRコードで同期、またはWebで今すぐチャット。",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "UwUChat for Android",
       "android_desc": "オンデバイスAIと自動アップデートを備えたスマホ・タブレット版。",
       "android_list": [
@@ -989,7 +989,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "導入ガイド",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat デスクトップ",
       "local_desc": "すべてのSNSとローカルAIを統合したネイティブ C++/Qt6 アプリ。",
       "local_list": [

@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v4.0.1 · Lokale Qwen3 4B",
+      "android_status": "Android ARM64 · v4.1.0 · Lokale Qwen3 4B",
       "android_msg_1": "Daily Signal klaar — 3 netwerkoverstijgende verhalen lokaal samengevat.",
       "android_msg_2": "QR-gesynchroniseerd met Desktop. Geen cloudverzoeken.",
       "android_composer": "Bericht of cross-post…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "Nee. Chats blijven in de IndexedDB van je browser of op je eigen apparaat.",
       "foot_local": "Alleen browser-IndexedDB",
       "foot_export": "Eén-klik export & wissen",
-      "desktop_status": "Linux & Windows · v4.0.0",
+      "desktop_status": "Linux & Windows · v4.1.0",
       "desktop_msg_bot": "Versleutelde Nostr-DM's, Matrix en Telegram in één native venster.",
       "desktop_msg_user": "Plus Mastodon, Bluesky, Daily Signal en een lokale Model Hub.",
       "desktop_composer": "Typ een bericht…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Kies je app",
       "subtitle": "Synchroniseer Android en Desktop met een QR-scan, of chat direct op het web.",
-      "android_badge": "v4.0.1 · ARM64",
+      "android_badge": "v4.1.0 · ARM64",
       "android_title": "UwUChat voor Android",
       "android_desc": "Telefoons & tablets met on-device AI en automatische updates.",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "Installatiegids",
-      "desktop_badge": "v4.0.0 · Linux & Win",
+      "desktop_badge": "v4.1.0 · Linux & Win",
       "local_title": "UwUChat Desktop",
       "local_desc": "Native C++/Qt6-werkruimte voor elk netwerk en lokale AI.",
       "local_list": [
