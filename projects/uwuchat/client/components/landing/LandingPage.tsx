@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import {
+  ArrowRight,
   CheckCircle2,
   Cpu,
   Download,
@@ -46,8 +47,8 @@ const GALLERY_CARDS = [
     title: "Break Out of Echo Chambers",
     caption:
       "One calm timeline blending Nostr, Mastodon, Bluesky, Lemmy, Farcaster, and RSS — plus Daily Signal.",
-    image: "/showcase/feeds-portrait.webp",
-    alt: "UwUChat mobile blended feeds view",
+    image: "/showcase/feeds.webp",
+    alt: "UwUChat blended open social feeds interface",
   },
   {
     key: "ai",
@@ -56,8 +57,8 @@ const GALLERY_CARDS = [
     title: "Private On-Device AI & Voice",
     caption:
       "Run Qwen3 4B natively on Android & Desktop with /brief, /compare, article summaries, and live voice.",
-    image: "/showcase/ai-portrait.webp",
-    alt: "UwUChat on-device AI chat view",
+    image: "/showcase/ai.webp",
+    alt: "UwUChat on-device Qwen3 AI chat interface",
   },
   {
     key: "privacy",
@@ -105,7 +106,7 @@ export default function LandingPage() {
           <div className={styles.heroGridBg} aria-hidden="true" />
           <div className={styles.container}>
             <div className={styles.hero}>
-              <div>
+              <div className={styles.heroCopy}>
                 <div className={styles.eyebrow}>
                   <Sparkles size={13} />
                   <span>{t("landingV2.eyebrow")}</span>
@@ -120,11 +121,15 @@ export default function LandingPage() {
                   >
                     <Smartphone size={16} /> {t("landingV2.cta_android")}
                   </a>
-                  <a href="#install" className={styles.btnSecondary}>
-                    <Download size={16} /> {t("landingV2.cta_install")}
-                  </a>
                   <a href="/chat" className={styles.btnSecondary} onClick={goChat}>
                     <MessageSquare size={16} /> {t("landingV2.cta_launch")}
+                  </a>
+                </div>
+                <div className={styles.heroSubLink}>
+                  <a href="#install" className={styles.textJumpLink}>
+                    <Download size={14} />
+                    <span>{t("landingV2.cta_install")} — Linux, Windows &amp; SHA-256</span>
+                    <ArrowRight size={14} />
                   </a>
                 </div>
                 <div className={styles.heroMeta}>
@@ -146,20 +151,31 @@ export default function LandingPage() {
             </div>
 
             <div className={styles.networkRibbon} aria-label="Supported networks">
-              {OPEN_NETWORKS.map((net, idx) => (
-                <span
-                  key={net}
-                  className={`${styles.networkTag} ${idx === OPEN_NETWORKS.length - 1 ? styles.networkTagAi : ""}`}
-                >
-                  {net}
-                </span>
-              ))}
+              <span className={styles.networkRibbonLabel}>Open Stack</span>
+              <div className={styles.networkTags}>
+                {OPEN_NETWORKS.map((net, idx) => (
+                  <span
+                    key={net}
+                    className={`${styles.networkTag} ${idx === OPEN_NETWORKS.length - 1 ? styles.networkTagAi : ""}`}
+                  >
+                    {net}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         <section className={styles.section}>
           <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionKicker}>Inside UwUChat v3.9</span>
+              <h2 className={styles.sectionTitle}>Built for signal, not algorithms</h2>
+              <p className={styles.sectionSub}>
+                Every feed, private message, and AI prompt stays under your control — with zero
+                ad trackers and zero cloud lock-in.
+              </p>
+            </div>
             <div className={styles.galleryGrid}>
               {GALLERY_CARDS.map((card) => {
                 const Icon = card.icon;
@@ -171,8 +187,10 @@ export default function LandingPage() {
                       </span>
                       <span className={styles.versionBadge}>{card.badge}</span>
                     </div>
-                    <h2 className={styles.galleryTitle}>{card.title}</h2>
-                    <p className={styles.galleryCopy}>{card.caption}</p>
+                    <div className={styles.galleryCopyWrap}>
+                      <h3 className={styles.galleryTitle}>{card.title}</h3>
+                      <p className={styles.galleryCopy}>{card.caption}</p>
+                    </div>
                     <div className={styles.galleryShotWrap}>
                       <img
                         src={card.image}
@@ -191,6 +209,7 @@ export default function LandingPage() {
         <section id="install" className={styles.section}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
+              <span className={styles.sectionKicker}>Native &amp; Web</span>
               <h2 className={styles.sectionTitle}>{t("landingV2.ways.title")}</h2>
               <p className={styles.sectionSub}>{t("landingV2.ways.subtitle")}</p>
             </div>
@@ -215,26 +234,29 @@ export default function LandingPage() {
                   {Array.isArray(androidList) &&
                     androidList.map((item, idx) => (
                       <li key={idx}>
-                        <CheckCircle2 size={15} color="#38bdf8" /> {item}
+                        <CheckCircle2 size={15} color="#38bdf8" />
+                        <span>{item}</span>
                       </li>
                     ))}
                 </ul>
-                <div className={styles.cardActions}>
+                <div className={styles.cardFooter}>
                   <a
                     href={ANDROID_APK_URL}
                     download
-                    className={styles.btnPrimary}
+                    className={`${styles.btnPrimary} ${styles.btnFull}`}
                     onClick={() => trackUwUChatEvent("/event/download/android-apk")}
                   >
                     <Download size={15} /> {t("landingV2.ways.android_cta")}
                   </a>
-                  <a
-                    href={DOWNLOAD_PAGE_URL}
-                    className={styles.btnSecondary}
-                    onClick={() => trackUwUChatEvent("/event/cta/download-page")}
-                  >
-                    {t("landingV2.ways.android_guide")}
-                  </a>
+                  <div className={styles.cardFooterRow}>
+                    <a
+                      href={DOWNLOAD_PAGE_URL}
+                      className={`${styles.btnSecondary} ${styles.btnCompact} ${styles.btnFull}`}
+                      onClick={() => trackUwUChatEvent("/event/cta/download-page")}
+                    >
+                      {t("landingV2.ways.android_guide")}
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -255,35 +277,38 @@ export default function LandingPage() {
                   {Array.isArray(desktopList) &&
                     desktopList.map((item, idx) => (
                       <li key={idx}>
-                        <CheckCircle2 size={15} color="#818cf8" /> {item}
+                        <CheckCircle2 size={15} color="#818cf8" />
+                        <span>{item}</span>
                       </li>
                     ))}
                 </ul>
-                <div className={styles.cardActions}>
+                <div className={styles.cardFooter}>
                   <a
                     href={DESKTOP_LINUX_DEB_URL}
                     download
-                    className={styles.btnPrimary}
+                    className={`${styles.btnPrimary} ${styles.btnFull}`}
                     onClick={() => trackUwUChatEvent("/event/download/linux-deb")}
                   >
                     <Download size={15} /> {t("landingV2.install.desktop_download_deb")}
                   </a>
-                  <a
-                    href={DESKTOP_WINDOWS_ZIP_URL}
-                    download
-                    className={styles.btnSecondary}
-                    onClick={() => trackUwUChatEvent("/event/download/windows-zip")}
-                  >
-                    <Download size={15} /> {t("landingV2.install.desktop_download_win")}
-                  </a>
-                  <a
-                    href={DESKTOP_LINUX_TAR_URL}
-                    download
-                    className={styles.btnSecondary}
-                    onClick={() => trackUwUChatEvent("/event/download/linux-tar")}
-                  >
-                    {t("landingV2.install.desktop_download_tar")}
-                  </a>
+                  <div className={`${styles.cardFooterRow} ${styles.cardFooterSplit}`}>
+                    <a
+                      href={DESKTOP_WINDOWS_ZIP_URL}
+                      download
+                      className={`${styles.btnSecondary} ${styles.btnCompact} ${styles.btnFull}`}
+                      onClick={() => trackUwUChatEvent("/event/download/windows-zip")}
+                    >
+                      <Download size={14} /> {t("landingV2.install.desktop_download_win")}
+                    </a>
+                    <a
+                      href={DESKTOP_LINUX_TAR_URL}
+                      download
+                      className={`${styles.btnSecondary} ${styles.btnCompact} ${styles.btnFull}`}
+                      onClick={() => trackUwUChatEvent("/event/download/linux-tar")}
+                    >
+                      {t("landingV2.install.desktop_download_tar")}
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -306,22 +331,29 @@ export default function LandingPage() {
                   {Array.isArray(webList) &&
                     webList.map((item, idx) => (
                       <li key={idx}>
-                        <CheckCircle2 size={15} color="#a78bfa" /> {item}
+                        <CheckCircle2 size={15} color="#a78bfa" />
+                        <span>{item}</span>
                       </li>
                     ))}
                 </ul>
-                <div className={styles.cardActions}>
-                  <a href="/chat" className={styles.btnPrimary} onClick={goChat}>
+                <div className={styles.cardFooter}>
+                  <a
+                    href="/chat"
+                    className={`${styles.btnPrimary} ${styles.btnFull}`}
+                    onClick={goChat}
+                  >
                     <MessageSquare size={15} /> {t("landingV2.ways.web_cta")}
                   </a>
-                  <a
-                    href={AIRUNNER_REPO_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.btnSecondary}
-                  >
-                    {t("landingV2.ways.engine_cta")}
-                  </a>
+                  <div className={styles.cardFooterRow}>
+                    <a
+                      href={AIRUNNER_REPO_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${styles.btnSecondary} ${styles.btnCompact} ${styles.btnFull}`}
+                    >
+                      {t("landingV2.ways.engine_cta")}
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

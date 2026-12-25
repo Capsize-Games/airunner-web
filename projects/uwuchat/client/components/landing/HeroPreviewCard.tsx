@@ -37,7 +37,7 @@ const SHOWCASE_SCREENS = [
   },
   {
     key: "privacy",
-    label: "Privacy & Vault",
+    label: "Privacy",
     src: "/showcase/privacy.webp",
     alt: "UwUChat Privacy Shield, PIN lock, link tracker stripping, and encrypted vault",
     caption: "FLAG_SECURE · Tracker stripping · Zero-knowledge vault",
@@ -90,12 +90,12 @@ export default function HeroPreviewCard() {
             <img
               src="/uwuchat-mascot.svg"
               alt=""
-              width={28}
-              height={28}
+              width={26}
+              height={26}
               className={styles.previewMascot}
             />
           </div>
-          <div>
+          <div className={styles.previewIdentity}>
             <div className={styles.previewName}>{headerTitle}</div>
             <div className={styles.previewStatus}>{statusText}</div>
           </div>
