@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · Lokalne Qwen3 4B",
+      "android_status": "Android ARM64 · v3.9.0 · Lokalne Qwen3 4B",
       "android_msg_1": "Daily Signal gotowe — 3 tematy z różnych sieci podsumowane lokalnie.",
       "android_msg_2": "Zsynchronizowano kodem QR z Desktopem. Zero zapytań do chmury.",
       "android_composer": "Wiadomość lub wpis wielosieciowy…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Wybierz swoją aplikację",
       "subtitle": "Synchronizuj Androida z Desktopem skanem QR lub zacznij od razu w przeglądarce.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat na Androida",
       "android_desc": "Telefony i tablety z lokalnym AI i automatycznymi aktualizacjami.",
       "android_list": [

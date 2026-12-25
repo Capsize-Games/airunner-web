@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · Qwen3 4B lokal",
+      "android_status": "Android ARM64 · v3.9.0 · Qwen3 4B lokal",
       "android_msg_1": "Daily Signal siap — 3 berita lintas jaringan diringkas lokal di perangkat.",
       "android_msg_2": "Tersinkron lewat QR dengan Desktop. Nol panggilan cloud.",
       "android_composer": "Pesan atau lintas-posting…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "Pilih Aplikasi Anda",
       "subtitle": "Sinkronkan Android dan Desktop dengan pindai QR, atau langsung mengobrol di web.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat untuk Android",
       "android_desc": "Ponsel & tablet dengan AI di perangkat dan pembaruan otomatis.",
       "android_list": [

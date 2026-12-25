@@ -50,7 +50,7 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
     const tarLink = screen.getByRole("link", { name: /\.tar\.gz/i });
     const shaLink = screen.getByRole("link", { name: /SHA-256 Checksums/i });
     expect(apkLink.getAttribute("href")).toBe(
-      "/downloads/UwUChat-3.1.0-android-arm64.apk",
+      "/downloads/UwUChat-3.9.0-android-arm64.apk",
     );
     expect(debLink.getAttribute("href")).toBe(
       "/downloads/UwUChat-3.0.0-linux-x86_64.deb",
@@ -71,8 +71,10 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
     );
   });
 
-  it("switches preview tabs between Android, Desktop, and Web", async () => {
+  it("switches preview tabs between Android, Desktop, and Web and beacons stats", async () => {
     const user = userEvent.setup();
+    const counted: string[] = [];
+    window.capsizeCount = (p: string) => counted.push(p);
     await renderLanding();
 
     const androidTab = screen.getByRole("tab", { name: /^Android$/ });
@@ -89,6 +91,11 @@ describe("LandingPage (Android + Desktop + Web, clean layout)", () => {
     await user.click(webTab);
     expect(webTab.getAttribute("aria-selected")).toBe("true");
     expect(document.body.textContent).toContain("IndexedDB");
+
+    await user.click(screen.getByRole("link", { name: /^Android APK$/i }));
+    expect(counted).toContain("/event/showcase/platform-desktop");
+    expect(counted).toContain("/event/download/android-apk");
+    delete window.capsizeCount;
   });
 
   it("uses extensionless /download and /security links and has no paywalls or register walls", async () => {

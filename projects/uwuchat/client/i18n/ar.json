@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "سطح المكتب",
       "tab_web": "الويب",
-      "android_status": "Android ARM64 · v3.1.0 · نموذج Qwen3 4B محلي",
+      "android_status": "Android ARM64 · v3.9.0 · نموذج Qwen3 4B محلي",
       "android_msg_1": "نشرة Daily Signal جاهزة — تم تلخيص 3 أخبار من شبكات متعددة محلياً على جهازك.",
       "android_msg_2": "متزامن عبر رمز QR مع سطح المكتب. صفر اتصالات سحابية.",
       "android_composer": "اكتب رسالة أو منشوراً مشتركاً…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "اختر تطبيقك",
       "subtitle": "زامن بين Android وسطح المكتب بمسح رمز QR، أو ابدأ الدردشة فوراً عبر الويب.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat لنظام Android",
       "android_desc": "للهواتف والأجهزة اللوحية مع ذكاء اصطناعي محلي وتحديثات تلقائية.",
       "android_list": [

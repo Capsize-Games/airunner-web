@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Masaüstü",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · Cihaz içi Qwen3 4B",
+      "android_status": "Android ARM64 · v3.9.0 · Cihaz içi Qwen3 4B",
       "android_msg_1": "Daily Signal hazır — ağlar arası 3 haber cihazda yerel olarak özetlendi.",
       "android_msg_2": "Masaüstü ile QR üzerinden senkronize edildi. Bulut çağrısı yok.",
       "android_composer": "Mesaj veya çoklu gönderi…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Uygulamanızı Seçin",
       "subtitle": "Android ve Masaüstünü QR tarayarak senkronize edin veya web'de anında sohbet edin.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "Android için UwUChat",
       "android_desc": "Cihaz içi yapay zeka ve otomatik güncellemelerle telefon ve tabletler.",
       "android_list": [

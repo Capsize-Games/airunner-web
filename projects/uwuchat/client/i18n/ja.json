@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "デスクトップ",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · ローカル Qwen3 4B",
+      "android_status": "Android ARM64 · v3.9.0 · ローカル Qwen3 4B",
       "android_msg_1": "Daily Signal 準備完了 — 複数ネットワークの3件の話題を端末内で要約しました。",
       "android_msg_2": "QRでデスクトップと同期済み。クラウド送信はゼロです。",
       "android_composer": "メッセージやクロスポストを入力…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "アプリを選ぶ",
       "subtitle": "AndroidとデスクトップをQRコードで同期、またはWebで今すぐチャット。",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat for Android",
       "android_desc": "オンデバイスAIと自動アップデートを備えたスマホ・タブレット版。",
       "android_list": [

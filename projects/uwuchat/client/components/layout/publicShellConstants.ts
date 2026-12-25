@@ -1,6 +1,6 @@
 export const GITHUB_URL = "https://github.com/Capsize-Games/uwuchat-oss";
 export const AIRUNNER_REPO_URL = "https://github.com/Capsize-Games/airunner";
-export const ANDROID_VERSION = "3.1.0";
+export const ANDROID_VERSION = "3.9.0";
 export const ANDROID_APK_URL = `/downloads/UwUChat-${ANDROID_VERSION}-android-arm64.apk`;
 export const DESKTOP_VERSION = "3.0.0";
 export const DESKTOP_LINUX_DEB_URL = `/downloads/UwUChat-${DESKTOP_VERSION}-linux-x86_64.deb`;
@@ -20,3 +20,14 @@ export interface PublicNavEvent {
 }
 
 export type PublicGo = (path: string) => (e: PublicNavEvent) => void;
+
+/** Send a first-party, cookie-free adoption/download event to stats.capsize.online. */
+export function trackUwUChatEvent(eventPath: string): void {
+  try {
+    if (typeof window !== "undefined" && typeof window.capsizeCount === "function") {
+      window.capsizeCount(eventPath);
+    }
+  } catch {
+    // Never disrupt navigation or downloads if analytics is blocked.
+  }
+}

@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "桌面版",
       "tab_web": "网页版",
-      "android_status": "Android ARM64 · v3.1.0 · 本地 Qwen3 4B",
+      "android_status": "Android ARM64 · v3.9.0 · 本地 Qwen3 4B",
       "android_msg_1": "Daily Signal 已就绪 — 3 条跨网络资讯已在设备本地完成摘要。",
       "android_msg_2": "已通过二维码与桌面端同步，零云端请求。",
       "android_composer": "发送消息或跨平台发布…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "选择你的应用",
       "subtitle": "扫码即可在 Android 与桌面端之间同步，或在浏览器中立即开始聊天。",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat Android 版",
       "android_desc": "支持端侧本地 AI 与应用内自动更新的手机和平板客户端。",
       "android_list": [

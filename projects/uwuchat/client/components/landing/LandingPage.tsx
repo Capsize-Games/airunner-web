@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import {
   CheckCircle2,
+  Cpu,
   Download,
   Globe,
   Laptop,
+  Layers,
   MessageSquare,
+  ShieldCheck,
   Smartphone,
   Sparkles,
 } from "lucide-react";
@@ -18,10 +21,55 @@ import {
   DESKTOP_LINUX_TAR_URL,
   DESKTOP_WINDOWS_ZIP_URL,
   DOWNLOAD_PAGE_URL,
+  trackUwUChatEvent,
 } from "../layout/publicShellConstants";
 import HeroPreviewCard from "./HeroPreviewCard";
 import LandingBottomSection from "./LandingBottomSection";
 import styles from "./LandingPage.module.css";
+
+const OPEN_NETWORKS = [
+  "Nostr",
+  "Fediverse / Mastodon",
+  "Bluesky",
+  "Lemmy",
+  "Farcaster",
+  "RSS",
+  "Matrix",
+  "On-Device Qwen3 AI",
+] as const;
+
+const GALLERY_CARDS = [
+  {
+    key: "feeds",
+    icon: Layers,
+    badge: "Open Protocols",
+    title: "Break Out of Echo Chambers",
+    caption:
+      "One calm timeline blending Nostr, Mastodon, Bluesky, Lemmy, Farcaster, and RSS — plus Daily Signal.",
+    image: "/showcase/feeds-portrait.webp",
+    alt: "UwUChat mobile blended feeds view",
+  },
+  {
+    key: "ai",
+    icon: Cpu,
+    badge: "100% Offline",
+    title: "Private On-Device AI & Voice",
+    caption:
+      "Run Qwen3 4B natively on Android & Desktop with /brief, /compare, article summaries, and live voice.",
+    image: "/showcase/ai-portrait.webp",
+    alt: "UwUChat on-device AI chat view",
+  },
+  {
+    key: "privacy",
+    icon: ShieldCheck,
+    badge: "Zero Knowledge",
+    title: "Privacy Shield & Encrypted Vault",
+    caption:
+      "FLAG_SECURE screen privacy, 35+ link trackers stripped, PIN lock, and AES-256-GCM .uwubackup vaults.",
+    image: "/showcase/vault.webp",
+    alt: "UwUChat Privacy Shield and encrypted vault settings",
+  },
+] as const;
 
 export default function LandingPage() {
   const { t } = useTranslation();
@@ -46,48 +94,97 @@ export default function LandingPage() {
 
   const goChat = (e: { preventDefault(): void }) => {
     e.preventDefault();
+    trackUwUChatEvent("/event/cta/web-chat");
     navigate("/chat");
   };
 
   return (
     <PublicShell stickyFooter={false}>
       <div className={styles.page}>
-        <section className={styles.container}>
-          <div className={styles.hero}>
-            <div>
-              <div className={styles.eyebrow}>
-                <Sparkles size={13} />
-                <span>{t("landingV2.eyebrow")}</span>
+        <section className={styles.heroBand}>
+          <div className={styles.heroGridBg} aria-hidden="true" />
+          <div className={styles.container}>
+            <div className={styles.hero}>
+              <div>
+                <div className={styles.eyebrow}>
+                  <Sparkles size={13} />
+                  <span>{t("landingV2.eyebrow")}</span>
+                </div>
+                <h1 className={styles.title}>{t("landingV2.hero_title")}</h1>
+                <p className={styles.lead}>{t("landingV2.hero_lead")}</p>
+                <div className={styles.heroActions}>
+                  <a
+                    href={DOWNLOAD_PAGE_URL}
+                    className={styles.btnPrimary}
+                    onClick={() => trackUwUChatEvent("/event/cta/download-page")}
+                  >
+                    <Smartphone size={16} /> {t("landingV2.cta_android")}
+                  </a>
+                  <a href="#install" className={styles.btnSecondary}>
+                    <Download size={16} /> {t("landingV2.cta_install")}
+                  </a>
+                  <a href="/chat" className={styles.btnSecondary} onClick={goChat}>
+                    <MessageSquare size={16} /> {t("landingV2.cta_launch")}
+                  </a>
+                </div>
+                <div className={styles.heroMeta}>
+                  <span className={styles.heroMetaItem}>
+                    <CheckCircle2 size={14} color="#34d399" />{" "}
+                    {t("landingV2.meta_zero_bytes")}
+                  </span>
+                  <span className={styles.heroMetaItem}>
+                    <CheckCircle2 size={14} color="#34d399" />{" "}
+                    {t("landingV2.meta_providers")}
+                  </span>
+                  <span className={styles.heroMetaItem}>
+                    <CheckCircle2 size={14} color="#34d399" />{" "}
+                    {t("landingV2.meta_adult")}
+                  </span>
+                </div>
               </div>
-              <h1 className={styles.title}>{t("landingV2.hero_title")}</h1>
-              <p className={styles.lead}>{t("landingV2.hero_lead")}</p>
-              <div className={styles.heroActions}>
-                <a href={DOWNLOAD_PAGE_URL} className={styles.btnPrimary}>
-                  <Smartphone size={16} /> {t("landingV2.cta_android")}
-                </a>
-                <a href="#install" className={styles.btnSecondary}>
-                  <Download size={16} /> {t("landingV2.cta_install")}
-                </a>
-                <a href="/chat" className={styles.btnSecondary} onClick={goChat}>
-                  <MessageSquare size={16} /> {t("landingV2.cta_launch")}
-                </a>
-              </div>
-              <div className={styles.heroMeta}>
-                <span className={styles.heroMetaItem}>
-                  <CheckCircle2 size={14} color="#34d399" />{" "}
-                  {t("landingV2.meta_zero_bytes")}
-                </span>
-                <span className={styles.heroMetaItem}>
-                  <CheckCircle2 size={14} color="#34d399" />{" "}
-                  {t("landingV2.meta_providers")}
-                </span>
-                <span className={styles.heroMetaItem}>
-                  <CheckCircle2 size={14} color="#34d399" />{" "}
-                  {t("landingV2.meta_adult")}
-                </span>
-              </div>
+              <HeroPreviewCard />
             </div>
-            <HeroPreviewCard />
+
+            <div className={styles.networkRibbon} aria-label="Supported networks">
+              {OPEN_NETWORKS.map((net, idx) => (
+                <span
+                  key={net}
+                  className={`${styles.networkTag} ${idx === OPEN_NETWORKS.length - 1 ? styles.networkTagAi : ""}`}
+                >
+                  {net}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.container}>
+            <div className={styles.galleryGrid}>
+              {GALLERY_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <article key={card.key} className={styles.galleryCard}>
+                    <div className={styles.galleryHead}>
+                      <span className={styles.cardIcon}>
+                        <Icon size={17} />
+                      </span>
+                      <span className={styles.versionBadge}>{card.badge}</span>
+                    </div>
+                    <h2 className={styles.galleryTitle}>{card.title}</h2>
+                    <p className={styles.galleryCopy}>{card.caption}</p>
+                    <div className={styles.galleryShotWrap}>
+                      <img
+                        src={card.image}
+                        alt={card.alt}
+                        className={styles.galleryShot}
+                        loading="lazy"
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -127,10 +224,15 @@ export default function LandingPage() {
                     href={ANDROID_APK_URL}
                     download
                     className={styles.btnPrimary}
+                    onClick={() => trackUwUChatEvent("/event/download/android-apk")}
                   >
                     <Download size={15} /> {t("landingV2.ways.android_cta")}
                   </a>
-                  <a href={DOWNLOAD_PAGE_URL} className={styles.btnSecondary}>
+                  <a
+                    href={DOWNLOAD_PAGE_URL}
+                    className={styles.btnSecondary}
+                    onClick={() => trackUwUChatEvent("/event/cta/download-page")}
+                  >
                     {t("landingV2.ways.android_guide")}
                   </a>
                 </div>
@@ -162,6 +264,7 @@ export default function LandingPage() {
                     href={DESKTOP_LINUX_DEB_URL}
                     download
                     className={styles.btnPrimary}
+                    onClick={() => trackUwUChatEvent("/event/download/linux-deb")}
                   >
                     <Download size={15} /> {t("landingV2.install.desktop_download_deb")}
                   </a>
@@ -169,6 +272,7 @@ export default function LandingPage() {
                     href={DESKTOP_WINDOWS_ZIP_URL}
                     download
                     className={styles.btnSecondary}
+                    onClick={() => trackUwUChatEvent("/event/download/windows-zip")}
                   >
                     <Download size={15} /> {t("landingV2.install.desktop_download_win")}
                   </a>
@@ -176,6 +280,7 @@ export default function LandingPage() {
                     href={DESKTOP_LINUX_TAR_URL}
                     download
                     className={styles.btnSecondary}
+                    onClick={() => trackUwUChatEvent("/event/download/linux-tar")}
                   >
                     {t("landingV2.install.desktop_download_tar")}
                   </a>

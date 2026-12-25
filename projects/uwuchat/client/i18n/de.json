@@ -965,7 +965,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · Lokales Qwen3 4B",
+      "android_status": "Android ARM64 · v3.9.0 · Lokales Qwen3 4B",
       "android_msg_1": "Daily Signal bereit — 3 netzwerkübergreifende Themen lokal zusammengefasst.",
       "android_msg_2": "Per QR mit Desktop synchronisiert. Keine Cloud-Anfragen.",
       "android_composer": "Nachricht oder Cross-Post…",
@@ -986,7 +986,7 @@
     "ways": {
       "title": "Wähle deine App",
       "subtitle": "Synchronisiere Android und Desktop per QR-Scan oder starte sofort im Browser.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat für Android",
       "android_desc": "Smartphones & Tablets mit lokaler KI und automatischen Updates.",
       "android_list": [

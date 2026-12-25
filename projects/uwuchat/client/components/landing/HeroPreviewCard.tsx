@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Lock, SendHorizontal, Smartphone } from "lucide-react";
+import { Lock, SendHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { trackUwUChatEvent } from "../layout/publicShellConstants";
 import styles from "./LandingPage.module.css";
 
 const DESKTOP_NAV = [
@@ -12,19 +13,45 @@ const DESKTOP_NAV = [
   "AI Chat",
 ] as const;
 
-const ANDROID_CHIPS = [
-  "All",
-  "Nostr",
-  "Fediverse",
-  "Bluesky",
-  "RSS",
-  "Lemmy",
-  "Farcaster",
+const SHOWCASE_SCREENS = [
+  {
+    key: "feeds",
+    label: "Feeds",
+    src: "/showcase/feeds.webp",
+    alt: "UwUChat blended feeds combining Nostr, Fediverse, Bluesky, RSS, Lemmy, and Farcaster",
+    caption: "Nostr · Fediverse · Bluesky · Lemmy · Farcaster · RSS",
+  },
+  {
+    key: "ai",
+    label: "Local AI",
+    src: "/showcase/ai.webp",
+    alt: "UwUChat on-device Qwen3 4B AI chat with Markdown and real-time voice",
+    caption: "Offline Qwen3 4B · /brief · /compare · Real-time voice",
+  },
+  {
+    key: "digest",
+    label: "Daily Signal",
+    src: "/showcase/digest.webp",
+    alt: "UwUChat Daily Signal cross-network briefing with coverage badges",
+    caption: "Cross-network newspaper · Audio briefing queue",
+  },
+  {
+    key: "privacy",
+    label: "Privacy & Vault",
+    src: "/showcase/privacy.webp",
+    alt: "UwUChat Privacy Shield, PIN lock, link tracker stripping, and encrypted vault",
+    caption: "FLAG_SECURE · Tracker stripping · Zero-knowledge vault",
+  },
 ] as const;
 
 export default function HeroPreviewCard() {
   const { t } = useTranslation();
   const [view, setView] = useState<"android" | "desktop" | "web">("android");
+  const [screenKey, setScreenKey] =
+    useState<(typeof SHOWCASE_SCREENS)[number]["key"]>("feeds");
+
+  const activeScreen =
+    SHOWCASE_SCREENS.find((s) => s.key === screenKey) ?? SHOWCASE_SCREENS[0];
 
   const statusText =
     view === "android"
@@ -39,6 +66,18 @@ export default function HeroPreviewCard() {
       : view === "desktop"
         ? t("landingV2.ways.local_title")
         : t("landingV2.ways.browser_title");
+
+  const selectView = (next: "android" | "desktop" | "web") => {
+    setView(next);
+    trackUwUChatEvent(`/event/showcase/platform-${next}`);
+  };
+
+  const selectScreen = (
+    next: (typeof SHOWCASE_SCREENS)[number]["key"],
+  ) => {
+    setScreenKey(next);
+    trackUwUChatEvent(`/event/showcase/${next}`);
+  };
 
   return (
     <div
@@ -67,7 +106,7 @@ export default function HeroPreviewCard() {
             role="tab"
             aria-selected={view === "android"}
             className={`${styles.modeBtn} ${view === "android" ? styles.modeBtnActive : ""}`}
-            onClick={() => setView("android")}
+            onClick={() => selectView("android")}
           >
             {t("landingV2.preview.tab_android")}
           </button>
@@ -76,7 +115,7 @@ export default function HeroPreviewCard() {
             role="tab"
             aria-selected={view === "desktop"}
             className={`${styles.modeBtn} ${view === "desktop" ? styles.modeBtnActive : ""}`}
-            onClick={() => setView("desktop")}
+            onClick={() => selectView("desktop")}
           >
             {t("landingV2.preview.tab_desktop")}
           </button>
@@ -85,7 +124,7 @@ export default function HeroPreviewCard() {
             role="tab"
             aria-selected={view === "web"}
             className={`${styles.modeBtn} ${view === "web" ? styles.modeBtnActive : ""}`}
-            onClick={() => setView("web")}
+            onClick={() => selectView("web")}
           >
             {t("landingV2.preview.tab_web")}
           </button>
@@ -93,30 +132,28 @@ export default function HeroPreviewCard() {
       </div>
 
       {view === "android" && (
-        <div className={styles.previewBody}>
-          <div className={styles.chipStrip} aria-hidden="true">
-            {ANDROID_CHIPS.map((chip, idx) => (
-              <span
-                key={chip}
-                className={`${styles.miniChip} ${idx === 0 ? styles.miniChipActive : ""}`}
+        <div className={styles.showcaseWrap}>
+          <div className={styles.showcaseTabs}>
+            {SHOWCASE_SCREENS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`${styles.showcasePill} ${screenKey === item.key ? styles.showcasePillActive : ""}`}
+                onClick={() => selectScreen(item.key)}
               >
-                {chip}
-              </span>
+                {item.label}
+              </button>
             ))}
           </div>
-          <div className={styles.bubbleBot}>
-            {t("landingV2.preview.android_msg_1")}
+          <div className={styles.deviceFrame}>
+            <img
+              src={activeScreen.src}
+              alt={activeScreen.alt}
+              className={styles.deviceImg}
+              loading="eager"
+            />
           </div>
-          <div className={styles.bubbleUser}>
-            {t("landingV2.preview.android_msg_2")}
-          </div>
-          <div className={styles.deskComposer} aria-hidden="true">
-            <span className={styles.inlineLabel}>
-              <Smartphone size={13} />
-              {t("landingV2.preview.android_composer")}
-            </span>
-            <SendHorizontal size={15} />
-          </div>
+          <div className={styles.showcaseCaption}>{activeScreen.caption}</div>
         </div>
       )}
 

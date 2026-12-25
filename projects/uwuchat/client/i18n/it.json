@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.1.0 · Qwen3 4B locale",
+      "android_status": "Android ARM64 · v3.9.0 · Qwen3 4B locale",
       "android_msg_1": "Daily Signal pronto — 3 notizie tra più reti riassunte localmente.",
       "android_msg_2": "Sincronizzato via QR con Desktop. Zero chiamate cloud.",
       "android_composer": "Scrivi o pubblica su più reti…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Scegli la tua app",
       "subtitle": "Sincronizza Android e Desktop con un codice QR o chatta subito sul web.",
-      "android_badge": "v3.1.0 · ARM64",
+      "android_badge": "v3.9.0 · ARM64",
       "android_title": "UwUChat per Android",
       "android_desc": "Smartphone e tablet con IA locale e aggiornamenti automatici.",
       "android_list": [
