@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "Десктоп",
       "tab_web": "Веб",
-      "android_status": "Android ARM64 · v3.9.0 · Локальный Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.0 · Локальный Qwen3 4B",
       "android_msg_1": "Daily Signal готов — 3 сводки из разных сетей обработаны локально.",
       "android_msg_2": "Синхронизировано по QR с десктопом. Ноль запросов в облако.",
       "android_composer": "Сообщение или кросс-пост…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "Нет. Переписки остаются в IndexedDB браузера или на вашем устройстве.",
       "foot_local": "Только IndexedDB браузера",
       "foot_export": "Экспорт и очистка в один клик",
-      "desktop_status": "Linux и Windows · v3.0.0",
+      "desktop_status": "Linux и Windows · v4.0.0",
       "desktop_msg_bot": "Зашифрованные ЛС Nostr, Matrix и Telegram в одном нативном окне.",
       "desktop_msg_user": "Плюс Mastodon, Bluesky, Daily Signal и локальный Model Hub.",
       "desktop_composer": "Введите сообщение…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "Выберите приложение",
       "subtitle": "Синхронизируйте Android и ПК по QR-коду или откройте веб-чат мгновенно.",
-      "android_badge": "v3.9.0 · ARM64",
+      "android_badge": "v4.0.0 · ARM64",
       "android_title": "UwUChat для Android",
       "android_desc": "Смартфоны и планшеты с локальным ИИ и автообновлениями.",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "Инструкция",
-      "desktop_badge": "v3.0.0 · Linux и Win",
+      "desktop_badge": "v4.0.0 · Linux и Win",
       "local_title": "UwUChat для ПК",
       "local_desc": "Нативное приложение C++/Qt6 для всех сетей и локального ИИ.",
       "local_list": [

@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "桌面版",
       "tab_web": "网页版",
-      "android_status": "Android ARM64 · v3.9.0 · 本地 Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.0 · 本地 Qwen3 4B",
       "android_msg_1": "Daily Signal 已就绪 — 3 条跨网络资讯已在设备本地完成摘要。",
       "android_msg_2": "已通过二维码与桌面端同步，零云端请求。",
       "android_composer": "发送消息或跨平台发布…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "不会。聊天记录仅保存在浏览器 IndexedDB 或你的本地设备中。",
       "foot_local": "仅存浏览器 IndexedDB",
       "foot_export": "一键导出与清空",
-      "desktop_status": "Linux 与 Windows · v3.0.0",
+      "desktop_status": "Linux 与 Windows · v4.0.0",
       "desktop_msg_bot": "在一个原生窗口中聚合加密 Nostr 私信、Matrix 与 Telegram。",
       "desktop_msg_user": "同时支持 Mastodon、Bluesky、Daily Signal 与本地 Model Hub。",
       "desktop_composer": "输入消息…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "选择你的应用",
       "subtitle": "扫码即可在 Android 与桌面端之间同步，或在浏览器中立即开始聊天。",
-      "android_badge": "v3.9.0 · ARM64",
+      "android_badge": "v4.0.0 · ARM64",
       "android_title": "UwUChat Android 版",
       "android_desc": "支持端侧本地 AI 与应用内自动更新的手机和平板客户端。",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "安装指南",
-      "desktop_badge": "v3.0.0 · Linux 与 Win",
+      "desktop_badge": "v4.0.0 · Linux 与 Win",
       "local_title": "UwUChat 桌面版",
       "local_desc": "基于 C++/Qt6 的原生多网络与本地 AI 工作区。",
       "local_list": [

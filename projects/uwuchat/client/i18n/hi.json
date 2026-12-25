@@ -1023,7 +1023,7 @@
       "tab_android": "Android",
       "tab_desktop": "डेस्कटॉप",
       "tab_web": "वेब",
-      "android_status": "Android ARM64 · v3.9.0 · लोकल Qwen3 4B",
+      "android_status": "Android ARM64 · v4.0.0 · लोकल Qwen3 4B",
       "android_msg_1": "Daily Signal तैयार है — विभिन्न नेटवर्क की 3 ख़बरें डिवाइस पर लोकली संक्षेपित।",
       "android_msg_2": "QR से डेस्कटॉप के साथ सिंक। शून्य क्लाउड कॉल।",
       "android_composer": "संदेश या क्रॉस-पोस्ट लिखें…",
@@ -1034,7 +1034,7 @@
       "msg_bot_local": "नहीं। चैट आपके ब्राउज़र के IndexedDB या आपके डिवाइस पर ही रहती हैं।",
       "foot_local": "केवल ब्राउज़र IndexedDB",
       "foot_export": "एक-क्लिक बैकअप व मिटाएं",
-      "desktop_status": "Linux और Windows · v3.0.0",
+      "desktop_status": "Linux और Windows · v4.0.0",
       "desktop_msg_bot": "एक ही नेटिव विंडो में एन्क्रिप्टेड Nostr DM, Matrix और Telegram।",
       "desktop_msg_user": "साथ में Mastodon, Bluesky, Daily Signal और लोकल Model Hub।",
       "desktop_composer": "संदेश लिखें…",
@@ -1044,7 +1044,7 @@
     "ways": {
       "title": "अपना ऐप चुनें",
       "subtitle": "QR स्कैन से Android और डेस्कटॉप सिंक करें, या वेब पर तुरंत चैट करें।",
-      "android_badge": "v3.9.0 · ARM64",
+      "android_badge": "v4.0.0 · ARM64",
       "android_title": "Android के लिए UwUChat",
       "android_desc": "ऑन-डिवाइस AI और स्वचालित इन-ऐप अपडेट के साथ फ़ोन व टैबलेट ऐप।",
       "android_list": [
@@ -1054,7 +1054,7 @@
       ],
       "android_cta": "Android APK",
       "android_guide": "इंस्टॉल गाइड",
-      "desktop_badge": "v3.0.0 · Linux & Win",
+      "desktop_badge": "v4.0.0 · Linux & Win",
       "local_title": "UwUChat डेस्कटॉप",
       "local_desc": "सभी नेटवर्क और लोकल AI के लिए नेटिव C++/Qt6 ऐप।",
       "local_list": [

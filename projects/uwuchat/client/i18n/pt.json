@@ -958,7 +958,7 @@
       "tab_android": "Android",
       "tab_desktop": "Desktop",
       "tab_web": "Web",
-      "android_status": "Android ARM64 · v3.9.0 · Qwen3 4B local",
+      "android_status": "Android ARM64 · v4.0.0 · Qwen3 4B local",
       "android_msg_1": "Daily Signal pronto — 3 notícias entre redes resumidas localmente no aparelho.",
       "android_msg_2": "Sincronizado via QR com o Desktop. Zero chamadas na nuvem.",
       "android_composer": "Mensagem ou postagem cruzada…",
@@ -969,7 +969,7 @@
       "msg_bot_local": "Não. Suas conversas ficam no IndexedDB do navegador ou no seu dispositivo.",
       "foot_local": "Apenas IndexedDB do navegador",
       "foot_export": "Backup e limpeza em um clique",
-      "desktop_status": "Linux e Windows · v3.0.0",
+      "desktop_status": "Linux e Windows · v4.0.0",
       "desktop_msg_bot": "DMs criptografadas do Nostr, Matrix e Telegram em uma janela nativa.",
       "desktop_msg_user": "Mais Mastodon, Bluesky, Daily Signal e Model Hub local.",
       "desktop_composer": "Digite uma mensagem…",
@@ -979,7 +979,7 @@
     "ways": {
       "title": "Escolha seu aplicativo",
       "subtitle": "Sincronize Android e Desktop com um QR code ou converse direto na web.",
-      "android_badge": "v3.9.0 · ARM64",
+      "android_badge": "v4.0.0 · ARM64",
       "android_title": "UwUChat para Android",
       "android_desc": "Celulares e tablets com IA no dispositivo e atualizações automáticas.",
       "android_list": [
@@ -989,7 +989,7 @@
       ],
       "android_cta": "APK Android",
       "android_guide": "Guia de instalação",
-      "desktop_badge": "v3.0.0 · Linux e Win",
+      "desktop_badge": "v4.0.0 · Linux e Win",
       "local_title": "UwUChat Desktop",
       "local_desc": "App nativo em C++/Qt6 para todas as redes e IA local.",
       "local_list": [
