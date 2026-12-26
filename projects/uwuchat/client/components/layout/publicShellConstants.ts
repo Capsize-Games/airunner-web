@@ -6,7 +6,7 @@ declare global {
 
 export const GITHUB_URL = "https://github.com/Capsize-Games/uwuchat-oss";
 export const AIRUNNER_REPO_URL = "https://github.com/Capsize-Games/airunner";
-export const ANDROID_VERSION = "4.1.0";
+export const ANDROID_VERSION = "4.1.7";
 export const ANDROID_APK_URL = `/downloads/UwUChat-${ANDROID_VERSION}-android-arm64.apk`;
 export const DESKTOP_VERSION = "4.1.0";
 export const WINDOWS_VERSION = "3.0.0";

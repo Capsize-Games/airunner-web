@@ -2,12 +2,12 @@
   "id": "/",
   "name": "UwUChat",
   "short_name": "UwUChat",
-  "description": "Chat with your UwUs.",
+  "description": "Encrypted messaging, chronological open social feeds, and offline Qwen3 AI by Capsize LLC.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#16162a",
-  "theme_color": "#16162a",
+  "background_color": "#f5f2eb",
+  "theme_color": "#f5f2eb",
   "icons": [
     {
       "src": "/uwuchat-icon-192.png",

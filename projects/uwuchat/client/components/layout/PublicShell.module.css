@@ -141,6 +141,27 @@
   gap: 20px;
 }
 
+.capsizeLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.capsizeLockup:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.capsizeMark {
+  height: 24px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
 .footerLinks a {
   color: #94a3b8;
   text-decoration: none;
